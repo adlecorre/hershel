@@ -30,7 +30,8 @@ COMMON_ROOTS = ("data-EU", "data")  # par priorité décroissante
 class Extraction:
     game: dict[str, Any]
     langs: dict[str, dict[str, Any]]
-    # chemin de sortie relatif -> chemin dans l'APK
+    # fichier brut à produire (chemin de sortie relatif) -> chemin dans l'APK ;
+    # build.py le convertit (images) ou le copie tel quel.
     copies: dict[str, str] = field(default_factory=dict)
 
 
@@ -106,7 +107,8 @@ def background_of(pid: int, commands: list[Command], files: list[str]) -> str | 
     return default if default in files else None
 
 
-def extract(z: zipfile.ZipFile) -> Extraction:
+def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
+    """Extrait toutes les énigmes, ou seulement celles de `only` (tests, débogage)."""
     apk = Apk(z)
     first = LANGS[0]
     titles_ref = {
@@ -114,7 +116,7 @@ def extract(z: zipfile.ZipFile) -> Extraction:
         for c in apk.gds(f"assets/data-{first}/script/puzzletitle/qtitle.gds")
         if c.opcode == OP_TITLE
     }
-    ids = sorted(int(i) for i in titles_ref)
+    ids = sorted(int(i) for i in titles_ref if only is None or int(i) in only)
 
     puzzles: list[dict[str, Any]] = []
     all_files: set[str] = set()
@@ -144,12 +146,12 @@ def extract(z: zipfile.ZipFile) -> Extraction:
         )
 
     copies: dict[str, str] = {}
-    common_map: dict[str, str] = {}
+    common_map: dict[str, dict[str, Any]] = {}
     for logical in sorted(all_files):
         src = apk.common(logical)
         if src:
             out = f"assets/common/{logical}"
-            common_map[logical] = out
+            common_map[logical] = {"src": out}
             copies[out] = src
 
     langs: dict[str, dict[str, Any]] = {}
@@ -195,11 +197,11 @@ def _lang_data(
         entry["hints"] = [h for h in hints if h]
         texts[str(pid)] = entry
 
-    file_map: dict[str, str] = {}
+    file_map: dict[str, dict[str, Any]] = {}
     for logical in files:
         src = apk.localized(logical, lang)
         if src:
             out = f"assets/{lang}/{logical}"
-            file_map[logical] = out
+            file_map[logical] = {"src": out}
             copies[out] = src
     return {"schemaVersion": 1, "lang": lang, "files": file_map, "puzzles": texts}

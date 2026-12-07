@@ -7,6 +7,10 @@ test('résoudre l’énigme 2 après une erreur', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'Dans le Petri' })).toBeVisible();
   await expect(page.locator('.stage__image')).toHaveJSProperty('complete', true);
+  // Chromium gère l'AVIF : c'est ce fichier qui doit être affiché, pas le WebP.
+  expect(
+    await page.locator('.stage__image').evaluate((img: HTMLImageElement) => img.currentSrc),
+  ).toMatch(/q2_bg\.avif$/);
 
   // Un indice
   await page.getByRole('button', { name: "Voir l'indice 1" }).click();

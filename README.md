@@ -25,6 +25,8 @@ cd web; npm install
 
 Sans `--apk`, le pipeline utilise la variable `LAYTON_APK`, sinon le premier `.apk` à la racine.
 Sortie : `generated/curious-village/` (`puzzles.json`, `text/<langue>.json`, `assets/`).
+Le premier build convertit les images (environ 2 min) ; les suivants réutilisent le cache.
+`--only 2,39` limite le build à quelques énigmes.
 
 ## Vérifications avant commit
 

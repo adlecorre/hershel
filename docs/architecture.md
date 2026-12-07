@@ -18,6 +18,7 @@ Analyse des données de l'APK : [`RAPPORT_analyse_apk.md`](../RAPPORT_analyse_ap
 | Saisie des réponses | Clavier pour l'instant ; zone de dessin envisagée plus tard |
 | Langues | Le pipeline extrait les 5 langues (fr, en, de, es, it) ; interface d'abord en français, sélecteur à l'étape 1 |
 | Indices | Gratuits ; pièces-indices éventuellement plus tard |
+| Images | AVIF qualité 60 + WebP qualité 85 en secours (`<picture>`), sprites en WebP sans perte. Choisi après comparaison visuelle ; voir ci-dessous |
 | Routage | Par hash (`#/puzzle/12`) : déploiement statique sans configuration serveur |
 | Déploiement | Site statique ; hébergement choisi plus tard |
 
@@ -25,6 +26,15 @@ Analyse des données de l'APK : [`RAPPORT_analyse_apk.md`](../RAPPORT_analyse_ap
 - Même modèle que React (composants, JSX, hooks) : ce qu'on apprend reste valable avec React.
 - Environ 4 ko compressés au lieu d'environ 45 ko pour React : premier affichage plus rapide, meilleur score Lighthouse.
 - Suffisant pour notre UI (listes, écrans, formulaires). Le rendu intensif passe par PixiJS, pas par le framework.
+
+### Pourquoi AVIF + WebP
+- Les PNG d'origine sont sans perte et lourds (77 Mo, ~160 ko par fond).
+- Mesures sur 6 fonds : PNG 1 387 ko ; WebP q85 187 ko ; AVIF q60 125 ko.
+  À l'œil (zoom ×3), AVIF q60 est indiscernable de l'original ; AVIF q45 lisse les textures.
+- `<picture>` laisse le navigateur prendre l'AVIF s'il le gère, sinon le WebP (~97 % des navigateurs).
+- Sprites en WebP sans perte : ils seront découpés en atlas, la perte créerait des bavures sur la transparence.
+- Résultat : 77 Mo -> 8 Mo (AVIF) ; énigme 2, fond + solution : 376 ko -> 41 ko.
+  Conversion faite une fois dans le pipeline (~2 min), puis en cache (~2 s).
 
 ## Arborescence
 
@@ -77,9 +87,12 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
   - 0.3 schéma commun + adaptateur `curious_village` — fait
   - 0.4 noyau web (chargement, registre, repli « bientôt jouable »), écran d'énigme simple
     et **Draw Input2** : première énigme jouable — fait
-  - 0.5 conversion des assets WebP/AVIF + mesures
+  - 0.5 conversion des assets WebP/AVIF + mesures — fait
   - 0.6 page de debug
-- **Étape 1** : carnet d'énigmes, progression `localStorage`, sélecteur de langue, finitions de l'écran d'énigme.
+- **Étape 1** : carnet d'énigmes, progression `localStorage` (énigmes résolues, indices ouverts,
+  **picarats** : valeur initiale puis baisse à chaque échec, comme dans le jeu ; données dans
+  `script/pcarot/pscript.gds`, opcode 195 `[énigme, initial, après 1 échec, après 2 échecs]`),
+  sélecteur de langue, finitions de l'écran d'énigme.
 - **Étape 2** : Free Button (20), Trace Button (15).
 - **Étape 3** : Cut Puzzle, Slide Puzzle 1/2, Tile, puis les autres.
 - **Plus tard** : décodage complet du `.spr`, audio, police, autres épisodes, déploiement.

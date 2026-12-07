@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { assetUrl, findPuzzle, puzzleText, type Catalog } from '../core/data.ts';
+import { assetRef, assetUrl, findPuzzle, puzzleText, type Catalog } from '../core/data.ts';
+import { Picture, preloadImage } from '../core/picture.tsx';
 import { RichText } from '../core/rich-text.tsx';
 import { hrefFor } from '../core/router.ts';
 import { loadMechanic } from '../mechanics/registry.ts';
@@ -69,12 +70,12 @@ export function PuzzleScreen({ catalog, id }: Props) {
     // submit n'est pas une dépendance : il ne lit que des refs et setPhase, stables.
   }, [mech, puzzle, catalog]);
 
-  // Préchargement du fond de l'énigme suivante.
+  // Préchargement : image de la solution de cette énigme, puis fond de la suivante.
   useEffect(() => {
+    if (puzzle) void preloadImage(assetRef(catalog, puzzle.assets.solution));
     const next = nextId === undefined ? undefined : findPuzzle(catalog, nextId);
-    const url = next && assetUrl(catalog, next.assets.background);
-    if (url) new Image().src = url;
-  }, [catalog, nextId]);
+    if (next) void preloadImage(assetRef(catalog, next.assets.background));
+  }, [catalog, puzzle, nextId]);
 
   if (!puzzle || !text) {
     return (
@@ -85,8 +86,8 @@ export function PuzzleScreen({ catalog, id }: Props) {
     );
   }
 
-  const background = assetUrl(catalog, puzzle.assets.background);
-  const solution = assetUrl(catalog, puzzle.assets.solution);
+  const background = assetRef(catalog, puzzle.assets.background);
+  const solution = assetRef(catalog, puzzle.assets.solution);
   const shownImage = phase === 'correct' && solution ? solution : background;
 
   return (
@@ -144,7 +145,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
         <section class="puzzle__board">
           <div class="stage">
             {shownImage ? (
-              <img class="stage__image" src={shownImage} alt="" width={768} height={568} />
+              <Picture key={shownImage.src} class="stage__image" image={shownImage} />
             ) : (
               <div class="stage__empty">Pas d'image pour cette énigme</div>
             )}

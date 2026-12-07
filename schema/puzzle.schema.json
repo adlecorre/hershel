@@ -57,10 +57,10 @@
       }
     },
     "FileMap": {
-      "description": "Nom logique d'un asset -> chemin relatif au dossier du jeu.",
+      "description": "Nom logique d'un asset -> fichier(s) servis, chemins relatifs au dossier du jeu.",
       "type": "object",
       "additionalProperties": {
-        "type": "string"
+        "$ref": "#/$defs/AssetRef"
       }
     },
     "Puzzle": {
@@ -208,6 +208,31 @@
             "type": "string"
           },
           "maxItems": 3
+        }
+      }
+    },
+    "AssetRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "src"
+      ],
+      "properties": {
+        "src": {
+          "type": "string",
+          "description": "Fichier lisible partout (WebP pour les images)."
+        },
+        "avif": {
+          "type": "string",
+          "description": "Version AVIF, plus légère, à préférer si le navigateur la gère."
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     }

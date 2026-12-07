@@ -1,6 +1,6 @@
-import type { GameData, LangData, Puzzle, PuzzleText } from './schema.gen.ts';
+import type { AssetRef, GameData, LangData, Puzzle, PuzzleText } from './schema.gen.ts';
 
-export type { GameData, LangData, Puzzle, PuzzleText };
+export type { AssetRef, GameData, LangData, Puzzle, PuzzleText };
 
 export const DEFAULT_GAME = 'curious-village';
 export const DEFAULT_LANG = 'fr';
@@ -32,11 +32,24 @@ export async function loadCatalog(gameId = DEFAULT_GAME, lang = DEFAULT_LANG): P
   return { game, lang: langData, base };
 }
 
-/** URL d'un asset par nom logique ; la version propre à la langue est prioritaire. */
-export function assetUrl(catalog: Catalog, logical: string | undefined): string | undefined {
+/**
+ * Fichiers d'un asset par nom logique, en URL prêtes à l'emploi.
+ * La version propre à la langue est prioritaire sur la version commune.
+ */
+export function assetRef(catalog: Catalog, logical: string | undefined): AssetRef | undefined {
   if (!logical) return undefined;
-  const path = catalog.lang.files[logical] ?? catalog.game.files[logical];
-  return path ? catalog.base + path : undefined;
+  const ref = catalog.lang.files[logical] ?? catalog.game.files[logical];
+  if (!ref) return undefined;
+  return {
+    ...ref,
+    src: catalog.base + ref.src,
+    ...(ref.avif ? { avif: catalog.base + ref.avif } : {}),
+  };
+}
+
+/** URL lisible par tous les navigateurs (WebP pour les images). */
+export function assetUrl(catalog: Catalog, logical: string | undefined): string | undefined {
+  return assetRef(catalog, logical)?.src;
 }
 
 export function findPuzzle(catalog: Catalog, id: number): Puzzle | undefined {

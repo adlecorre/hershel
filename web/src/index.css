@@ -230,6 +230,11 @@ a {
   background: var(--paper);
 }
 
+/* <picture> ne doit pas perturber la mise en page de l'image. */
+.stage picture {
+  display: contents;
+}
+
 .stage__image {
   display: block;
   width: 100%;

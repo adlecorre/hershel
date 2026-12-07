@@ -32,13 +32,29 @@ export interface GameInfo {
   title: string;
 }
 /**
- * Nom logique d'un asset -> chemin relatif au dossier du jeu.
+ * Nom logique d'un asset -> fichier(s) servis, chemins relatifs au dossier du jeu.
  *
  * This interface was referenced by `PuzzleSchema`'s JSON-Schema
  * via the `definition` "FileMap".
  */
 export interface FileMap {
-  [k: string]: string;
+  [k: string]: AssetRef;
+}
+/**
+ * This interface was referenced by `PuzzleSchema`'s JSON-Schema
+ * via the `definition` "AssetRef".
+ */
+export interface AssetRef {
+  /**
+   * Fichier lisible partout (WebP pour les images).
+   */
+  src: string;
+  /**
+   * Version AVIF, plus légère, à préférer si le navigateur la gère.
+   */
+  avif?: string;
+  width?: number;
+  height?: number;
 }
 /**
  * This interface was referenced by `PuzzleSchema`'s JSON-Schema

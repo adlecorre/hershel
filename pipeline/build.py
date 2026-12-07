@@ -3,26 +3,32 @@
 Usage (PowerShell) :
     .venv\\Scripts\\python pipeline\\build.py [--apk CHEMIN] [--out DOSSIER]
 
-Idempotent : un fichier n'est réécrit que si son contenu change.
+Idempotent et avec cache : une image n'est reconvertie que si sa source ou les réglages
+de conversion changent (generated/<jeu>/.cache.json). Les fichiers devenus inutiles
+sont supprimés.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 import zipfile
-import zlib
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import jsonschema
 
 from pipeline.apk import ROOT, find_apk
+from pipeline.common import images
 from pipeline.games.curious_village import adapter
 
 SCHEMA_PATH = ROOT / "schema" / "puzzle.schema.json"
+CACHE_NAME = ".cache.json"
 
 
 def load_schema() -> dict[str, Any]:
@@ -46,38 +52,134 @@ def dump(obj: Any) -> bytes:
     return (json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
 
 
-def build(apk_path: Path, out_root: Path) -> dict[str, int]:
-    start = time.perf_counter()
-    stats = {"written": 0, "unchanged": 0, "bytes": 0}
-    with zipfile.ZipFile(apk_path) as z:
-        result = adapter.extract(z)
-        out = out_root / adapter.GAME_ID
+@dataclass
+class Stats:
+    converted: int = 0
+    cached: int = 0
+    written: int = 0
+    unchanged: int = 0
+    removed: int = 0
+    source_bytes: int = 0
+    output_bytes: int = 0
+    ms: int = 0
 
+
+def _logical(out_rel: str) -> str:
+    # assets/<common|langue>/<nom logique>
+    return out_rel.split("/", 2)[2]
+
+
+def _encode_task(args: tuple[str, bytes]) -> tuple[str, images.Encoded]:
+    out_rel, png = args
+    return out_rel, images.encode(png, _logical(out_rel))
+
+
+def build(
+    apk_path: Path, out_root: Path, workers: int | None = None, only: set[int] | None = None
+) -> Stats:
+    start = time.perf_counter()
+    stats = Stats()
+    with zipfile.ZipFile(apk_path) as z:
+        result = adapter.extract(z, only)
+        out = out_root / adapter.GAME_ID
+        cache_path = out / CACHE_NAME
+        cache: dict[str, Any] = {}
+        if cache_path.exists():
+            cache = json.loads(cache_path.read_text(encoding="utf-8"))
+
+        produced: set[str] = set()
+        refs: dict[str, dict[str, Any]] = {}  # chemin PNG prévu -> référence finale
+        todo: list[tuple[str, bytes]] = []
+
+        for out_rel, src in result.copies.items():
+            info = z.getinfo(src)
+            stats.source_bytes += info.file_size
+            if not out_rel.endswith(".png"):
+                data = z.read(src)
+                stats.written += write_if_changed(out / out_rel, data)
+                produced.add(out_rel)
+                refs[out_rel] = {"src": out_rel}
+                continue
+            entry = cache.get(out_rel)
+            fresh = (
+                entry is not None
+                and entry["crc"] == info.CRC
+                and entry["settings"] == images.SETTINGS_VERSION
+                and all((out / p).exists() for p in entry["files"])
+            )
+            if fresh:
+                stats.cached += 1
+            else:
+                todo.append((out_rel, z.read(src)))
+
+        if todo:
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                for out_rel, enc in pool.map(_encode_task, todo, chunksize=4):
+                    stem = out_rel.removesuffix(".png")
+                    files = {"webp": f"{stem}.webp"}
+                    write_if_changed(out / files["webp"], enc.webp)
+                    if enc.avif is not None:
+                        files["avif"] = f"{stem}.avif"
+                        write_if_changed(out / files["avif"], enc.avif)
+                    info = z.getinfo(result.copies[out_rel])
+                    cache[out_rel] = {
+                        "crc": info.CRC,
+                        "settings": images.SETTINGS_VERSION,
+                        "width": enc.width,
+                        "height": enc.height,
+                        "files": list(files.values()),
+                        "webp": files["webp"],
+                        "avif": files.get("avif"),
+                    }
+                    stats.converted += 1
+
+        for out_rel in result.copies:
+            if not out_rel.endswith(".png"):
+                continue
+            entry = cache[out_rel]
+            ref: dict[str, Any] = {
+                "src": entry["webp"],
+                "width": entry["width"],
+                "height": entry["height"],
+            }
+            if entry["avif"]:
+                ref["avif"] = entry["avif"]
+            refs[out_rel] = ref
+            produced.update(entry["files"])
+
+        def resolve(file_map: dict[str, dict[str, Any]]) -> None:
+            for logical, ref in file_map.items():
+                file_map[logical] = refs[ref["src"]]
+
+        resolve(result.game["files"])
         validate(result.game, "GameData")
         outputs: dict[str, bytes] = {"puzzles.json": dump(result.game)}
         for lang, data in result.langs.items():
+            resolve(data["files"])
             validate(data, "LangData")
             outputs[f"text/{lang}.json"] = dump(data)
 
         for rel, data in outputs.items():
-            stats["written" if write_if_changed(out / rel, data) else "unchanged"] += 1
-            stats["bytes"] += len(data)
+            if write_if_changed(out / rel, data):
+                stats.written += 1
+            else:
+                stats.unchanged += 1
+            produced.add(rel)
 
-        for rel, src in result.copies.items():
-            dest = out / rel
-            info = z.getinfo(src)
-            stats["bytes"] += info.file_size
-            unchanged = (
-                dest.exists()
-                and dest.stat().st_size == info.file_size
-                and zlib.crc32(dest.read_bytes()) == info.CRC
-            )
-            if unchanged:
-                stats["unchanged"] += 1
-                continue
-            write_if_changed(dest, z.read(src))
-            stats["written"] += 1
-    stats["ms"] = round((time.perf_counter() - start) * 1000)
+        # Cache limité aux entrées encore utiles, puis ménage des fichiers orphelins.
+        cache = {k: v for k, v in cache.items() if k in result.copies}
+        write_if_changed(cache_path, json.dumps(cache, indent=1, sort_keys=True).encode())
+        produced.add(CACHE_NAME)
+        for path in sorted(out.rglob("*"), reverse=True):
+            rel = path.relative_to(out).as_posix()
+            if path.is_file() and rel not in produced:
+                path.unlink()
+                stats.removed += 1
+            elif path.is_dir() and not any(path.iterdir()):
+                path.rmdir()
+
+        stats.output_bytes = sum((out / p).stat().st_size for p in produced)
+    stats.ms = round((time.perf_counter() - start) * 1000)
     return stats
 
 
@@ -85,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--apk", help="chemin de l'APK (sinon LAYTON_APK ou *.apk à la racine)")
     parser.add_argument("--out", default=str(ROOT / "generated"), help="dossier de sortie")
+    parser.add_argument("--only", help="liste d'énigmes, ex. 2,39 (débogage)")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # console Windows
@@ -92,10 +195,13 @@ def main(argv: list[str] | None = None) -> int:
     if apk_path is None or not apk_path.exists():
         print("APK introuvable : passer --apk ou définir LAYTON_APK.", file=sys.stderr)
         return 1
-    stats = build(apk_path, Path(args.out))
+    only = {int(x) for x in args.only.split(",")} if args.only else None
+    s = build(apk_path, Path(args.out), workers=os.cpu_count(), only=only)
     print(
-        f"{stats['written']} fichiers écrits, {stats['unchanged']} inchangés, "
-        f"{stats['bytes'] / 1e6:.1f} Mo au total, {stats['ms']} ms"
+        f"Images : {s.converted} converties, {s.cached} en cache. "
+        f"Fichiers : {s.written} écrits, {s.unchanged} inchangés, {s.removed} supprimés.\n"
+        f"Poids : {s.source_bytes / 1e6:.1f} Mo de sources -> {s.output_bytes / 1e6:.1f} Mo "
+        f"en sortie, en {s.ms / 1000:.1f} s."
     )
     return 0
 

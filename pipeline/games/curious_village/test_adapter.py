@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -52,7 +53,7 @@ def test_fond_reference_par_opcode_11(data: Extraction) -> None:
 def test_asset_propre_a_la_langue(data: Extraction) -> None:
     # q39_bg n'existe que dans les dossiers de langue (texte dessiné dans l'image).
     assert "bg/q39_bg.png" not in data.game["files"]
-    assert data.langs["fr"]["files"]["bg/q39_bg.png"] == "assets/fr/bg/q39_bg.png"
+    assert data.langs["fr"]["files"]["bg/q39_bg.png"] == {"src": "assets/fr/bg/q39_bg.png"}
 
 
 def test_data_eu_prioritaire(data: Extraction) -> None:
@@ -65,9 +66,18 @@ def test_codes_de_texte_conserves(data: Extraction) -> None:
     assert any("#r" in t and "#x" in t for t in texts)
 
 
-def test_build_idempotent(apk: zipfile.ZipFile, tmp_path: Path) -> None:
+def test_build_idempotent_et_cache(apk: zipfile.ZipFile, tmp_path: Path) -> None:
     apk_path = Path(apk.filename or "")
-    first = build(apk_path, tmp_path)
-    second = build(apk_path, tmp_path)
-    assert first["written"] > 0
-    assert second["written"] == 0
+    first = build(apk_path, tmp_path, workers=2, only={2, 39})
+    second = build(apk_path, tmp_path, workers=2, only={2, 39})
+    assert first.converted > 0
+    assert second.converted == 0 and second.written == 0 and second.removed == 0
+    game = json.loads((tmp_path / "curious-village" / "puzzles.json").read_text("utf-8"))
+    ref = game["files"]["bg/q2_bg.png"]
+    assert ref["src"].endswith(".webp") and ref["avif"].endswith(".avif")
+    assert (ref["width"], ref["height"]) == (768, 568)
+    # Fichier orphelin supprimé au build suivant
+    stale = tmp_path / "curious-village" / "assets" / "common" / "vieux.webp"
+    stale.write_bytes(b"x")
+    assert build(apk_path, tmp_path, workers=2, only={2, 39}).removed == 1
+    assert not stale.exists()

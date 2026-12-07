@@ -3,7 +3,7 @@ name = "layton-pipeline"
 version = "0.1.0"
 description = "Extraction des énigmes Layton depuis l'APK vers des données normalisées et des assets optimisés"
 requires-python = ">=3.12"
-dependencies = ["jsonschema>=4.23"]
+dependencies = ["jsonschema>=4.23", "pillow>=11.3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8"]
