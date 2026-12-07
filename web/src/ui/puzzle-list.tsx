@@ -3,12 +3,8 @@ import { hrefFor } from '../core/router.ts';
 import { hasMechanic } from '../mechanics/registry.ts';
 
 export function PuzzleList({ catalog }: { catalog: Catalog }) {
-  const playable = catalog.game.puzzles.filter((p) => hasMechanic(p.mechanic)).length;
   return (
     <section>
-      <p class="list__summary">
-        {catalog.game.puzzles.length} énigmes, dont {playable} jouables.
-      </p>
       <ol class="list">
         {catalog.game.puzzles.map((p) => {
           const text = puzzleText(catalog, p.id);

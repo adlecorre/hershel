@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { loadCatalog, type Catalog } from './core/data.ts';
 import { useRoute } from './core/router.ts';
 import { PuzzleList } from './ui/puzzle-list.tsx';
+import { PlayableProgress } from './ui/playable-progress.tsx';
 import { PuzzleScreen } from './ui/puzzle-screen.tsx';
 
 type State = { status: 'loading' } | { status: 'error'; message: string } | Catalog;
@@ -18,9 +19,12 @@ export function App() {
 
   return (
     <main class="app">
-      <h1 class="app__title">
-        <a href="#/">Énigmes Layton</a>
-      </h1>
+      <header class="app__header">
+        <h1 class="app__title">
+          <a href="#/">Énigmes Layton</a>
+        </h1>
+        {!('status' in state) && <PlayableProgress game={state.game} />}
+      </header>
       {'status' in state ? (
         state.status === 'loading' ? (
           <p>Chargement…</p>
