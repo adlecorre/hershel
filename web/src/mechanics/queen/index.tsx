@@ -1,0 +1,120 @@
+import { render } from 'preact';
+import type { AssetRef, SpriteSheet } from '../../core/data.ts';
+import { frameStyle } from '../../core/sprite.ts';
+import { percentBox } from '../stage.ts';
+import type { Mechanic, MechanicInstance } from '../types.ts';
+import { CELL, checkQueen, parseQueen, solveQueen, type Cell, type QueenDef } from './model.ts';
+
+const SHEET = 'ani/queen_gfx.png';
+
+interface ViewProps {
+  def: QueenDef;
+  placed: Cell[];
+  sheet: AssetRef | undefined;
+  sprites: SpriteSheet | undefined;
+  onToggle: (cell: Cell) => void;
+}
+
+const COLS = 'abcdefgh';
+
+function QueenView({ def, placed, sheet, sprites, onToggle }: ViewProps) {
+  const style = (anim: string) => {
+    const frame = sprites?.frames[sprites.animations[anim]?.[0] ?? -1];
+    return sheet?.width && sheet.height && frame
+      ? frameStyle(sheet.src, { width: sheet.width, height: sheet.height }, frame)
+      : {};
+  };
+  const cells: Cell[] = [];
+  for (let r = 0; r < def.n; r++) for (let c = 0; c < def.n; c++) cells.push([c, r]);
+  return (
+    <div class="queen" role="grid" aria-label={`Échiquier ${def.n} × ${def.n}`}>
+      {cells.map(([c, r]) => {
+        const fixed = def.fixed.some((f) => f[0] === c && f[1] === r);
+        const mine = placed.some((p) => p[0] === c && p[1] === r);
+        const name = `${COLS[c] ?? c}${def.n - r}`;
+        return (
+          <button
+            key={`${c}-${r}`}
+            type="button"
+            role="gridcell"
+            class={`queen__cell${fixed ? ' queen__cell--fixed' : ''}`}
+            aria-label={`Case ${name}${fixed ? ', dame imposée' : mine ? ', dame' : ''}`}
+            aria-pressed={fixed || mine}
+            disabled={fixed}
+            style={{
+              ...percentBox(def.x + c * CELL, def.y + r * CELL, CELL, CELL),
+              ...(fixed ? style('q3') : mine ? style('q1') : {}),
+            }}
+            onClick={() => onToggle([c, r])}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+export const mechanic: Mechanic = {
+  mount({ stage, panel }, ctx): MechanicInstance {
+    const def = parseQueen(ctx.puzzle);
+    const sheet = ctx.asset(SHEET);
+    const sprites = ctx.sprite(SHEET);
+    let placed: Cell[] = [];
+    let message = '';
+
+    const draw = () => {
+      render(
+        <QueenView
+          def={def}
+          placed={placed}
+          sheet={sheet}
+          sprites={sprites}
+          onToggle={([c, r]) => {
+            const had = placed.some((p) => p[0] === c && p[1] === r);
+            if (had) {
+              placed = placed.filter((p) => p[0] !== c || p[1] !== r);
+              message = '';
+            } else if (placed.length >= def.count) {
+              message = `Toutes les dames sont posées : retirez-en une d'abord.`;
+            } else {
+              placed = [...placed, [c, r]];
+              message = '';
+            }
+            draw();
+          }}
+        />,
+        stage,
+      );
+      render(
+        <div class="cut-puzzle__panel">
+          <span class="cut-puzzle__count">
+            Dames : {placed.length} / {def.count}
+          </span>
+          <span class="cut-puzzle__message" role="status">
+            {message}
+          </span>
+        </div>,
+        panel,
+      );
+    };
+    draw();
+
+    return {
+      reset() {
+        placed = [];
+        message = '';
+        draw();
+      },
+      getState: () => placed,
+      validate: () => checkQueen(def, placed),
+      solve() {
+        placed = solveQueen(def) ?? [];
+        message = '';
+        draw();
+      },
+      destroy() {
+        render(null, stage);
+        render(null, panel);
+      },
+    };
+  },
+};

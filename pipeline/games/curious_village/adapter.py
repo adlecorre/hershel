@@ -49,8 +49,17 @@ ENGINE_FILES: dict[str, tuple[str, ...]] = {
     # planches de pièces ; l'opcode 170 [1] choisit slidepuzzle2 (hypothèse)
     "Slide Puzzle": SLIDE_SHEETS,
     "Slide Puzzle 2": SLIDE_SHEETS,
+    # allumette (et ses poignées), chiffres du compteur, table par défaut
+    "Match": (
+        "ani/match.png",
+        "ani/match.spr",
+        "ani/matchnum.png",
+        "ani/matchnum.spr",
+        "bg/match_bg.png",
+    ),
+    # dames ; l'échiquier dépend de la taille (voir engine_background)
+    "Queen": ("ani/queen_gfx.png", "ani/queen_gfx.spr"),
 }
-
 
 # Coordonnées décalées dans les données du jeu, corrigées ici (énigme -> opcode -> dx, dy).
 # 163 : les deux cibles 212 tombent à côté des villages du fond HD, décalées d'environ
@@ -66,6 +75,20 @@ def _fixed_args(pid: int, opcode: int, args: list[Any]) -> list[Any]:
     if not shift or len(args) < 2:
         return args
     return [args[0] + shift[0], args[1] + shift[1], *args[2:]]
+
+
+OP_QUEEN_BOARD = 59  # [x, y, n] : échiquier n×n
+
+
+def engine_background(mechanic: str, commands: list[Command]) -> str | None:
+    """Fond dessiné par le moteur quand l'énigme n'en a pas (hypothèse : les fonds
+    génériques chess_{n}_bg et match_bg ne sont cités nulle part ailleurs)."""
+    if mechanic == "Queen":
+        board = next((c.args for c in commands if c.opcode == OP_QUEEN_BOARD and c.args), None)
+        return f"bg/chess_{board[2]}_bg.png" if board and len(board) > 2 else None
+    if mechanic == "Match":
+        return "bg/match_bg.png"
+    return None
 
 
 @dataclass
@@ -121,6 +144,9 @@ def logical_files(apk: Apk, pid: int, commands: list[Command]) -> list[str]:
     found: set[str] = set()
     mechanic = next((str(c.args[0]) for c in commands if c.opcode == OP_MECHANIC and c.args), "")
     found.update(ENGINE_FILES.get(mechanic, ()))
+    engine_bg = engine_background(mechanic, commands)
+    if engine_bg:
+        found.add(engine_bg)
     pattern = re.compile(rf"^assets/data[^/]*/((?:bg|ani)/q{pid}(?:[a-z_][^/]*)?\.(?:png|spr))$")
     for name in apk.names:
         m = pattern.match(name)
@@ -185,7 +211,7 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         files = logical_files(apk, pid, commands)
         all_files.update(files)
         assets: dict[str, Any] = {"files": files}
-        background = background_of(pid, commands, files)
+        background = background_of(pid, commands, files) or engine_background(mechanic, commands)
         if background:
             assets["background"] = background
         widgets = _widgets(apk, pid)

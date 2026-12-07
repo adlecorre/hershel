@@ -4,6 +4,7 @@ import { realGame } from '../test/real-data.ts';
 import { checkCut, parseCut, solveCut } from './cut-puzzle/model.ts';
 import { checkAnswers, parseDrawInput, solveDrawInput } from './draw-input/model.ts';
 import { checkChoice, parseChoices, solveChoice } from './free-button/model.ts';
+import { checkQueen, parseQueen, solveQueen } from './queen/model.ts';
 import { hasMechanic } from './registry.ts';
 import { checkSlide, parseSlide, solveSlide } from './slide-puzzle/model.ts';
 import { checkTile, parseTile, solveTile } from './tile/model.ts';
@@ -34,6 +35,10 @@ const solvers: Record<string, (p: Puzzle) => boolean | null> = {
   },
   'Slide Puzzle': (p) => slide(p),
   'Slide Puzzle 2': (p) => slide(p),
+  Queen: (p) => {
+    const def = parseQueen(p);
+    return checkQueen(def, solveQueen(def) ?? []);
+  },
   Tile: (p) => {
     const def = parseTile(p, (name) => realGame?.sprites?.[name]);
     return checkTile(def, solveTile(def));
@@ -55,6 +60,6 @@ describe.skipIf(!realGame)('bonne réponse du mode débug', () => {
   it('la réponse remplie est acceptée, pour toutes les énigmes jouables', () => {
     const wrong = playable.filter((p) => solvers[p.mechanic]?.(p) !== true).map((p) => p.id);
     expect(wrong).toEqual([]);
-    expect(playable.length).toBeGreaterThanOrEqual(135);
+    expect(playable.length).toBeGreaterThanOrEqual(140);
   }, 60_000);
 });

@@ -684,3 +684,27 @@ a {
     transition: none;
   }
 }
+
+/* Queen : cases de l'échiquier */
+.queen__cell {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.queen__cell:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.6);
+}
+
+.queen__cell--fixed {
+  cursor: default;
+}
+
+.queen__cell:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: -3px;
+}

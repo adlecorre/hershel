@@ -116,6 +116,14 @@ def test_planches_de_sprites(data: Extraction) -> None:
     assert "ani/slidepuzzle2.png" in puzzle(data, 13)["assets"]["files"]
 
 
+def test_fonds_du_moteur(data: Extraction) -> None:
+    # Échiquier selon la taille (opcode 59), table d'allumettes sauf fond propre.
+    assert puzzle(data, 16)["assets"]["background"] == "bg/chess_4_bg.png"
+    assert puzzle(data, 20)["assets"]["background"] == "bg/chess_8_bg.png"
+    assert puzzle(data, 1)["assets"]["background"] == "bg/match_bg.png"
+    assert puzzle(data, 25)["assets"]["background"] == "bg/q25_bg.png"
+
+
 def test_correction_des_cibles_de_163(data: Extraction) -> None:
     # Cibles recalées sur les villages du fond HD (décalage mesuré, voir adapter.py).
     targets = [x["args"] for x in puzzle(data, 163)["params"] if x["op"] == 212]
