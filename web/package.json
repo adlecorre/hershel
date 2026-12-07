@@ -11,13 +11,16 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "gen:types": "json2ts -i ../schema/puzzle.schema.json -o src/core/schema.gen.ts --unreachableDefinitions --bannerComment \"/* Généré depuis schema/puzzle.schema.json par « npm run gen:types ». Ne pas modifier à la main. */\"",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "preact": "^11.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@preact/preset-vite": "^2.10.6",
     "@testing-library/preact": "^3.2.6",
     "@types/node": "^26.6.6",
@@ -25,6 +28,7 @@
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.15.0",
     "jsdom": "^31.0.1",
+    "json-schema-to-typescript": "^16.0.0",
     "prettier": "^3.10.2",
     "typescript": "~6.0",
     "typescript-eslint": "^8.75.0",

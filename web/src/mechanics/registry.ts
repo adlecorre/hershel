@@ -1,0 +1,25 @@
+import type { Mechanic } from './types.ts';
+
+/**
+ * Registre des mécaniques, indexé par le nom donné dans Puzzle.mechanic.
+ * Chaque plugin est chargé à la demande : son code n'est téléchargé que si une énigme l'utilise.
+ */
+const loaders: Record<string, () => Promise<Mechanic>> = {
+  'Draw Input2': () => import('./draw-input/index.tsx').then((m) => m.mechanic),
+};
+
+export function hasMechanic(name: string): boolean {
+  return Object.hasOwn(loaders, name);
+}
+
+/** Le plugin, ou null si la mécanique n'est pas encore codée ou ne se charge pas. */
+export async function loadMechanic(name: string): Promise<Mechanic | null> {
+  const loader = Object.hasOwn(loaders, name) ? loaders[name] : undefined;
+  if (!loader) return null;
+  try {
+    return await loader();
+  } catch (error) {
+    console.error(`Mécanique « ${name} » : échec du chargement`, error);
+    return null;
+  }
+}

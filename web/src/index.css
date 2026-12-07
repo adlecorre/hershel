@@ -1,16 +1,288 @@
+/* Ambiance provisoire : papier et sépia. La police du jeu viendra plus tard. */
 :root {
   color-scheme: light;
+  --ink: #3b2a1a;
+  --ink-soft: #7a5f43;
+  --paper: #fbf3df;
+  --paper-edge: #d9c49a;
+  --bg: #e8d6ae;
+  --accent: #a4462a;
+  --red: #c0281c;
+  --ok: #2f6b3a;
   font-family: Georgia, 'Times New Roman', serif;
-  color: #3b2a1a;
-  background: #f3e6c8;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--bg);
 }
 
 body {
   margin: 0;
 }
 
+a {
+  color: var(--accent);
+}
+
+[hidden] {
+  display: none !important;
+}
+
 .app {
-  max-width: 768px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 1rem;
+}
+
+.app__title {
+  margin: 0 0 1rem;
+  font-size: 1.6rem;
+}
+
+.app__title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--ink-soft);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.notice pre {
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+}
+
+/* Cadre papier */
+.paper {
+  background: var(--paper);
+  border: 2px solid var(--paper-edge);
+  border-radius: 10px;
+  box-shadow: 0 2px 0 var(--paper-edge);
+  padding: 1rem 1.25rem;
+}
+
+.rich-text {
+  white-space: pre-line;
+}
+
+.text-red {
+  color: var(--red);
+}
+
+/* Boutons */
+.button {
+  display: inline-block;
+  font: inherit;
+  font-weight: bold;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.button--ghost {
+  background: transparent;
+  color: var(--accent);
+}
+
+.button:focus-visible,
+.draw-input__field:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Liste des énigmes */
+.list__summary {
+  color: var(--ink-soft);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.6rem;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.6rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--paper);
+  border: 2px solid var(--paper-edge);
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: var(--accent);
+}
+
+.card--soon {
+  opacity: 0.6;
+}
+
+.card__number {
+  grid-row: span 2;
+  font-weight: bold;
+  color: var(--accent);
+}
+
+.card__category {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.card__badge {
+  grid-column: 2;
+  justify-self: start;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+
+/* Écran d'énigme */
+.puzzle__nav {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.puzzle__nav span {
+  display: flex;
+  gap: 1rem;
+}
+
+.puzzle__layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1100px) {
+  .puzzle__layout {
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 768px);
+    align-items: start;
+  }
+}
+
+.puzzle__text header {
+  margin-bottom: 0.75rem;
+}
+
+.puzzle__text h2 {
+  margin: 0.1rem 0;
+}
+
+.puzzle__number,
+.puzzle__category {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.result strong {
+  display: block;
+  font-size: 1.3rem;
+  margin-bottom: 0.5rem;
+  color: var(--ok);
+}
+
+.result--fail {
+  color: var(--red);
+}
+
+.hints {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.hint {
+  width: 100%;
+  border-top: 1px dashed var(--paper-edge);
+  padding-top: 0.4rem;
+}
+
+.hint summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* Scène 768×568 mise à l'échelle sans déformation */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 768 / 568;
+  border: 2px solid var(--paper-edge);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.stage__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.stage__empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--ink-soft);
+}
+
+.puzzle__panel:not(:empty) {
+  margin-top: 0.75rem;
+}
+
+.puzzle__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+/* Draw Input2 */
+.draw-input {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.draw-input__label {
+  font-weight: bold;
+}
+
+.draw-input__fields {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.draw-input__field {
+  font: inherit;
+  font-size: 1.6rem;
+  text-align: center;
+  padding: 0.2rem 0.4rem;
+  border: 2px solid var(--ink-soft);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
 }

@@ -1,41 +1,82 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/adlecorre/layton/schema/puzzle.schema.json",
-  "title": "Schéma commun des données d'énigmes, indépendant du jeu",
-  "description": "Produit par le pipeline (un adaptateur par jeu), lu par le front. Deux fichiers par jeu : GameData (puzzles.json) et LangData (text/<lang>.json).",
+  "title": "PuzzleSchema",
+  "description": "Schéma commun des données d'énigmes, indépendant du jeu. Produit par le pipeline (un adaptateur par jeu), lu par le front. Deux fichiers par jeu : GameData (puzzles.json) et LangData (text/<lang>.json).",
   "$defs": {
     "GameData": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["schemaVersion", "game", "langs", "files", "puzzles"],
+      "required": [
+        "schemaVersion",
+        "game",
+        "langs",
+        "files",
+        "puzzles"
+      ],
       "properties": {
-        "schemaVersion": { "const": 1 },
-        "game": { "$ref": "#/$defs/GameInfo" },
-        "langs": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-        "files": { "$ref": "#/$defs/FileMap" },
-        "puzzles": { "type": "array", "items": { "$ref": "#/$defs/Puzzle" } }
+        "schemaVersion": {
+          "const": 1
+        },
+        "game": {
+          "$ref": "#/$defs/GameInfo"
+        },
+        "langs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "files": {
+          "$ref": "#/$defs/FileMap"
+        },
+        "puzzles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Puzzle"
+          }
+        }
       }
     },
     "GameInfo": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "title"],
+      "required": [
+        "id",
+        "title"
+      ],
       "properties": {
-        "id": { "type": "string", "description": "Identifiant court, ex. curious-village" },
-        "title": { "type": "string" }
+        "id": {
+          "type": "string",
+          "description": "Identifiant court, ex. curious-village"
+        },
+        "title": {
+          "type": "string"
+        }
       }
     },
     "FileMap": {
       "description": "Nom logique d'un asset -> chemin relatif au dossier du jeu.",
       "type": "object",
-      "additionalProperties": { "type": "string" }
+      "additionalProperties": {
+        "type": "string"
+      }
     },
     "Puzzle": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "mechanic", "params", "assets"],
+      "required": [
+        "id",
+        "mechanic",
+        "params",
+        "assets"
+      ],
       "properties": {
-        "id": { "type": "integer", "minimum": 1 },
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
         "mechanic": {
           "type": "string",
           "description": "Nom de la mécanique ; clé du registre de plugins du front."
@@ -43,68 +84,131 @@
         "params": {
           "description": "Paramètres bruts, interprétés par le plugin de la mécanique.",
           "type": "array",
-          "items": { "$ref": "#/$defs/Param" }
+          "items": {
+            "$ref": "#/$defs/Param"
+          }
         },
-        "assets": { "$ref": "#/$defs/PuzzleAssets" }
+        "assets": {
+          "$ref": "#/$defs/PuzzleAssets"
+        }
       }
     },
     "Param": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["op", "args"],
+      "required": [
+        "op",
+        "args"
+      ],
       "properties": {
-        "op": { "type": "integer" },
+        "op": {
+          "type": "integer"
+        },
         "args": {
           "type": "array",
-          "items": { "oneOf": [{ "type": "number" }, { "type": "string" }] }
+          "items": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
         }
       }
     },
     "PuzzleAssets": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["files"],
+      "required": [
+        "files"
+      ],
       "properties": {
-        "background": { "type": "string", "description": "Nom logique du fond de l'énigme." },
-        "solution": { "type": "string", "description": "Nom logique de l'image de la solution." },
+        "background": {
+          "type": "string",
+          "description": "Nom logique du fond de l'énigme."
+        },
+        "solution": {
+          "type": "string",
+          "description": "Nom logique de l'image de la solution."
+        },
         "files": {
           "description": "Tous les noms logiques utiles à l'énigme (à précharger).",
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
     "LangData": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["schemaVersion", "lang", "files", "puzzles"],
+      "required": [
+        "schemaVersion",
+        "lang",
+        "files",
+        "puzzles"
+      ],
       "properties": {
-        "schemaVersion": { "const": 1 },
-        "lang": { "type": "string" },
+        "schemaVersion": {
+          "const": 1
+        },
+        "lang": {
+          "type": "string"
+        },
         "files": {
-          "$ref": "#/$defs/FileMap",
-          "description": "Assets propres à la langue ; prioritaires sur GameData.files."
+          "$ref": "#/$defs/FileMap"
         },
         "puzzles": {
           "type": "object",
           "description": "Clé : identifiant de l'énigme.",
-          "additionalProperties": { "$ref": "#/$defs/PuzzleText" }
+          "additionalProperties": {
+            "$ref": "#/$defs/PuzzleText"
+          }
         }
-      }
+      },
+      "description": "Textes d'une langue. files : assets propres à la langue, prioritaires sur GameData.files."
     },
     "PuzzleText": {
       "description": "Textes bruts : codes de mise en forme (#r…#x rouge, @w pause) conservés.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "question", "correct", "fail", "hints"],
+      "required": [
+        "title",
+        "question",
+        "correct",
+        "fail",
+        "hints"
+      ],
       "properties": {
-        "title": { "type": "string" },
-        "category": { "type": "string" },
-        "location": { "type": "string" },
-        "question": { "type": "string" },
-        "correct": { "type": "string" },
-        "fail": { "type": "string" },
-        "hints": { "type": "array", "items": { "type": "string" }, "maxItems": 3 }
+        "title": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "correct": {
+          "type": "string"
+        },
+        "fail": {
+          "type": "string"
+        },
+        "hints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3
+        }
       }
     }
   }

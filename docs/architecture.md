@@ -46,7 +46,8 @@ docs/mechanics/              # une fiche par mécanique : opcodes décodés + ni
 
 ## Principes
 - **Schéma commun à tous les jeux** :
-  `Puzzle { id, game, title, category, mechanic, text{question, correct, fail, hints[]}, assets, params }`.
+  `Puzzle { id, mechanic, params, assets }` dans `puzzles.json`, textes par langue dans
+  `text/<lang>.json` (`schema/puzzle.schema.json`, types TS générés par `npm run gen:types`).
   Chaque jeu a son adaptateur dans le pipeline ; le front ne connaît que ce schéma.
 - **Mécaniques en plugins** : interface `mount`, `reset`, `getState`, `validate`, `destroy`,
   registre indexé par nom. Une mécanique absente affiche « bientôt jouable » sans planter.
@@ -68,15 +69,18 @@ coordonnée tracée avec son opcode), textes dont le 3e indice, filtre par méca
 Chaque découverte est notée dans `docs/mechanics/<mécanique>.md` avec son niveau de certitude.
 
 ## Feuille de route
+Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
+
 - **Étape 0** : mise en place
-  - 0.1 dépôt et outillage (Python : ruff, pytest ; web : Vite, TS strict, Preact, ESLint, Prettier, Vitest)
-  - 0.2 décodeur GDS dans `pipeline/common` + tests
-  - 0.3 schéma commun + adaptateur `curious_village`
-  - 0.4 conversion des assets WebP/AVIF + mesures
-  - 0.5 noyau web : chargement, registre, plugin de repli
+  - 0.1 dépôt et outillage — fait
+  - 0.2 décodeur GDS dans `pipeline/common` + tests — fait
+  - 0.3 schéma commun + adaptateur `curious_village` — fait
+  - 0.4 noyau web (chargement, registre, repli « bientôt jouable »), écran d'énigme simple
+    et **Draw Input2** : première énigme jouable — fait
+  - 0.5 conversion des assets WebP/AVIF + mesures
   - 0.6 page de debug
-- **Étape 1** : carnet, écran d'énigme, indices, réussite/échec, progression `localStorage`, sélecteur de langue.
-- **Étape 2** : Draw Input2 (65), Free Button (20), Trace Button (15).
+- **Étape 1** : carnet d'énigmes, progression `localStorage`, sélecteur de langue, finitions de l'écran d'énigme.
+- **Étape 2** : Free Button (20), Trace Button (15).
 - **Étape 3** : Cut Puzzle, Slide Puzzle 1/2, Tile, puis les autres.
 - **Plus tard** : décodage complet du `.spr`, audio, police, autres épisodes, déploiement.
 
