@@ -1,10 +1,10 @@
-import type { Puzzle } from '../core/data.ts';
+import type { AssetRef, Puzzle } from '../core/data.ts';
 
 /** Ce que l'écran d'énigme fournit à une mécanique. */
 export interface MechanicContext {
   puzzle: Puzzle;
-  /** URL d'un asset par nom logique. */
-  assetUrl: (logical: string) => string | undefined;
+  /** Fichiers d'un asset par nom logique (URL, dimensions). */
+  asset: (logical: string) => AssetRef | undefined;
   /** À appeler quand le joueur valide depuis la mécanique (ex. touche Entrée). */
   submit: () => void;
 }
@@ -20,15 +20,14 @@ export interface MechanicTargets {
 export interface MechanicInstance {
   reset(): void;
   getState(): unknown;
-  /** true si la réponse actuelle est correcte. */
-  validate(): boolean;
+  /**
+   * true : réponse juste ; false : réponse fausse ;
+   * null : pas encore de réponse (rien n'est compté, le joueur est invité à répondre).
+   */
+  validate(): boolean | null;
   destroy(): void;
 }
 
 export interface Mechanic {
   mount(targets: MechanicTargets, ctx: MechanicContext): MechanicInstance;
 }
-
-/** Taille logique de la scène, commune aux énigmes de ce jeu. */
-export const STAGE_WIDTH = 768;
-export const STAGE_HEIGHT = 568;

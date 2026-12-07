@@ -1,0 +1,27 @@
+# Trace Button — « Entourer la réponse »
+
+15 énigmes. Plugin : `web/src/mechanics/trace-button/`. Tests : `model.test.ts`
+(règle de sélection, les 15 énigmes, et 4, 24, 56 en détail), `e2e/free-and-trace.spec.ts`
+(énigme 4, tracé à la souris).
+
+## Opcodes
+
+| Opcode | Arguments | Sens | Certitude |
+|---|---|---|---|
+| 212 | `[x, y, rayon, "true"/"false"]` | cible : centre, rayon, juste ou non | centre et `"true"` : établis (une seule cible juste par énigme ; cercles posés pile sur les objets avec le décalage de 17 px). Rayon (10 à 40) : **hypothèse** (taille de la zone acceptée) |
+| 66 | `[r, g, b]` | couleur du trait | **hypothèse** forte (rouge partout, orangé pour 57 et 115) |
+
+## Règle de sélection (choix du portage)
+La règle exacte du jeu est inconnue. Le portage retient :
+1. les cibles dont le centre est **à l'intérieur** du tracé (refermé entre son dernier et
+   son premier point) ;
+2. à défaut, celles dont le cercle contient le **centre du tracé** (petit cercle dessiné
+   sur l'objet) ;
+3. s'il en reste plusieurs, la plus proche du centre du tracé.
+
+Rien d'entouré, ou un tracé de moins de 12 px : ce n'est pas une réponse (aucune erreur
+comptée). Un nouveau tracé remplace le précédent.
+
+## Rendu
+SVG par-dessus le fond, dans le repère 768×568 (`viewBox`) : net à toute taille d'écran,
+sans dépendance. `touch-action: none` pour dessiner au doigt sans faire défiler la page.

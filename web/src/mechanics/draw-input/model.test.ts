@@ -25,7 +25,7 @@ describe.skipIf(!realGame)('Draw Input2 sur de vraies énigmes', () => {
     expect(checkAnswers(def, ['59'])).toBe(true);
     expect(checkAnswers(def, ['059'])).toBe(true);
     expect(checkAnswers(def, ['58'])).toBe(false);
-    expect(checkAnswers(def, [''])).toBe(false);
+    expect(checkAnswers(def, [''])).toBeNull();
   });
 
   it('énigme 33 « 1 000 fois » : réponse en lettres', () => {
@@ -47,6 +47,6 @@ describe.skipIf(!realGame)('Draw Input2 sur de vraies énigmes', () => {
     expect(def.fields[0]?.position).toEqual({ x: 153, y: 391 });
     expect(checkAnswers(def, ['6', '6'])).toBe(true);
     expect(checkAnswers(def, ['6', '5'])).toBe(false);
-    expect(checkAnswers(def, ['6'])).toBe(false);
+    expect(checkAnswers(def, ['6'])).toBeNull();
   });
 });

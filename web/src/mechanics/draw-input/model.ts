@@ -71,7 +71,9 @@ function sameAnswer(mode: InputMode, given: string, expected: string): boolean {
   return g === e;
 }
 
-export function checkAnswers(def: DrawInputDef, values: readonly string[]): boolean {
+/** null si un champ est encore vide : ce n'est pas encore une réponse. */
+export function checkAnswers(def: DrawInputDef, values: readonly string[]): boolean | null {
   if (def.fields.length === 0) return false;
+  if (def.fields.some((_, i) => normalize(values[i] ?? '') === '')) return null;
   return def.fields.every((f, i) => sameAnswer(def.mode, values[i] ?? '', f.answer));
 }

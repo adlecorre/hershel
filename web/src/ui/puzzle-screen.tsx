@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { assetRef, assetUrl, findPuzzle, puzzleText, type Catalog } from '../core/data.ts';
+import { assetRef, findPuzzle, puzzleText, type Catalog } from '../core/data.ts';
 import { Picture, preloadImage } from '../core/picture.tsx';
 import { RichText } from '../core/rich-text.tsx';
 import { hrefFor } from '../core/router.ts';
@@ -42,10 +42,14 @@ export function PuzzleScreen({ catalog, id }: Props) {
     };
   }, [puzzle]);
 
+  const [needAnswer, setNeedAnswer] = useState(false);
+
   const submit = () => {
     const instance = instanceRef.current;
     if (!instance) return;
-    setPhase(instance.validate() ? 'correct' : 'fail');
+    const result = instance.validate();
+    setNeedAnswer(result === null);
+    if (result !== null) setPhase(result ? 'correct' : 'fail');
   };
 
   // Montage du plugin dans la scène ; une erreur du plugin ne fait pas planter l'écran.
@@ -55,7 +59,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
     try {
       instance = mech.mechanic.mount(
         { stage: stageRef.current, panel: panelRef.current },
-        { puzzle, assetUrl: (name) => assetUrl(catalog, name), submit },
+        { puzzle, asset: (name) => assetRef(catalog, name), submit },
       );
     } catch (error) {
       console.error(`Énigme ${puzzle.id} : échec du montage`, error);
@@ -160,13 +164,22 @@ export function PuzzleScreen({ catalog, id }: Props) {
             </p>
           )}
 
+          {needAnswer && phase === 'play' && (
+            <p class="puzzle__need-answer" role="status">
+              Donnez d'abord une réponse.
+            </p>
+          )}
+
           <div class="puzzle__actions">
             {phase === 'play' && mech.status === 'ready' && (
               <>
                 <button
                   type="button"
                   class="button button--ghost"
-                  onClick={() => instanceRef.current?.reset()}
+                  onClick={() => {
+                    instanceRef.current?.reset();
+                    setNeedAnswer(false);
+                  }}
                 >
                   Recommencer
                 </button>

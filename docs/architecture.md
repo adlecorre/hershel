@@ -14,7 +14,7 @@ Analyse des données de l'APK : [`RAPPORT_analyse_apk.md`](../RAPPORT_analyse_ap
 | Sujet | Décision |
 |---|---|
 | UI | **Preact** (DOM/CSS) pour le carnet, les écrans, les textes et les boutons |
-| Plateau de jeu | **PixiJS**, chargé à la demande par les seules mécaniques qui en ont besoin (glisser, tracer, animer) |
+| Plateau de jeu | DOM/SVG tant que ça suffit (boutons, tracé à main levée). **PixiJS** réservé aux mécaniques avec beaucoup d'objets animés ou glissés, chargé à la demande |
 | Saisie des réponses | Clavier pour l'instant ; zone de dessin envisagée plus tard |
 | Langues | Le pipeline extrait les 5 langues (fr, en, de, es, it) ; interface d'abord en français, sélecteur à l'étape 1 |
 | Indices | Gratuits ; pièces-indices éventuellement plus tard |
@@ -93,7 +93,7 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
   **picarats** : valeur initiale puis baisse à chaque échec, comme dans le jeu ; données dans
   `script/pcarot/pscript.gds`, opcode 195 `[énigme, initial, après 1 échec, après 2 échecs]`),
   sélecteur de langue, finitions de l'écran d'énigme.
-- **Étape 2** : Free Button (20), Trace Button (15).
+- **Étape 2** : Free Button (20), Trace Button (15) — fait : 100 / 163 énigmes jouables.
 - **Étape 3** : Cut Puzzle, Slide Puzzle 1/2, Tile, puis les autres.
 - **Plus tard** : décodage complet du `.spr`, audio, police, autres épisodes, déploiement.
 

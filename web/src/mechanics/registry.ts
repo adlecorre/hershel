@@ -6,6 +6,8 @@ import type { Mechanic } from './types.ts';
  */
 const loaders: Record<string, () => Promise<Mechanic>> = {
   'Draw Input2': () => import('./draw-input/index.tsx').then((m) => m.mechanic),
+  'Free Button': () => import('./free-button/index.tsx').then((m) => m.mechanic),
+  'Trace Button': () => import('./trace-button/index.tsx').then((m) => m.mechanic),
 };
 
 export function hasMechanic(name: string): boolean {

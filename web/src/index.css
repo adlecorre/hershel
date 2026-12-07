@@ -301,6 +301,13 @@ a {
   margin-top: 0.75rem;
 }
 
+.puzzle__need-answer {
+  margin: 0.75rem 0 0;
+  text-align: right;
+  color: var(--accent);
+  font-style: italic;
+}
+
 .puzzle__actions {
   display: flex;
   justify-content: flex-end;
@@ -334,4 +341,64 @@ a {
   border-radius: 6px;
   background: #fff;
   color: var(--ink);
+}
+
+/* Free Button : zones cliquables posées sur les lettres du fond */
+.free-button {
+  position: absolute;
+  inset: 0;
+}
+
+.free-button__choice {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.free-button__choice--round {
+  border-radius: 50%;
+}
+
+/* Le sprite du jeu est le bouton enfoncé : visible seulement pendant l'appui. */
+.free-button__pressed {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.free-button__choice:active .free-button__pressed {
+  opacity: 1;
+}
+
+.free-button__choice:hover {
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 70%);
+}
+
+.free-button__choice--selected,
+.free-button__choice--selected:hover {
+  box-shadow:
+    0 0 0 4px var(--accent),
+    0 0 14px 6px rgb(255 240 180 / 90%);
+}
+
+.free-button__choice:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* Trace Button : calque de dessin au-dessus du fond */
+.trace-button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  /* Sur écran tactile, le doigt dessine au lieu de faire défiler la page. */
+  touch-action: none;
 }

@@ -1,0 +1,23 @@
+# Free Button — QCM
+
+20 énigmes. Plugin : `web/src/mechanics/free-button/`. Tests : `model.test.ts`
+(les 20 énigmes, et 23, 30, 42 en détail), `e2e/free-and-trace.spec.ts` (énigme 30).
+
+## Opcodes
+
+| Opcode | Arguments | Sens | Certitude |
+|---|---|---|---|
+| 93 | `[x, y, sprite.spr, correct, ?]` | un bouton de choix | `x, y` = coin haut gauche du sprite, `y` décalé de 17 px (voir `coordonnees.md`) : **hypothèse** forte, vérifiée à l'œil. `correct` = 1 pour la bonne réponse : établie (exactement un par énigme, cohérent avec le texte de réussite). 5e argument toujours 0 : inconnu |
+| 11 | `[fond.bgx, ?]` | fond de l'énigme | établie |
+| 28, 31, 102, 103 | — | communs à toutes les mécaniques | inconnu |
+
+## Sprites
+Les fichiers `.spr` de ces boutons décrivent une seule image, de la taille de la planche
+PNG (ex. 60×60). Le sprite est un **bouton enfoncé** (disque vierge) : les lettres A, B, C…
+sont dessinées dans le fond. Le portage l'affiche pendant l'appui.
+
+## Choix du portage
+- Clic = sélection (anneau autour du bouton), puis « Valider ». Évite qu'un clic
+  accidentel compte comme une erreur (et coûte des picarats).
+- Choix numérotés dans l'ordre de lecture (haut en bas, gauche à droite) pour les
+  lecteurs d'écran : « Choix 1 », « Choix 2 »… Les lettres du fond suivent cet ordre.
