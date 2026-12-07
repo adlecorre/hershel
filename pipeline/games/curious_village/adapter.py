@@ -1,0 +1,205 @@
+"""Adaptateur « Professeur Layton et l'Étrange Village HD » (APK Android) -> schéma commun.
+
+Lit l'APK sur place. Règles de priorité des fichiers :
+- paramètres d'énigme : data-EU/ surcharge data/ ;
+- assets : data-<langue>/ (propre à la langue) > data-EU/ > data/.
+"""
+
+from __future__ import annotations
+
+import re
+import zipfile
+from dataclasses import dataclass, field
+from typing import Any
+
+from pipeline.common.gds import Command, parse
+
+GAME_ID = "curious-village"
+GAME_TITLE = "Professeur Layton et l'Étrange Village HD"
+LANGS = ("fr", "en", "de", "es", "it")
+
+OP_MECHANIC = 27  # [nom du moteur]
+OP_BACKGROUND = 11  # [nom du fond .bgx, ?] ; préfixe « ?/ » : hypothèse « dossier de langue »
+OP_INFO = 220  # qscript.gds : [id, catégorie, lieu]
+OP_TITLE = 186  # qtitle.gds : [id, titre]
+
+COMMON_ROOTS = ("data-EU", "data")  # par priorité décroissante
+
+
+@dataclass
+class Extraction:
+    game: dict[str, Any]
+    langs: dict[str, dict[str, Any]]
+    # chemin de sortie relatif -> chemin dans l'APK
+    copies: dict[str, str] = field(default_factory=dict)
+
+
+class Apk:
+    def __init__(self, z: zipfile.ZipFile) -> None:
+        self.z = z
+        self.names = set(z.namelist())
+
+    def gds(self, path: str) -> list[Command]:
+        return parse(self.z.read(path))
+
+    def text(self, path: str) -> str | None:
+        if path not in self.names:
+            return None
+        return self.z.read(path).decode("utf-8-sig").replace("\r\n", "\n").strip()
+
+    def common(self, logical: str) -> str | None:
+        """Chemin APK d'un asset commun à toutes les langues."""
+        for root in COMMON_ROOTS:
+            path = f"assets/{root}/{logical}"
+            if path in self.names:
+                return path
+        return None
+
+    def localized(self, logical: str, lang: str) -> str | None:
+        path = f"assets/data-{lang}/{logical}"
+        return path if path in self.names else None
+
+
+def params_of(apk: Apk, pid: int) -> list[Command]:
+    for root in COMMON_ROOTS:
+        path = f"assets/{root}/script/qscript/q{pid}_param.gds"
+        if path in apk.names:
+            return apk.gds(path)
+    return []
+
+
+def _strip_lang_prefix(name: str) -> str:
+    return name.removeprefix("?/")
+
+
+def logical_files(apk: Apk, pid: int, commands: list[Command]) -> list[str]:
+    """Noms logiques des assets d'une énigme : par motif de nom + références dans les paramètres."""
+    found: set[str] = set()
+    pattern = re.compile(rf"^assets/data[^/]*/((?:bg|ani)/q{pid}(?:[a-z_][^/]*)?\.(?:png|spr))$")
+    for name in apk.names:
+        m = pattern.match(name)
+        if m:
+            found.add(m.group(1))
+    for c in commands:
+        for arg in c.args:
+            if not isinstance(arg, str):
+                continue
+            if arg.endswith(".bgx"):
+                found.add("bg/" + _strip_lang_prefix(arg).removesuffix(".bgx") + ".png")
+            elif arg.endswith(".spr"):
+                stem = "ani/" + _strip_lang_prefix(arg).removesuffix(".spr")
+                found.update((stem + ".spr", stem + ".png"))
+
+    def exists(logical: str) -> bool:
+        return apk.common(logical) is not None or any(apk.localized(logical, lg) for lg in LANGS)
+
+    return sorted(f for f in found if exists(f))
+
+
+def background_of(pid: int, commands: list[Command], files: list[str]) -> str | None:
+    for c in commands:
+        if c.opcode == OP_BACKGROUND and c.args and isinstance(c.args[0], str):
+            name = "bg/" + _strip_lang_prefix(c.args[0]).removesuffix(".bgx") + ".png"
+            if name in files:
+                return name
+    default = f"bg/q{pid}_bg.png"
+    return default if default in files else None
+
+
+def extract(z: zipfile.ZipFile) -> Extraction:
+    apk = Apk(z)
+    first = LANGS[0]
+    titles_ref = {
+        c.args[0]: c.args[1]
+        for c in apk.gds(f"assets/data-{first}/script/puzzletitle/qtitle.gds")
+        if c.opcode == OP_TITLE
+    }
+    ids = sorted(int(i) for i in titles_ref)
+
+    puzzles: list[dict[str, Any]] = []
+    all_files: set[str] = set()
+    for pid in ids:
+        commands = params_of(apk, pid)
+        mechanic = next(
+            (str(c.args[0]) for c in commands if c.opcode == OP_MECHANIC and c.args), "unknown"
+        )
+        files = logical_files(apk, pid, commands)
+        all_files.update(files)
+        assets: dict[str, Any] = {"files": files}
+        background = background_of(pid, commands, files)
+        if background:
+            assets["background"] = background
+        solution = f"bg/q{pid}a_bg.png"
+        if solution in files:
+            assets["solution"] = solution
+        puzzles.append(
+            {
+                "id": pid,
+                "mechanic": mechanic,
+                "params": [
+                    {"op": c.opcode, "args": c.args} for c in commands if c.opcode != OP_MECHANIC
+                ],
+                "assets": assets,
+            }
+        )
+
+    copies: dict[str, str] = {}
+    common_map: dict[str, str] = {}
+    for logical in sorted(all_files):
+        src = apk.common(logical)
+        if src:
+            out = f"assets/common/{logical}"
+            common_map[logical] = out
+            copies[out] = src
+
+    langs: dict[str, dict[str, Any]] = {}
+    for lang in LANGS:
+        langs[lang] = _lang_data(apk, lang, ids, sorted(all_files), copies)
+
+    game = {
+        "schemaVersion": 1,
+        "game": {"id": GAME_ID, "title": GAME_TITLE},
+        "langs": list(LANGS),
+        "files": common_map,
+        "puzzles": puzzles,
+    }
+    return Extraction(game=game, langs=langs, copies=copies)
+
+
+def _lang_data(
+    apk: Apk, lang: str, ids: list[int], files: list[str], copies: dict[str, str]
+) -> dict[str, Any]:
+    base = f"assets/data-{lang}"
+    titles = {
+        c.args[0]: c.args[1]
+        for c in apk.gds(f"{base}/script/puzzletitle/qtitle.gds")
+        if c.opcode == OP_TITLE
+    }
+    info = {
+        c.args[0]: c.args[1:]
+        for c in apk.gds(f"{base}/script/qinfo/qscript.gds")
+        if c.opcode == OP_INFO
+    }
+    texts: dict[str, Any] = {}
+    for pid in ids:
+        q = f"{base}/qtext/"
+        entry: dict[str, Any] = {"title": str(titles.get(pid, ""))}
+        category, location = (list(info.get(pid, [])) + [None, None])[:2]
+        if category and category != "None":
+            entry["category"] = str(category)
+        if location and location != "None":
+            entry["location"] = str(location)
+        for key, prefix in (("question", "q"), ("correct", "c"), ("fail", "f")):
+            entry[key] = apk.text(f"{q}{prefix}_{pid}.txt") or ""
+        hints = [apk.text(f"{q}h_{pid}_{k}.txt") for k in (1, 2, 3)]
+        entry["hints"] = [h for h in hints if h]
+        texts[str(pid)] = entry
+
+    file_map: dict[str, str] = {}
+    for logical in files:
+        src = apk.localized(logical, lang)
+        if src:
+            out = f"assets/{lang}/{logical}"
+            file_map[logical] = out
+            copies[out] = src
+    return {"schemaVersion": 1, "lang": lang, "files": file_map, "puzzles": texts}

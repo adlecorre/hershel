@@ -1,0 +1,73 @@
+from __future__ import annotations
+
+import zipfile
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from pipeline.build import build, validate
+from pipeline.games.curious_village.adapter import Extraction, extract
+
+
+@pytest.fixture(scope="module")
+def data(apk: zipfile.ZipFile) -> Extraction:
+    return extract(apk)
+
+
+def puzzle(data: Extraction, pid: int) -> dict[str, Any]:
+    return next(p for p in data.game["puzzles"] if p["id"] == pid)
+
+
+def test_conforme_au_schema(data: Extraction) -> None:
+    validate(data.game, "GameData")
+    for lang in data.langs.values():
+        validate(lang, "LangData")
+
+
+def test_163_enigmes_5_langues(data: Extraction) -> None:
+    assert len(data.game["puzzles"]) == 163
+    assert set(data.langs) == {"fr", "en", "de", "es", "it"}
+    for lang in data.langs.values():
+        assert len(lang["puzzles"]) == 163
+
+
+def test_enigme_2_draw_input(data: Extraction) -> None:
+    p = puzzle(data, 2)
+    assert p["mechanic"] == "Draw Input2"
+    assert {"op": 251, "args": [0, "59"]} in p["params"]
+    assert p["assets"]["background"] == "bg/q2_bg.png"
+    assert p["assets"]["solution"] == "bg/q2a_bg.png"
+    fr = data.langs["fr"]["puzzles"]["2"]
+    assert fr["title"] == "Dans le Petri"
+    assert len(fr["hints"]) == 3
+
+
+def test_fond_reference_par_opcode_11(data: Extraction) -> None:
+    # Énigme 142 : fond partagé avec la 136, introuvable par son propre nom.
+    assert puzzle(data, 142)["assets"]["background"] == "bg/q136_bg.png"
+    assert puzzle(data, 15)["assets"]["background"] == "bg/cup_bg.png"
+
+
+def test_asset_propre_a_la_langue(data: Extraction) -> None:
+    # q39_bg n'existe que dans les dossiers de langue (texte dessiné dans l'image).
+    assert "bg/q39_bg.png" not in data.game["files"]
+    assert data.langs["fr"]["files"]["bg/q39_bg.png"] == "assets/fr/bg/q39_bg.png"
+
+
+def test_data_eu_prioritaire(data: Extraction) -> None:
+    # q5_bg existe dans data/ et data-EU/ : la version EU doit gagner.
+    assert data.copies["assets/common/bg/q5_bg.png"] == "assets/data-EU/bg/q5_bg.png"
+
+
+def test_codes_de_texte_conserves(data: Extraction) -> None:
+    texts = [t["question"] for t in data.langs["fr"]["puzzles"].values()]
+    assert any("#r" in t and "#x" in t for t in texts)
+
+
+def test_build_idempotent(apk: zipfile.ZipFile, tmp_path: Path) -> None:
+    apk_path = Path(apk.filename or "")
+    first = build(apk_path, tmp_path)
+    second = build(apk_path, tmp_path)
+    assert first["written"] > 0
+    assert second["written"] == 0

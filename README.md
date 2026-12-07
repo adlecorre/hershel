@@ -17,6 +17,15 @@ python -m venv .venv
 cd web; npm install
 ```
 
+## Extraire les données du jeu
+
+```powershell
+.venv\Scripts\python pipeline\build.py --apk C:\chemin\vers\le-jeu.apk
+```
+
+Sans `--apk`, le pipeline utilise la variable `LAYTON_APK`, sinon le premier `.apk` à la racine.
+Sortie : `generated/curious-village/` (`puzzles.json`, `text/<langue>.json`, `assets/`).
+
 ## Vérifications avant commit
 
 ```powershell

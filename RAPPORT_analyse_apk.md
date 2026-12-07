@@ -17,7 +17,7 @@ Les données des énigmes sont **lisibles et non chiffrées**. Elles se récupè
 
 Codes de mise en forme dans les textes : `#r…#x` = texte en rouge, `@w` = pause.
 
-**GDS** : u32 taille, puis une suite de valeurs typées (u16 type). Type 0 = nouvelle commande (u16 opcode), 1 = int32, 2 = float32, 3 = chaîne (u16 longueur), 0xB/0xC = fin. Décodeur : `outils/gds.py`.
+**GDS** : u32 taille, puis une suite de valeurs typées (u16 type). Type 0 = nouvelle commande (u16 opcode), 1 = int32, 2 = float32, 3 = chaîne (u16 longueur), 0xC = fin (types 6 à 11 : voir `docs/mechanics/gds.md`). Décodeur : `pipeline/common/gds.py`.
 
 ## Inventaire : 163 énigmes, 20 mécaniques
 | Mécanique (moteur) | Énigmes | Catégorie affichée | Difficulté web estimée |
@@ -48,6 +48,6 @@ Codes de mise en forme dans les textes : `#r…#x` = texte en rouge, `@w` = paus
 5. 1 énigme a un indice manquant : à vérifier.
 
 ## Fichiers produits
-- `outils/gds.py` : décodeur GDS.
-- `outils/export_puzzles.py` : export JSON des énigmes (`python export_puzzles.py <apk> fr puzzles_fr.json`).
-- `puzzles_fr.json` : les 163 énigmes en français (textes, catégorie, lieu, mécanique, réponse, paramètres bruts, liste des images).
+- `pipeline/common/gds.py` : décodeur GDS (remplace `outils/gds.py`).
+- `pipeline/build.py` : export des énigmes vers `generated/` (remplace `outils/export_puzzles.py`).
+- `generated/curious-village/` : les 163 énigmes dans les 5 langues, au schéma commun.

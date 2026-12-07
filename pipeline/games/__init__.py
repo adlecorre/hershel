@@ -1,0 +1,1 @@
+"""Un adaptateur par jeu."""
