@@ -1,6 +1,14 @@
-import type { AssetRef, GameData, LangData, Puzzle, PuzzleText } from './schema.gen.ts';
+import type {
+  AssetRef,
+  FrameCycler,
+  GameData,
+  LangData,
+  Puzzle,
+  PuzzleText,
+  Rect,
+} from './schema.gen.ts';
 
-export type { AssetRef, GameData, LangData, Puzzle, PuzzleText };
+export type { AssetRef, FrameCycler, GameData, LangData, Puzzle, PuzzleText, Rect };
 
 export const DEFAULT_GAME = 'curious-village';
 export const DEFAULT_LANG = 'fr';

@@ -66,6 +66,15 @@ def test_assets_generiques_du_moteur(data: Extraction) -> None:
     }
 
 
+def test_manivelle_enigme_23(data: Extraction) -> None:
+    [widget] = puzzle(data, 23)["widgets"]
+    assert widget["type"] == "frame-cycler"
+    assert widget["image"] == "ani/q23_gear.png"
+    assert len(widget["frames"]) == 4
+    assert widget["frames"][1] == {"x": 255, "y": 0, "width": 255, "height": 240}
+    assert "ani/q23_gear.png" in puzzle(data, 23)["assets"]["files"]
+
+
 def test_data_eu_prioritaire(data: Extraction) -> None:
     # q5_bg existe dans data/ et data-EU/ : la version EU doit gagner.
     assert data.copies["assets/common/bg/q5_bg.png"] == "assets/data-EU/bg/q5_bg.png"

@@ -5,6 +5,7 @@ import { RichText } from '../core/rich-text.tsx';
 import { hrefFor } from '../core/router.ts';
 import { loadMechanic } from '../mechanics/registry.ts';
 import type { Mechanic, MechanicInstance } from '../mechanics/types.ts';
+import { Widgets } from './widgets.tsx';
 
 type MechanicState =
   { status: 'loading' } | { status: 'missing' } | { status: 'ready'; mechanic: Mechanic };
@@ -154,6 +155,9 @@ export function PuzzleScreen({ catalog, id }: Props) {
               <div class="stage__empty">Pas d'image pour cette énigme</div>
             )}
             <div class="stage__layer" ref={stageRef} hidden={phase !== 'play'} />
+            <div class="stage__widgets" hidden={phase !== 'play'}>
+              <Widgets puzzle={puzzle} asset={(name) => assetRef(catalog, name)} />
+            </div>
           </div>
 
           <div class="puzzle__panel" ref={panelRef} hidden={phase !== 'play'} />

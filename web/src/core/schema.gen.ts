@@ -1,6 +1,12 @@
 /* Généré depuis schema/puzzle.schema.json par « npm run gen:types ». Ne pas modifier à la main. */
 
 /**
+ * This interface was referenced by `PuzzleSchema`'s JSON-Schema
+ * via the `definition` "Widget".
+ */
+export type Widget = FrameCycler;
+
+/**
  * Schéma commun des données d'énigmes, indépendant du jeu. Produit par le pipeline (un adaptateur par jeu), lu par le front. Deux fichiers par jeu : GameData (puzzles.json) et LangData (text/<lang>.json).
  */
 export interface PuzzleSchema {
@@ -71,6 +77,10 @@ export interface Puzzle {
    */
   params: Param[];
   assets: PuzzleAssets;
+  /**
+   * Éléments interactifs affichés par le moteur du jeu, indépendants de la mécanique.
+   */
+  widgets?: Widget[];
 }
 /**
  * This interface was referenced by `PuzzleSchema`'s JSON-Schema
@@ -97,6 +107,38 @@ export interface PuzzleAssets {
    * Tous les noms logiques utiles à l'énigme (à précharger).
    */
   files: string[];
+}
+/**
+ * Image découpée en vues ; un clic passe à la vue suivante (ex. objet vu sous plusieurs angles).
+ *
+ * This interface was referenced by `PuzzleSchema`'s JSON-Schema
+ * via the `definition` "FrameCycler".
+ */
+export interface FrameCycler {
+  type: "frame-cycler";
+  /**
+   * Nom logique de la planche.
+   */
+  image: string;
+  /**
+   * @minItems 2
+   */
+  frames: [Rect, Rect, ...Rect[]];
+  /**
+   * Coin haut gauche dans l'image 768×568.
+   */
+  x: number;
+  y: number;
+}
+/**
+ * This interface was referenced by `PuzzleSchema`'s JSON-Schema
+ * via the `definition` "Rect".
+ */
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 /**
  * Textes d'une langue. files : assets propres à la langue, prioritaires sur GameData.files.

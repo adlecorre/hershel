@@ -290,6 +290,29 @@ a {
   inset: 0;
 }
 
+/* Éléments du moteur (ex. manivelle de l'énigme 23), au-dessus de la mécanique. */
+.stage__widgets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.frame-cycler {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.frame-cycler:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: -3px;
+}
+
 .stage__empty {
   display: grid;
   place-items: center;

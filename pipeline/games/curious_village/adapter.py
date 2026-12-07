@@ -12,6 +12,7 @@ import zipfile
 from dataclasses import dataclass, field
 from typing import Any
 
+from pipeline.common import spr
 from pipeline.common.gds import Command, parse
 
 GAME_ID = "curious-village"
@@ -24,6 +25,14 @@ OP_INFO = 220  # qscript.gds : [id, catégorie, lieu]
 OP_TITLE = 186  # qtitle.gds : [id, titre]
 
 COMMON_ROOTS = ("data-EU", "data")  # par priorité décroissante
+
+# Éléments que le moteur affiche en dur pour certaines énigmes (absents des paramètres).
+# Énigme 23 : manivelle vue sous 4 angles, à toucher pour changer de vue (le fond dit
+# « ◀ Touchez la manivelle »). Seul q23_gear est cité par nom dans le moteur. Position
+# choisie à l'œil (hypothèse) : zone vide à gauche de la flèche, manche fondu en haut.
+FRAME_CYCLERS: dict[int, tuple[str, int, int]] = {
+    23: ("ani/q23_gear", 45, 0),
+}
 
 # Assets génériques qu'un moteur affiche sans qu'ils soient cités dans les paramètres.
 ENGINE_FILES: dict[str, tuple[str, ...]] = {
@@ -116,6 +125,18 @@ def background_of(pid: int, commands: list[Command], files: list[str]) -> str | 
     return default if default in files else None
 
 
+def _widgets(apk: Apk, pid: int) -> list[dict[str, Any]]:
+    if pid not in FRAME_CYCLERS:
+        return []
+    stem, x, y = FRAME_CYCLERS[pid]
+    source = apk.common(stem + ".spr")
+    if source is None:
+        return []
+    sprite = spr.parse(apk.z.read(source))
+    frames = [{"x": f.x, "y": f.y, "width": f.width, "height": f.height} for f in sprite.frames]
+    return [{"type": "frame-cycler", "image": stem + ".png", "frames": frames, "x": x, "y": y}]
+
+
 def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
     """Extrait toutes les énigmes, ou seulement celles de `only` (tests, débogage)."""
     apk = Apk(z)
@@ -140,6 +161,13 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         background = background_of(pid, commands, files)
         if background:
             assets["background"] = background
+        widgets = _widgets(apk, pid)
+        for w in widgets:
+            if w["image"] not in files:
+                files.append(w["image"])
+                all_files.add(w["image"])
+        if widgets:
+            assets["files"] = sorted(files)
         solution = f"bg/q{pid}a_bg.png"
         if solution in files:
             assets["solution"] = solution
@@ -151,6 +179,7 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
                     {"op": c.opcode, "args": c.args} for c in commands if c.opcode != OP_MECHANIC
                 ],
                 "assets": assets,
+                **({"widgets": widgets} if widgets else {}),
             }
         )
 

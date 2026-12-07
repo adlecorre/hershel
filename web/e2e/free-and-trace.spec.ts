@@ -68,3 +68,17 @@ test('Trace Button : énigme 4, entourer une mauvaise maison puis la bonne', asy
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.getByText('Correct !')).toBeVisible();
 });
+
+test('énigme 23 : la manivelle change d’angle au clic, et le QCM reste jouable', async ({
+  page,
+}) => {
+  await page.goto('/#/puzzle/23');
+  const crank = page.getByRole('button', { name: /Changer l'angle de vue/ });
+  await expect(crank).toHaveAccessibleName(/vue 1 sur 4/);
+  await crank.click();
+  await expect(crank).toHaveAccessibleName(/vue 2 sur 4/);
+  await page.screenshot({ path: 'test-results/enigme-23-vue-2.png' });
+
+  const choices = page.getByRole('radio');
+  await expect(choices).toHaveCount(3);
+});

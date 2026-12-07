@@ -25,3 +25,9 @@ sont dessinées dans le fond. Le portage l'affiche pendant l'appui.
   (énigmes 23, 30, 42, 65, 72, 123).
 - Choix numérotés dans l'ordre de lecture (haut en bas, gauche à droite) pour les
   lecteurs d'écran : « Choix 1 », « Choix 2 »… Les lettres du fond suivent cet ordre.
+
+## Cas particulier : énigme 23 « La manivelle »
+Le fond indique « ◀ Touchez la manivelle pour changer l'angle de vue ». La manivelle
+(`q23_gear`, 4 vues) n'est pas dans les paramètres : le moteur l'affiche en dur. Le
+pipeline la déclare comme widget « frame-cycler » (schéma commun) et l'interface
+l'affiche par-dessus le fond, indépendamment de la mécanique. Voir `spr.md`.

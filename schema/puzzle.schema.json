@@ -90,6 +90,13 @@
         },
         "assets": {
           "$ref": "#/$defs/PuzzleAssets"
+        },
+        "widgets": {
+          "description": "Éléments interactifs affichés par le moteur du jeu, indépendants de la mécanique.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Widget"
+          }
         }
       }
     },
@@ -233,6 +240,76 @@
         "height": {
           "type": "integer",
           "minimum": 1
+        }
+      }
+    },
+    "Widget": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/FrameCycler"
+        }
+      ]
+    },
+    "FrameCycler": {
+      "description": "Image découpée en vues ; un clic passe à la vue suivante (ex. objet vu sous plusieurs angles).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "image",
+        "frames",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "type": {
+          "const": "frame-cycler"
+        },
+        "image": {
+          "type": "string",
+          "description": "Nom logique de la planche."
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/Rect"
+          }
+        },
+        "x": {
+          "type": "number",
+          "description": "Coin haut gauche dans l'image 768×568."
+        },
+        "y": {
+          "type": "number"
+        }
+      }
+    },
+    "Rect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     }
