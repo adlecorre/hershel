@@ -5,7 +5,11 @@ Structure (hypothèse vérifiée sur les 1 135 .spr de l'APK, voir docs/mechanic
 - pour chaque image : u16 x, u16 y, u16 largeur, u16 hauteur (rectangle dans la planche) ;
 - 30 octets inconnus (toujours nuls) ;
 - u32 nombre d'animations, puis un nom de 30 octets (ASCII, terminé par \\0) par animation ;
-- données des animations (séquences d'images et durées) : non décodées ici.
+- pour chaque animation : u32 n, puis trois tableaux de n u32 : étape suivante, durée
+  (60 le plus souvent), indice d'image. Hypothèse vérifiée : sur les 1 135 .spr, tous les
+  indices d'image existent ; `q23_gear` (vues 1 à 4 -> images 0 à 3), `touch_icon`
+  (étapes 1, 2, 3, 3 : avance puis reste sur la dernière).
+- la suite (souvent 4 octets nuls, parfois plus) : non décodée.
 """
 
 from __future__ import annotations
@@ -30,9 +34,24 @@ class Frame:
 
 
 @dataclass(frozen=True)
+class Animation:
+    name: str
+    frames: list[int]  # indices dans Sprite.frames
+    durations: list[int]
+    next: list[int]  # étape suivante de chaque étape
+
+
+@dataclass(frozen=True)
 class Sprite:
     frames: list[Frame]
-    animations: list[str]
+    sequences: list[Animation]
+
+    @property
+    def animations(self) -> list[str]:
+        return [a.name for a in self.sequences]
+
+    def animation(self, name: str) -> Animation | None:
+        return next((a for a in self.sequences if a.name == name), None)
 
 
 def parse(data: bytes) -> Sprite:
@@ -52,6 +71,19 @@ def parse(data: bytes) -> Sprite:
             .decode("ascii", "replace")
             for i in range(anim_count)
         ]
+        p += NAME_SIZE * anim_count
+        sequences = []
+        for name in names:
+            (n,) = struct.unpack_from("<I", data, p)
+            if n > 4096:
+                raise SprError(f"animation « {name} » : {n} étapes")
+            steps, durations, indices = (
+                list(struct.unpack_from(f"<{n}I", data, p + 4 + 4 * n * j)) for j in range(3)
+            )
+            p += 4 + 12 * n
+            if any(i >= count for i in indices):
+                raise SprError(f"animation « {name} » : image hors de la planche")
+            sequences.append(Animation(name, indices, durations, steps))
     except struct.error as error:
         raise SprError(f"fichier tronqué : {error}") from error
-    return Sprite(frames, names)
+    return Sprite(frames, sequences)

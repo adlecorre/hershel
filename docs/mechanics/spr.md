@@ -1,6 +1,7 @@
 # Format .spr (sprites Level-5)
 
-Décodeur partiel : `pipeline/common/spr.py`. Chaque `.spr` accompagne une planche PNG
+Décodeur : `pipeline/common/spr.py`. Le pipeline exporte le découpage des planches utiles
+dans `puzzles.json` (`sprites` : images et animations, schéma commun). Chaque `.spr` accompagne une planche PNG
 de même nom.
 
 | Champ | Taille | Sens | Certitude |
@@ -10,7 +11,8 @@ de même nom.
 | (inconnu) | 30 octets | toujours nuls | inconnu |
 | nombre d'animations | u32 | — | **hypothèse** forte |
 | noms | 30 octets chacun | ASCII terminé par `\0` (« Create an Animation », « gfx », « 1 »…) | **hypothèse** forte |
-| animations | variable | séquences d'images et durées | **non décodé**. Pistes : pour chaque animation, u32 n puis des tableaux de n u32 (durées, souvent 60 = `0x3c` ; indices d'image) |
+| animations | variable | pour chaque animation : u32 n, puis 3 tableaux de n u32 : étape suivante, durée (souvent 60), indice d'image | **hypothèse** forte : sur les 1 135 `.spr`, tous les indices existent ; `q23_gear` « 1 » à « 4 » -> images 0 à 3 ; `slidepuzzle` « car » -> la voiture rouge ; `touch_icon` : étapes suivantes 1, 2, 3, 3 (avance puis reste sur la dernière) |
+| suite | variable | 4 octets nuls pour 1 005 fichiers, plus pour les autres | inconnu |
 
 ## Exemples
 - Boutons de QCM (`q30_button`, `freebutton_m`…) : 1 image = toute la planche.

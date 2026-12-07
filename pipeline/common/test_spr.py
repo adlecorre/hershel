@@ -51,3 +51,15 @@ def test_manivelle_enigme_23(apk: zipfile.ZipFile) -> None:
         Frame(255, 240, 255, 240),
     ]
     assert sprite.animations == ["Create an Animation", "1", "2", "3", "4"]
+    assert [a.frames for a in sprite.sequences] == [[], [0], [1], [2], [3]]
+
+
+def test_pieces_du_taquin(apk: zipfile.ZipFile) -> None:
+    # Énigme 80 : la voiture du professeur (« car ») est l'image 120×60 aux flèches jaunes.
+    sprite = parse(apk.read("assets/data/ani/slidepuzzle.spr"))
+    car = sprite.animation("car")
+    assert car is not None and car.frames == [7]
+    assert sprite.frames[7] == Frame(0, 160, 120, 60)
+    touch = parse(apk.read("assets/data/ani/touch_icon.spr")).animation("New Animation")
+    assert touch is not None
+    assert (touch.frames, touch.next) == ([1, 2, 3, 0], [1, 2, 3, 3])

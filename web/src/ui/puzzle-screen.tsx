@@ -64,7 +64,12 @@ export function PuzzleScreen({ catalog, id }: Props) {
     try {
       instance = mech.mechanic.mount(
         { stage: stageRef.current, panel: panelRef.current },
-        { puzzle, asset: (name) => assetRef(catalog, name), submit },
+        {
+          puzzle,
+          asset: (name) => assetRef(catalog, name),
+          sprite: (name) => catalog.game.sprites?.[name],
+          submit,
+        },
       );
     } catch (error) {
       console.error(`Énigme ${puzzle.id} : échec du montage`, error);

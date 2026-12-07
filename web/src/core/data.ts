@@ -6,9 +6,10 @@ import type {
   Puzzle,
   PuzzleText,
   Rect,
+  SpriteSheet,
 } from './schema.gen.ts';
 
-export type { AssetRef, FrameCycler, GameData, LangData, Puzzle, PuzzleText, Rect };
+export type { AssetRef, FrameCycler, GameData, LangData, Puzzle, PuzzleText, Rect, SpriteSheet };
 
 export const DEFAULT_GAME = 'curious-village';
 export const DEFAULT_LANG = 'fr';

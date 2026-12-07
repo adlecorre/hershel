@@ -24,6 +24,12 @@ export interface GameData {
    */
   langs: [string, ...string[]];
   files: FileMap;
+  /**
+   * Découpage des planches de sprites, par nom logique de l'image.
+   */
+  sprites?: {
+    [k: string]: SpriteSheet;
+  };
   puzzles: Puzzle[];
 }
 /**
@@ -61,6 +67,29 @@ export interface AssetRef {
   avif?: string;
   width?: number;
   height?: number;
+}
+/**
+ * This interface was referenced by `PuzzleSchema`'s JSON-Schema
+ * via the `definition` "SpriteSheet".
+ */
+export interface SpriteSheet {
+  frames: Rect[];
+  /**
+   * Nom d'animation -> indices d'images dans frames, dans l'ordre.
+   */
+  animations: {
+    [k: string]: number[];
+  };
+}
+/**
+ * This interface was referenced by `PuzzleSchema`'s JSON-Schema
+ * via the `definition` "Rect".
+ */
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 /**
  * This interface was referenced by `PuzzleSchema`'s JSON-Schema
@@ -133,16 +162,6 @@ export interface FrameCycler {
    */
   x: number;
   y: number;
-}
-/**
- * This interface was referenced by `PuzzleSchema`'s JSON-Schema
- * via the `definition` "Rect".
- */
-export interface Rect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
 }
 /**
  * Textes d'une langue. files : assets propres à la langue, prioritaires sur GameData.files.

@@ -31,6 +31,13 @@
         "files": {
           "$ref": "#/$defs/FileMap"
         },
+        "sprites": {
+          "description": "Découpage des planches de sprites, par nom logique de l'image.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SpriteSheet"
+          }
+        },
         "puzzles": {
           "type": "array",
           "items": {
@@ -286,6 +293,33 @@
         },
         "y": {
           "type": "number"
+        }
+      }
+    },
+    "SpriteSheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frames",
+        "animations"
+      ],
+      "properties": {
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rect"
+          }
+        },
+        "animations": {
+          "description": "Nom d'animation -> indices d'images dans frames, dans l'ordre.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         }
       }
     },

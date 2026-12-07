@@ -1,10 +1,12 @@
-import type { AssetRef, Puzzle } from '../core/data.ts';
+import type { AssetRef, Puzzle, SpriteSheet } from '../core/data.ts';
 
 /** Ce que l'écran d'énigme fournit à une mécanique. */
 export interface MechanicContext {
   puzzle: Puzzle;
   /** Fichiers d'un asset par nom logique (URL, dimensions). */
   asset: (logical: string) => AssetRef | undefined;
+  /** Découpage d'une planche de sprites (images et animations), par nom logique de l'image. */
+  sprite: (logical: string) => SpriteSheet | undefined;
   /** À appeler quand le joueur valide depuis la mécanique (ex. touche Entrée). */
   submit: () => void;
 }

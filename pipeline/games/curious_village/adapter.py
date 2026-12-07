@@ -35,10 +35,20 @@ FRAME_CYCLERS: dict[int, tuple[str, int, int]] = {
     23: ("ani/q23_gear", 45, 0),
 }
 
+SLIDE_SHEETS = (
+    "ani/slidepuzzle.png",
+    "ani/slidepuzzle.spr",
+    "ani/slidepuzzle2.png",
+    "ani/slidepuzzle2.spr",
+)
+
 # Assets génériques qu'un moteur affiche sans qu'ils soient cités dans les paramètres.
 ENGINE_FILES: dict[str, tuple[str, ...]] = {
     # main qui pointe la cible retenue ; bandeau « Redessinez votre cercle. » (traduit)
     "Trace Button": ("ani/point_trace.png", "ani/retry_trace.png"),
+    # planches de pièces ; l'opcode 170 [1] choisit slidepuzzle2 (hypothèse)
+    "Slide Puzzle": SLIDE_SHEETS,
+    "Slide Puzzle 2": SLIDE_SHEETS,
 }
 
 
@@ -199,6 +209,13 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
             common_map[logical] = {"src": out}
             copies[out] = src
 
+    sprites: dict[str, dict[str, Any]] = {}
+    for logical in sorted(all_files):
+        png = logical.removesuffix(".spr") + ".png"
+        source = apk.common(logical)
+        if logical.endswith(".spr") and source and png in all_files:
+            sprites[png] = _sprite_sheet(spr.parse(apk.z.read(source)))
+
     langs: dict[str, dict[str, Any]] = {}
     for lang in LANGS:
         langs[lang] = _lang_data(apk, lang, ids, sorted(all_files), copies)
@@ -208,9 +225,19 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         "game": {"id": GAME_ID, "title": GAME_TITLE},
         "langs": list(LANGS),
         "files": common_map,
+        "sprites": sprites,
         "puzzles": puzzles,
     }
     return Extraction(game=game, langs=langs, copies=copies)
+
+
+def _sprite_sheet(sprite: spr.Sprite) -> dict[str, Any]:
+    return {
+        "frames": [
+            {"x": f.x, "y": f.y, "width": f.width, "height": f.height} for f in sprite.frames
+        ],
+        "animations": {a.name: a.frames for a in sprite.sequences if a.frames},
+    }
 
 
 def _lang_data(

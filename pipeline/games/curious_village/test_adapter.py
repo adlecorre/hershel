@@ -107,3 +107,10 @@ def test_build_idempotent_et_cache(apk: zipfile.ZipFile, tmp_path: Path) -> None
     stale.write_bytes(b"x")
     assert build(apk_path, tmp_path, workers=2, only={2, 39}).removed == 1
     assert not stale.exists()
+
+
+def test_planches_de_sprites(data: Extraction) -> None:
+    sheet = data.game["sprites"]["ani/slidepuzzle.png"]
+    assert sheet["animations"]["car"] == [7]
+    assert sheet["frames"][7] == {"x": 0, "y": 160, "width": 120, "height": 60}
+    assert "ani/slidepuzzle2.png" in puzzle(data, 13)["assets"]["files"]
