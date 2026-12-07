@@ -6,6 +6,7 @@ import { checkAnswers, parseDrawInput, solveDrawInput } from './draw-input/model
 import { checkChoice, parseChoices, solveChoice } from './free-button/model.ts';
 import { hasMechanic } from './registry.ts';
 import { checkSlide, parseSlide, solveSlide } from './slide-puzzle/model.ts';
+import { checkTile, parseTile, solveTile } from './tile/model.ts';
 import { checkTrace, parseTrace, solveTrace } from './trace-button/model.ts';
 
 /**
@@ -33,6 +34,10 @@ const solvers: Record<string, (p: Puzzle) => boolean | null> = {
   },
   'Slide Puzzle': (p) => slide(p),
   'Slide Puzzle 2': (p) => slide(p),
+  Tile: (p) => {
+    const def = parseTile(p, (name) => realGame?.sprites?.[name]);
+    return checkTile(def, solveTile(def));
+  },
   'Cut Puzzle': (p) => {
     const def = parseCut(p);
     return checkCut(def, solveCut(def));
@@ -50,6 +55,6 @@ describe.skipIf(!realGame)('bonne réponse du mode débug', () => {
   it('la réponse remplie est acceptée, pour toutes les énigmes jouables', () => {
     const wrong = playable.filter((p) => solvers[p.mechanic]?.(p) !== true).map((p) => p.id);
     expect(wrong).toEqual([]);
-    expect(playable.length).toBeGreaterThanOrEqual(126);
+    expect(playable.length).toBeGreaterThanOrEqual(135);
   }, 60_000);
 });

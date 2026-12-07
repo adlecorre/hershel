@@ -623,3 +623,64 @@ a {
     transition: none;
   }
 }
+
+/* Tile : tuiles à poser dans des emplacements */
+.tile__piece {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    left 0.12s ease-out,
+    top 0.12s ease-out,
+    transform 0.15s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tile__piece--selected {
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 4px var(--accent));
+  z-index: 1;
+}
+
+.tile__piece--drag {
+  cursor: grabbing;
+  transition: none;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.45));
+  z-index: 2;
+}
+
+.tile__slot,
+.tile__rotate {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tile__slot {
+  cursor: default;
+}
+
+.tile__slot--target {
+  cursor: pointer;
+  outline: 3px dashed rgb(255 255 255 / 0.85);
+  outline-offset: -3px;
+}
+
+.tile__piece:focus-visible,
+.tile__slot:focus-visible,
+.tile__rotate:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile__piece {
+    transition: none;
+  }
+}
