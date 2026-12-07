@@ -17,10 +17,11 @@ PNG (ex. 60×60). Le sprite est un **bouton enfoncé** (disque vierge) : les let
 sont dessinées dans le fond. Le portage l'affiche pendant l'appui.
 
 ## Choix du portage
-- Clic = sélection, puis « Valider ». L'anneau de sélection est découpé dans la
-  silhouette du sprite (masques CSS) : il épouse la forme exacte du bouton du fond, rond,
-  rectangulaire ou carré. Vérifié à l'œil : sprite à 50 % d'opacité sur le fond, aucun
-  double contour (énigmes 23, 30, 42, 65, 72, 123). Évite qu'un clic
-  accidentel compte comme une erreur (et coûte des picarats).
+- Clic = sélection, puis « Valider » : évite qu'un clic accidentel compte comme une
+  erreur (et coûte des picarats).
+- L'anneau de sélection est découpé dans la silhouette du sprite (masques CSS) : il
+  épouse la forme exacte du bouton du fond, rond, rectangulaire ou carré. Position
+  vérifiée à l'œil : sprite à 50 % d'opacité sur le fond, aucun double contour
+  (énigmes 23, 30, 42, 65, 72, 123).
 - Choix numérotés dans l'ordre de lecture (haut en bas, gauche à droite) pour les
   lecteurs d'écran : « Choix 1 », « Choix 2 »… Les lettres du fond suivent cet ordre.
