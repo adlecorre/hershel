@@ -139,6 +139,11 @@ a {
   color: var(--accent);
 }
 
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .button:focus-visible,
 .draw-input__field:focus-visible {
   outline: 3px solid var(--ink);
@@ -503,4 +508,45 @@ a {
   .trace-button__retry-text {
     animation: none;
   }
+}
+
+/* Cut Puzzle : traits entre des points */
+.cut-puzzle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.cut-puzzle__line {
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.cut-puzzle__line--rubber {
+  opacity: 0.6;
+  stroke-dasharray: 10 8;
+}
+
+.cut-puzzle__start {
+  stroke: #000;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.cut-puzzle__panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cut-puzzle__count {
+  font-weight: bold;
+}
+
+.cut-puzzle__message {
+  color: #8a1c0c;
 }
