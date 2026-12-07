@@ -1,0 +1,31 @@
+# Énigmes Layton dans le navigateur
+
+Projet personnel et pédagogique : rendre jouables dans le navigateur les énigmes de
+*Professeur Layton et l'Étrange Village HD*. Voir [docs/architecture.md](docs/architecture.md).
+
+Aucune donnée du jeu n'est dans ce dépôt : le pipeline la produit à partir de votre propre APK.
+
+## Prérequis
+- Python ≥ 3.12
+- Node.js ≥ 22
+
+## Installation (PowerShell)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+cd web; npm install
+```
+
+## Vérifications avant commit
+
+```powershell
+.venv\Scripts\python -m ruff check .; .venv\Scripts\python -m ruff format --check .; .venv\Scripts\python -m pytest
+cd web; npm run lint; npm run typecheck; npm test
+```
+
+## Développement web
+
+```powershell
+cd web; npm run dev
+```

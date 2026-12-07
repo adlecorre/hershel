@@ -1,0 +1,22 @@
+*.apk
+*.obb
+generated/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+.claude/settings.local.json
+
+# Données extraites du jeu (produites par le pipeline, jamais commitées)
+puzzles_*.json
+
+# Hooks d'une extension VS Code sans rapport avec le projet
+.github/modernize/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/

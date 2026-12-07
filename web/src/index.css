@@ -1,0 +1,16 @@
+:root {
+  color-scheme: light;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #3b2a1a;
+  background: #f3e6c8;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 1rem;
+}

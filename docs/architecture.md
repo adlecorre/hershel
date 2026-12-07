@@ -1,0 +1,92 @@
+# Architecture et feuille de route
+
+Projet personnel et pédagogique : rendre jouables dans le navigateur les énigmes de
+*Professeur Layton et l'Étrange Village HD* (APK Android), sans l'histoire ni l'exploration.
+D'autres épisodes seront ajoutés plus tard.
+
+Priorités : **le visuel** (fidèle, net, animé proprement) et **la performance**
+(chargement rapide, 60 fps, mémoire maîtrisée).
+
+Analyse des données de l'APK : [`RAPPORT_analyse_apk.md`](../RAPPORT_analyse_apk.md).
+
+## Décisions
+
+| Sujet | Décision |
+|---|---|
+| UI | **Preact** (DOM/CSS) pour le carnet, les écrans, les textes et les boutons |
+| Plateau de jeu | **PixiJS**, chargé à la demande par les seules mécaniques qui en ont besoin (glisser, tracer, animer) |
+| Saisie des réponses | Clavier pour l'instant ; zone de dessin envisagée plus tard |
+| Langues | Le pipeline extrait les 5 langues (fr, en, de, es, it) ; interface d'abord en français, sélecteur à l'étape 1 |
+| Indices | Gratuits ; pièces-indices éventuellement plus tard |
+| Routage | Par hash (`#/puzzle/12`) : déploiement statique sans configuration serveur |
+| Déploiement | Site statique ; hébergement choisi plus tard |
+
+### Pourquoi Preact
+- Même modèle que React (composants, JSX, hooks) : ce qu'on apprend reste valable avec React.
+- Environ 4 ko compressés au lieu d'environ 45 ko pour React : premier affichage plus rapide, meilleur score Lighthouse.
+- Suffisant pour notre UI (listes, écrans, formulaires). Le rendu intensif passe par PixiJS, pas par le framework.
+
+## Arborescence
+
+```
+pipeline/                    # Python : APK -> données normalisées + assets optimisés
+├─ common/gds.py             # décodeur GDS
+├─ games/curious_village/    # adaptateur propre à ce jeu
+└─ build.py                  # point d'entrée unique, idempotent, avec cache
+schema/puzzle.schema.json    # schéma commun : validé par le pipeline, types TS générés
+generated/                   # SORTIE du pipeline, ignorée par git
+└─ curious-village/{puzzles.json, text.<lang>.json, assets/...}
+web/                         # Vite + TypeScript + Preact
+├─ src/core/                 # schéma, chargement, progression, i18n
+├─ src/mechanics/            # un module par mécanique (registre)
+├─ src/ui/                   # carnet, écran d'énigme, indices, résultat
+└─ src/debug/                # outils de rétro-ingénierie
+docs/mechanics/              # une fiche par mécanique : opcodes décodés + niveau de certitude
+```
+
+## Principes
+- **Schéma commun à tous les jeux** :
+  `Puzzle { id, game, title, category, mechanic, text{question, correct, fail, hints[]}, assets, params }`.
+  Chaque jeu a son adaptateur dans le pipeline ; le front ne connaît que ce schéma.
+- **Mécaniques en plugins** : interface `mount`, `reset`, `getState`, `validate`, `destroy`,
+  registre indexé par nom. Une mécanique absente affiche « bientôt jouable » sans planter.
+- La **réponse attendue** est extraite par le pipeline et vérifiée dans la mécanique :
+  la donnée reste brute, l'interprétation se fait dans le code typé.
+- Le pipeline lit l'APK sur place (zip) ; chemin passé en argument ou via `LAYTON_APK`.
+
+## Visuel et performance
+- Scène logique 768×568, mise à l'échelle sans flou (`devicePixelRatio`, filtrage adapté).
+- Assets PNG -> WebP/AVIF, atlas de sprites depuis les `.spr`, chargement par énigme,
+  préchargement de la suivante. Poids mesurés avant/après.
+- Objectifs : 60 fps, premier affichage d'une énigme < 1 s, Lighthouse ≥ 90.
+- Audio : CRI ADX2 -> Opus (vgmstream), interrupteur général mémorisé.
+- Ambiance : papier, sépia, cadres. Police du jeu dans `data/font/font.dat` (format à décoder).
+
+## Outils de rétro-ingénierie
+Page `#/debug/puzzle/:id` : fond et sprites, paramètres GDS en superposition (chaque
+coordonnée tracée avec son opcode), textes dont le 3e indice, filtre par mécanique.
+Chaque découverte est notée dans `docs/mechanics/<mécanique>.md` avec son niveau de certitude.
+
+## Feuille de route
+- **Étape 0** : mise en place
+  - 0.1 dépôt et outillage (Python : ruff, pytest ; web : Vite, TS strict, Preact, ESLint, Prettier, Vitest)
+  - 0.2 décodeur GDS dans `pipeline/common` + tests
+  - 0.3 schéma commun + adaptateur `curious_village`
+  - 0.4 conversion des assets WebP/AVIF + mesures
+  - 0.5 noyau web : chargement, registre, plugin de repli
+  - 0.6 page de debug
+- **Étape 1** : carnet, écran d'énigme, indices, réussite/échec, progression `localStorage`, sélecteur de langue.
+- **Étape 2** : Draw Input2 (65), Free Button (20), Trace Button (15).
+- **Étape 3** : Cut Puzzle, Slide Puzzle 1/2, Tile, puis les autres.
+- **Plus tard** : décodage complet du `.spr`, audio, police, autres épisodes, déploiement.
+
+Pour chaque mécanique : décoder les opcodes (page de debug), rédiger la fiche, coder le
+plugin, écrire des tests sur au moins 3 énigmes réelles (bonne réponse acceptée, mauvaise refusée).
+
+## Pistes ouvertes (hypothèses)
+- Les 11 énigmes sans image par nom (15–20, 28, 29, 141–143) référencent sans doute leur fond
+  via l'opcode 11 (ex. `[11, ['?/q23_bg.bgx', 3]]`).
+- Trace Button `212 = [x, y, rayon, correct]` ; Free Button `93 = [x, y, sprite, correct?, ?]` ;
+  Draw Input2 `251 = [index, réponse]`.
+- Droits : les données extraites du jeu ne sont jamais commitées. La question de leur
+  publication sera tranchée au moment du déploiement.
