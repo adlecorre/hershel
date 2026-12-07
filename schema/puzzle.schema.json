@@ -141,6 +141,10 @@
           "type": "string",
           "description": "Nom logique de l'image de la solution."
         },
+        "failure": {
+          "type": "string",
+          "description": "Nom logique de l'image montrée avec le texte d'échec (contre-exemple)."
+        },
         "files": {
           "description": "Tous les noms logiques utiles à l'énigme (à précharger).",
           "type": "array",

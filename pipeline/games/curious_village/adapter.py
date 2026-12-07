@@ -21,6 +21,7 @@ LANGS = ("fr", "en", "de", "es", "it")
 
 OP_MECHANIC = 27  # [nom du moteur]
 OP_BACKGROUND = 11  # [nom du fond .bgx, ?] ; préfixe « ?/ » : hypothèse « dossier de langue »
+OP_FAILURE = 192  # [id] : image d'échec bg/q{id}f_bg (hypothèse, énigmes 101 et 120)
 OP_INFO = 220  # qscript.gds : [id, catégorie, lieu]
 OP_TITLE = 186  # qtitle.gds : [id, titre]
 
@@ -171,6 +172,12 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         solution = f"bg/q{pid}a_bg.png"
         if solution in files:
             assets["solution"] = solution
+        failure = next(
+            (f"bg/q{c.args[0]}f_bg.png" for c in commands if c.opcode == OP_FAILURE and c.args),
+            None,
+        )
+        if failure in files:
+            assets["failure"] = failure
         puzzles.append(
             {
                 "id": pid,

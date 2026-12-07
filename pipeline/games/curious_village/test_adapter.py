@@ -44,6 +44,13 @@ def test_enigme_2_draw_input(data: Extraction) -> None:
     assert len(fr["hints"]) == 3
 
 
+def test_image_d_echec_par_opcode_192(data: Extraction) -> None:
+    # Le texte d'échec de 101 et 120 parle de « l'exemple ci-dessus ».
+    assert puzzle(data, 101)["assets"]["failure"] == "bg/q101f_bg.png"
+    assert puzzle(data, 120)["assets"]["failure"] == "bg/q120f_bg.png"
+    assert "failure" not in puzzle(data, 2)["assets"]
+
+
 def test_fond_reference_par_opcode_11(data: Extraction) -> None:
     # Énigme 142 : fond partagé avec la 136, introuvable par son propre nom.
     assert puzzle(data, 142)["assets"]["background"] == "bg/q136_bg.png"

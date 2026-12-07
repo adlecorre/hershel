@@ -27,7 +27,7 @@ piquets, épingles et intersections de grille tombent juste.
 | 172 | `[r, g, b]` | couleur du trait en mode 0 | **hypothèse** |
 | 173 | `[r, g, b]` | couleur du point de départ du trait en cours | **hypothèse** |
 | 162, 164, 246 | — | inconnus (164 ressemble à la taille du repère) | inconnu |
-| 192 | `[id]` | lié à l'image d'échec `q{id}f_bg` (101, 120) | **hypothèse**, non utilisé pour l'instant |
+| 192 | `[id]` | image d'échec `bg/q{id}f_bg` affichée avec le texte d'échec | **hypothèse** forte : seuls 101 et 120 l'ont, et leur texte d'échec renvoie à « l'exemple ci-dessus » (contre-exemple dessiné). Extrait par le pipeline (`assets.failure`) |
 
 ## Règles du portage
 - **Comparaison par morceaux.** Chaque trait est coupé aux points qu'il traverse. La
@@ -58,5 +58,5 @@ piquets, épingles et intersections de grille tombent juste.
 
 ## Sprites
 - `q86_pal` (86) : palette décorative citée dans le moteur, non affichée pour l'instant.
-- `q101f_bg`, `q120f_bg` : illustrations d'échec, à afficher sur l'écran d'échec (étape
-  suivante).
+- `q101f_bg`, `q120f_bg` : contre-exemples montrés à la place du fond sur l'écran d'échec
+  (opcode 192).

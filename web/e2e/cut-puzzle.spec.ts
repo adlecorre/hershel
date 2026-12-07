@@ -88,3 +88,13 @@ for (const id of [76, 88, 101]) {
     await expect(page.getByText('Correct !')).toBeVisible();
   });
 }
+
+test('énigme 101 : l’échec montre le contre-exemple « ci-dessus »', async ({ page }) => {
+  await page.goto('/#/puzzle/101');
+  await expect(page.locator('.cut-puzzle')).toBeVisible();
+  const { all, toPage } = await gridToPage(page, 101);
+  await drag(page, toPage, all(161)[0] ?? []);
+  await page.getByRole('button', { name: 'Valider' }).click();
+  await expect(page.locator('.result--fail')).toBeVisible();
+  await expect(page.locator('.stage__image')).toHaveAttribute('src', /q101f_bg/);
+});

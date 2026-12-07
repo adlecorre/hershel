@@ -83,7 +83,10 @@ export function PuzzleScreen({ catalog, id }: Props) {
 
   // Préchargement : image de la solution de cette énigme, puis fond de la suivante.
   useEffect(() => {
-    if (puzzle) void preloadImage(assetRef(catalog, puzzle.assets.solution));
+    if (puzzle) {
+      void preloadImage(assetRef(catalog, puzzle.assets.solution));
+      void preloadImage(assetRef(catalog, puzzle.assets.failure));
+    }
     const next = nextId === undefined ? undefined : findPuzzle(catalog, nextId);
     if (next) void preloadImage(assetRef(catalog, next.assets.background));
   }, [catalog, puzzle, nextId]);
@@ -99,7 +102,9 @@ export function PuzzleScreen({ catalog, id }: Props) {
 
   const background = assetRef(catalog, puzzle.assets.background);
   const solution = assetRef(catalog, puzzle.assets.solution);
-  const shownImage = phase === 'correct' && solution ? solution : background;
+  const failure = assetRef(catalog, puzzle.assets.failure);
+  const shownImage =
+    phase === 'correct' && solution ? solution : phase === 'fail' && failure ? failure : background;
 
   return (
     <article class="puzzle">

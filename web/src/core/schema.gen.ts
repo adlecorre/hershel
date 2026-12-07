@@ -104,6 +104,10 @@ export interface PuzzleAssets {
    */
   solution?: string;
   /**
+   * Nom logique de l'image montrée avec le texte d'échec (contre-exemple).
+   */
+  failure?: string;
+  /**
    * Tous les noms logiques utiles à l'énigme (à précharger).
    */
   files: string[];
