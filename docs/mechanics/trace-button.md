@@ -33,3 +33,10 @@ comptée). Un nouveau tracé remplace le précédent.
 ## Rendu
 SVG par-dessus le fond, dans le repère 768×568 (`viewBox`) : net à toute taille d'écran,
 sans dépendance. `touch-action: none` pour dessiner au doigt sans faire défiler la page.
+
+## Données corrigées : énigme 163 « Le villageois »
+Les deux cibles des paramètres tombent à côté des villages du fond HD : environ 90 px trop
+à gauche et 23 px trop bas (mesuré sur les centres des villages). Les 14 autres énigmes
+sont justes (planche de contrôle : cibles tracées sur chaque fond). Le pipeline décale ces
+deux cibles (`POSITION_FIXES` dans l'adaptateur). Cause supposée : un reste de la mise en
+page DS. Signalé par un test dans le navigateur.

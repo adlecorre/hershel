@@ -52,6 +52,22 @@ ENGINE_FILES: dict[str, tuple[str, ...]] = {
 }
 
 
+# Coordonnées décalées dans les données du jeu, corrigées ici (énigme -> opcode -> dx, dy).
+# 163 : les deux cibles 212 tombent à côté des villages du fond HD, décalées d'environ
+# 90 px à gauche et 23 px trop bas (mesuré sur les centres des deux villages ; les 14
+# autres Trace Button sont justes). Reste probable de la mise en page DS.
+POSITION_FIXES: dict[int, dict[int, tuple[float, float]]] = {
+    163: {212: (90, -23)},
+}
+
+
+def _fixed_args(pid: int, opcode: int, args: list[Any]) -> list[Any]:
+    shift = POSITION_FIXES.get(pid, {}).get(opcode)
+    if not shift or len(args) < 2:
+        return args
+    return [args[0] + shift[0], args[1] + shift[1], *args[2:]]
+
+
 @dataclass
 class Extraction:
     game: dict[str, Any]
@@ -193,7 +209,9 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
                 "id": pid,
                 "mechanic": mechanic,
                 "params": [
-                    {"op": c.opcode, "args": c.args} for c in commands if c.opcode != OP_MECHANIC
+                    {"op": c.opcode, "args": _fixed_args(pid, c.opcode, c.args)}
+                    for c in commands
+                    if c.opcode != OP_MECHANIC
                 ],
                 "assets": assets,
                 **({"widgets": widgets} if widgets else {}),
