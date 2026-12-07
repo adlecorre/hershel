@@ -93,3 +93,14 @@ export function checkTrace(def: TraceDef, points: readonly Point[]): boolean | n
   const target = pickTarget(def.targets, points);
   return target ? target.correct : null;
 }
+
+/** Cercle tracé autour de la bonne cible (mode débug). */
+export function solveTrace(def: TraceDef): Point[] {
+  const target = def.targets.find((t) => t.correct);
+  if (!target) return [];
+  const r = target.r + 12;
+  return Array.from({ length: 33 }, (_, i) => {
+    const a = (i / 32) * Math.PI * 2;
+    return { x: target.x + Math.cos(a) * r, y: target.y + Math.sin(a) * r };
+  });
+}

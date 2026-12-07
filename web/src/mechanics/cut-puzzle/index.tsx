@@ -5,6 +5,7 @@ import {
   canDraw,
   checkCut,
   parseCut,
+  solveCut,
   toStage,
   type CutDef,
   type Line,
@@ -241,6 +242,10 @@ export const mechanic: Mechanic = {
       },
       getState: () => state.lines,
       validate: () => checkCut(def, state.lines),
+      solve() {
+        state = { lines: solveCut(def), start: null, cursor: null, message: '' };
+        draw();
+      },
       destroy() {
         render(null, stage);
         render(null, panel);

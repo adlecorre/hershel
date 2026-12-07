@@ -2,7 +2,14 @@ import { render } from 'preact';
 import type { AssetRef } from '../../core/data.ts';
 import { STAGE_HEIGHT, STAGE_WIDTH, percentBox } from '../stage.ts';
 import type { Mechanic, MechanicInstance } from '../types.ts';
-import { checkTrace, parseTrace, pickTarget, type Point, type Target } from './model.ts';
+import {
+  checkTrace,
+  parseTrace,
+  pickTarget,
+  solveTrace,
+  type Point,
+  type Target,
+} from './model.ts';
 
 const HAND = 'ani/point_trace.png';
 const RETRY = 'ani/retry_trace.png';
@@ -162,6 +169,12 @@ export const mechanic: Mechanic = {
           draw();
         }
         return result;
+      },
+      solve() {
+        points = solveTrace(def);
+        const target = pickTarget(def.targets, points);
+        outcome = target ? { kind: 'target', target } : { kind: 'retry' };
+        draw();
       },
       destroy() {
         render(null, stage);

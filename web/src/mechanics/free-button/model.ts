@@ -32,6 +32,11 @@ export function parseChoices(puzzle: Puzzle): Choice[] {
   return choices.sort((a, b) => (Math.abs(a.y - b.y) > ROW_TOLERANCE ? a.y - b.y : a.x - b.x));
 }
 
+/** Index du bon choix (mode débug). */
+export function solveChoice(choices: readonly Choice[]): number | null {
+  return choices.find((c) => c.correct)?.index ?? null;
+}
+
 /** null si aucun choix n'est fait. */
 export function checkChoice(choices: readonly Choice[], selected: number | null): boolean | null {
   if (selected === null) return null;

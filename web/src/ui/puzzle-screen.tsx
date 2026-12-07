@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { assetRef, findPuzzle, puzzleText, type Catalog } from '../core/data.ts';
+import { debugEnabled } from '../core/debug.ts';
 import { Picture, preloadImage } from '../core/picture.tsx';
 import { RichText } from '../core/rich-text.tsx';
 import { hrefFor } from '../core/router.ts';
 import { loadMechanic } from '../mechanics/registry.ts';
 import type { Mechanic, MechanicInstance } from '../mechanics/types.ts';
+import { DebugPanel } from './debug-panel.tsx';
 import { Widgets } from './widgets.tsx';
 
 type MechanicState =
@@ -44,6 +46,8 @@ export function PuzzleScreen({ catalog, id }: Props) {
   }, [puzzle]);
 
   const [needAnswer, setNeedAnswer] = useState(false);
+  /** La mécanique montée sait-elle afficher sa bonne réponse (mode débug) ? */
+  const [solvable, setSolvable] = useState(false);
 
   const submit = () => {
     const instance = instanceRef.current;
@@ -68,9 +72,11 @@ export function PuzzleScreen({ catalog, id }: Props) {
       return;
     }
     instanceRef.current = instance;
+    setSolvable(typeof instance.solve === 'function');
     return () => {
       instance.destroy();
       instanceRef.current = null;
+      setSolvable(false);
     };
     // submit n'est pas une dépendance : il ne lit que des refs et setPhase, stables.
   }, [mech, puzzle, catalog]);
@@ -203,6 +209,22 @@ export function PuzzleScreen({ catalog, id }: Props) {
               </a>
             )}
           </div>
+
+          {debugEnabled && phase === 'play' && (
+            <DebugPanel
+              catalog={catalog}
+              puzzle={puzzle}
+              status={mech.status}
+              onSolve={
+                solvable
+                  ? () => {
+                      instanceRef.current?.solve?.();
+                      setNeedAnswer(false);
+                    }
+                  : null
+              }
+            />
+          )}
         </section>
       </div>
     </article>

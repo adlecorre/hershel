@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import type { Mechanic, MechanicInstance } from '../types.ts';
-import { checkAnswers, parseDrawInput, type DrawInputDef } from './model.ts';
+import { checkAnswers, parseDrawInput, solveDrawInput, type DrawInputDef } from './model.ts';
 
 interface ViewProps {
   def: DrawInputDef;
@@ -73,6 +73,10 @@ export const mechanic: Mechanic = {
       },
       getState: () => [...values],
       validate: () => checkAnswers(def, values),
+      solve() {
+        values = solveDrawInput(def);
+        draw();
+      },
       destroy() {
         render(null, panel);
       },

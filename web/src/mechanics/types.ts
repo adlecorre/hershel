@@ -25,6 +25,11 @@ export interface MechanicInstance {
    * null : pas encore de réponse (rien n'est compté, le joueur est invité à répondre).
    */
   validate(): boolean | null;
+  /**
+   * Mode débug : affiche la bonne réponse comme si le joueur l'avait donnée, sans valider.
+   * Facultatif : une mécanique qui ne le fournit pas reste jouable.
+   */
+  solve?(): void;
   destroy(): void;
 }
 

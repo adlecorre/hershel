@@ -40,3 +40,7 @@ cd web; npm run lint; npm run typecheck; npm test
 ```powershell
 cd web; npm run dev
 ```
+
+Mode débug : ouvrir `http://localhost:5173/?debug` (retenu ensuite par le navigateur,
+`?debug=0` pour le couper). Sous chaque énigme : la mécanique, un bouton « Remplir la
+bonne réponse » (on valide ensuite soi-même) et les paramètres bruts.

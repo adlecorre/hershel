@@ -2,7 +2,7 @@ import { render } from 'preact';
 import type { AssetRef } from '../../core/data.ts';
 import { percentBox } from '../stage.ts';
 import type { Mechanic, MechanicInstance } from '../types.ts';
-import { checkChoice, parseChoices, type Choice } from './model.ts';
+import { checkChoice, parseChoices, solveChoice, type Choice } from './model.ts';
 
 interface ViewProps {
   choices: Choice[];
@@ -76,6 +76,10 @@ export const mechanic: Mechanic = {
       },
       getState: () => selected,
       validate: () => checkChoice(choices, selected),
+      solve() {
+        selected = solveChoice(choices);
+        draw();
+      },
       destroy() {
         render(null, stage);
       },

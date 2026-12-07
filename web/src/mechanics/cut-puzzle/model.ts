@@ -43,6 +43,8 @@ export interface CutDef {
   pins: Point[];
   /** Réponses acceptées : chacune est un ensemble trié de morceaux élémentaires. */
   solutions: string[][];
+  /** Les mêmes réponses, en traits entre points tels que listés par le jeu (mode débug). */
+  answers: Line[][];
   allowed: Box[];
   forbidden: Box[];
   maxLines: number | null;
@@ -110,9 +112,12 @@ export function parseCut(puzzle: Puzzle): CutDef {
   const [max] = paramsOf(puzzle, OP.maxLines);
   const modeValue = num(mode?.[0]);
   const maxLines = max ? num(max[0]) : null;
-  const segments = paramsOf(puzzle, OP.solution).map((s) =>
+  const raw = paramsOf(puzzle, OP.solution);
+  const segments = raw.map((s) =>
     pieces(pins, { x: num(s[0]), y: num(s[1]) }, { x: num(s[2]), y: num(s[3]) }).map((p) => p.key),
   );
+  const pinAt = (x: unknown, y: unknown) => pins.findIndex((p) => p.x === x && p.y === y);
+  const rawLines = raw.map((s) => ({ a: pinAt(s[0], s[1]), b: pinAt(s[2], s[3]) }));
   // Hypothèse (énigme 97) : plus de segments que de traits permis = réponses alternatives.
   const alternatives = maxLines !== null && segments.length > maxLines;
   const solutions = (alternatives ? segments : [segments.flat()]).map((keys) =>
@@ -122,6 +127,7 @@ export function parseCut(puzzle: Puzzle): CutDef {
     mode: modeValue,
     pins,
     solutions,
+    answers: alternatives ? rawLines.map((l) => [l]) : [rawLines],
     allowed,
     forbidden,
     maxLines,
@@ -172,4 +178,17 @@ export function checkCut(def: CutDef, lines: readonly Line[]): boolean | null {
   return def.solutions.some(
     (sol) => drawn.length === sol.length && drawn.every((k, i) => k === sol[i]),
   );
+}
+
+/** Traits de la première bonne réponse, sans ceux qui repassent sur un trait déjà tracé. */
+export function solveCut(def: CutDef): Line[] {
+  const lines: Line[] = [];
+  const done = new Set<string>();
+  for (const line of def.answers[0] ?? []) {
+    const keys = lineKeys(def, line);
+    if (keys.length === 0 || keys.every((k) => done.has(k))) continue;
+    keys.forEach((k) => done.add(k));
+    lines.push(line);
+  }
+  return lines;
 }

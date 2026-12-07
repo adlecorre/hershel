@@ -550,3 +550,31 @@ a {
 .cut-puzzle__message {
   color: #8a1c0c;
 }
+
+/* Mode débug (?debug) */
+.debug {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px dashed #6b5a3e;
+  border-radius: 8px;
+  background: #fffbe8;
+  font-size: 0.9rem;
+}
+
+.debug__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.debug details {
+  margin-top: 0.5rem;
+}
+
+.debug__params {
+  max-height: 16rem;
+  overflow: auto;
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+}

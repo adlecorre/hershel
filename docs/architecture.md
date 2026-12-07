@@ -60,7 +60,7 @@ docs/mechanics/              # une fiche par mécanique : opcodes décodés + ni
   `text/<lang>.json` (`schema/puzzle.schema.json`, types TS générés par `npm run gen:types`).
   Chaque jeu a son adaptateur dans le pipeline ; le front ne connaît que ce schéma.
 - **Mécaniques en plugins** : interface `mount`, `reset`, `getState`, `validate`, `destroy`,
-  registre indexé par nom. Une mécanique absente affiche « bientôt jouable » sans planter.
+  et `solve` (mode débug : affiche la bonne réponse sans valider), registre indexé par nom. Une mécanique absente affiche « bientôt jouable » sans planter.
 - La **réponse attendue** est extraite par le pipeline et vérifiée dans la mécanique :
   la donnée reste brute, l'interprétation se fait dans le code typé.
 - Le pipeline lit l'APK sur place (zip) ; chemin passé en argument ou via `LAYTON_APK`.
@@ -74,8 +74,14 @@ docs/mechanics/              # une fiche par mécanique : opcodes décodés + ni
 - Ambiance : papier, sépia, cadres. Police du jeu dans `data/font/font.dat` (format à décoder).
 
 ## Outils de rétro-ingénierie
-Page `#/debug/puzzle/:id` : fond et sprites, paramètres GDS en superposition (chaque
-coordonnée tracée avec son opcode), textes dont le 3e indice, filtre par mécanique.
+Mode débug (`?debug`, retenu dans `localStorage`, `?debug=0` pour le couper) : sous chaque
+énigme, la mécanique, « Remplir la bonne réponse » et les paramètres bruts. Le bouton remplit
+la réponse comme le ferait le joueur ; la validation reste le vrai chemin. Un test unitaire
+(`mechanics/solve.test.ts`) et un test e2e (`e2e/debug.spec.ts`) vérifient que chaque
+énigme jouable accepte la réponse ainsi remplie ; toute nouvelle mécanique doit fournir `solve`.
+
+À venir : paramètres GDS en superposition sur le fond (chaque coordonnée tracée avec son
+opcode), textes dont le 3e indice, filtre par mécanique.
 Chaque découverte est notée dans `docs/mechanics/<mécanique>.md` avec son niveau de certitude.
 
 ## Feuille de route
@@ -88,13 +94,13 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
   - 0.4 noyau web (chargement, registre, repli « bientôt jouable »), écran d'énigme simple
     et **Draw Input2** : première énigme jouable — fait
   - 0.5 conversion des assets WebP/AVIF + mesures — fait
-  - 0.6 page de debug
+  - 0.6 mode débug : bonne réponse en un clic, paramètres bruts — fait ; superposition à venir
 - **Étape 1** : carnet d'énigmes, progression `localStorage` (énigmes résolues, indices ouverts,
   **picarats** : valeur initiale puis baisse à chaque échec, comme dans le jeu ; données dans
   `script/pcarot/pscript.gds`, opcode 195 `[énigme, initial, après 1 échec, après 2 échecs]`),
   sélecteur de langue, finitions de l'écran d'énigme.
 - **Étape 2** : Free Button (20), Trace Button (15) — fait : 100 / 163 énigmes jouables.
-- **Étape 3** : Cut Puzzle, Slide Puzzle 1/2, Tile, puis les autres.
+- **Étape 3** : Cut Puzzle (13) — fait : 113 / 163 ; puis Slide Puzzle 1/2, Tile, et les autres.
 - **Plus tard** : décodage complet du `.spr`, audio, police, autres épisodes, déploiement.
 
 Pour chaque mécanique : décoder les opcodes (page de debug), rédiger la fiche, coder le

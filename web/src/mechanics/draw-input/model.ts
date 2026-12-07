@@ -71,6 +71,11 @@ function sameAnswer(mode: InputMode, given: string, expected: string): boolean {
   return g === e;
 }
 
+/** Bonne réponse, champ par champ (mode débug). */
+export function solveDrawInput(def: DrawInputDef): string[] {
+  return def.fields.map((f) => f.answer);
+}
+
 /** null si un champ est encore vide : ce n'est pas encore une réponse. */
 export function checkAnswers(def: DrawInputDef, values: readonly string[]): boolean | null {
   if (def.fields.length === 0) return false;
