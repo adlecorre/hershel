@@ -271,6 +271,8 @@ a {
 /* Scène 768×568 mise à l'échelle sans déformation */
 .stage {
   position: relative;
+  /* unités cqw : textes posés sur la scène à l'échelle de l'image */
+  container-type: inline-size;
   width: 100%;
   aspect-ratio: 768 / 568;
   border: 2px solid var(--paper-edge);
@@ -577,4 +579,47 @@ a {
   overflow: auto;
   margin: 0.25rem 0 0;
   font-size: 0.8rem;
+}
+
+/* Slide Puzzle : pièces à faire glisser sur une grille */
+.slide-puzzle__piece {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    left 0.08s ease-out,
+    top 0.08s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slide-puzzle__counter {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-size: 3.4cqw;
+  font-weight: bold;
+  color: #f4e6b0;
+  pointer-events: none;
+}
+
+.slide-puzzle__piece--drag {
+  cursor: grabbing;
+  filter: brightness(1.12) drop-shadow(0 2px 4px rgb(0 0 0 / 0.4));
+  z-index: 1;
+}
+
+.slide-puzzle__piece:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-puzzle__piece {
+    transition: none;
+  }
 }

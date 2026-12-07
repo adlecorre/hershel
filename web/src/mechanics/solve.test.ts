@@ -5,12 +5,19 @@ import { checkCut, parseCut, solveCut } from './cut-puzzle/model.ts';
 import { checkAnswers, parseDrawInput, solveDrawInput } from './draw-input/model.ts';
 import { checkChoice, parseChoices, solveChoice } from './free-button/model.ts';
 import { hasMechanic } from './registry.ts';
+import { checkSlide, parseSlide, solveSlide } from './slide-puzzle/model.ts';
 import { checkTrace, parseTrace, solveTrace } from './trace-button/model.ts';
 
 /**
  * Mode débug : la réponse remplie par chaque mécanique doit être acceptée par sa propre
  * validation, sur toutes les vraies énigmes. Toute mécanique codée doit figurer ici.
  */
+function slide(p: Puzzle): boolean | null {
+  const def = parseSlide(p, (name) => realGame?.sprites?.[name]);
+  const found = solveSlide(def);
+  return found ? checkSlide(def, found.end) : false;
+}
+
 const solvers: Record<string, (p: Puzzle) => boolean | null> = {
   'Draw Input2': (p) => {
     const def = parseDrawInput(p);
@@ -24,6 +31,8 @@ const solvers: Record<string, (p: Puzzle) => boolean | null> = {
     const def = parseTrace(p);
     return checkTrace(def, solveTrace(def));
   },
+  'Slide Puzzle': (p) => slide(p),
+  'Slide Puzzle 2': (p) => slide(p),
   'Cut Puzzle': (p) => {
     const def = parseCut(p);
     return checkCut(def, solveCut(def));
@@ -41,6 +50,6 @@ describe.skipIf(!realGame)('bonne réponse du mode débug', () => {
   it('la réponse remplie est acceptée, pour toutes les énigmes jouables', () => {
     const wrong = playable.filter((p) => solvers[p.mechanic]?.(p) !== true).map((p) => p.id);
     expect(wrong).toEqual([]);
-    expect(playable.length).toBeGreaterThanOrEqual(113);
-  });
+    expect(playable.length).toBeGreaterThanOrEqual(126);
+  }, 60_000);
 });
