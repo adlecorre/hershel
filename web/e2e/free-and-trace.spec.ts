@@ -47,8 +47,14 @@ test('Trace Button : énigme 4, entourer une mauvaise maison puis la bonne', asy
   await page.goto('/#/puzzle/4');
   await expect(page.locator('.trace-button')).toBeVisible();
 
-  // Maison en haut à gauche : fausse.
+  // Cercle dans le vide : le jeu demande de redessiner, sans compter d'erreur.
+  await drawLoop(page, 600, 500, 30);
+  await expect(page.getByRole('status').getByAltText('Redessinez votre cercle.')).toBeVisible();
+  await expect(page.locator('.trace-button__hand')).toHaveCount(0);
+
+  // Maison en haut à gauche : fausse, mais la main confirme bien la sélection.
   await drawLoop(page, 263, 65, 40);
+  await expect(page.locator('.trace-button__hand')).toBeVisible();
   await expect(page.locator('.trace-button polyline')).toBeVisible();
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.locator('.result--fail')).toBeVisible();
@@ -56,6 +62,8 @@ test('Trace Button : énigme 4, entourer une mauvaise maison puis la bonne', asy
   // Maison bleue au centre : juste.
   await page.getByRole('button', { name: 'Réessayer' }).click();
   await drawLoop(page, 406, 262, 45);
+  await expect(page.locator('.trace-button__hand')).toBeVisible();
+  await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/enigme-4-trace.png' });
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.getByText('Correct !')).toBeVisible();

@@ -21,7 +21,6 @@ function FreeButtonView({ choices, selected, asset, onSelect }: ViewProps) {
         const w = image?.width ?? FALLBACK_SIZE;
         const h = image?.height ?? FALLBACK_SIZE;
         const isSelected = selected === choice.index;
-        const round = Math.abs(w - h) <= 4; // boutons ronds, sinon rectangulaires
         return (
           <button
             key={choice.index}
@@ -29,16 +28,19 @@ function FreeButtonView({ choices, selected, asset, onSelect }: ViewProps) {
             role="radio"
             aria-checked={isSelected}
             aria-label={`Choix ${rank + 1}`}
-            class={[
-              'free-button__choice',
-              round && 'free-button__choice--round',
-              isSelected && 'free-button__choice--selected',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            style={percentBox(choice.x, choice.y, w, h)}
+            class={`free-button__choice${isSelected ? ' free-button__choice--selected' : ''}`}
+            style={{
+              ...percentBox(choice.x, choice.y, w, h),
+              // Silhouette du bouton : l'anneau de sélection en épouse la forme exacte.
+              ...(image ? { '--sprite': `url("${image.src}")` } : {}),
+            }}
             onClick={() => onSelect(choice.index)}
           >
+            {image && (
+              <span class="free-button__halo" aria-hidden="true">
+                <span class="free-button__ring" />
+              </span>
+            )}
             {image && <img class="free-button__pressed" src={image.src} alt="" draggable={false} />}
           </button>
         );

@@ -56,6 +56,16 @@ def test_asset_propre_a_la_langue(data: Extraction) -> None:
     assert data.langs["fr"]["files"]["bg/q39_bg.png"] == {"src": "assets/fr/bg/q39_bg.png"}
 
 
+def test_assets_generiques_du_moteur(data: Extraction) -> None:
+    files = puzzle(data, 4)["assets"]["files"]
+    assert "ani/point_trace.png" in files
+    assert "ani/retry_trace.png" in files
+    # Bandeau traduit : version propre à chaque langue.
+    assert data.langs["fr"]["files"]["ani/retry_trace.png"] == {
+        "src": "assets/fr/ani/retry_trace.png"
+    }
+
+
 def test_data_eu_prioritaire(data: Extraction) -> None:
     # q5_bg existe dans data/ et data-EU/ : la version EU doit gagner.
     assert data.copies["assets/common/bg/q5_bg.png"] == "assets/data-EU/bg/q5_bg.png"

@@ -353,18 +353,14 @@ a {
   position: absolute;
   padding: 0;
   border: 0;
-  border-radius: 8px;
   background: transparent;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.free-button__choice--round {
-  border-radius: 50%;
-}
-
 /* Le sprite du jeu est le bouton enfoncé : visible seulement pendant l'appui. */
 .free-button__pressed {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -376,20 +372,47 @@ a {
   opacity: 1;
 }
 
-.free-button__choice:hover {
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 70%);
+/*
+ * Anneau de sélection découpé dans la silhouette du sprite : la silhouette agrandie,
+ * moins la silhouette à taille réelle. Celle-ci est retirée deux fois (calques « add »)
+ * pour les sprites semi-transparents (ex. énigme 123, opacité 75 %) : il ne reste que
+ * 6 % de teinte à l'intérieur au lieu de 25 %.
+ * Le halo lumineux est porté par le parent, sinon le masque l'effacerait.
+ */
+.free-button__halo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  filter: drop-shadow(0 0 3px rgb(255 240 180)) drop-shadow(0 0 6px rgb(255 240 180 / 80%));
 }
 
-.free-button__choice--selected,
-.free-button__choice--selected:hover {
-  box-shadow:
-    0 0 0 4px var(--accent),
-    0 0 14px 6px rgb(255 240 180 / 90%);
+.free-button__ring {
+  position: absolute;
+  inset: -5px;
+  background: var(--accent);
+  mask-image: var(--sprite), var(--sprite), var(--sprite);
+  mask-size:
+    100% 100%,
+    calc(100% - 10px) calc(100% - 10px),
+    calc(100% - 10px) calc(100% - 10px);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-composite: subtract, add;
+}
+
+.free-button__choice:hover .free-button__halo {
+  opacity: 0.45;
+}
+
+.free-button__choice--selected .free-button__halo {
+  opacity: 1;
 }
 
 .free-button__choice:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 4px;
+  outline: 3px dashed var(--ink);
+  outline-offset: 6px;
 }
 
 /* Trace Button : calque de dessin au-dessus du fond */
@@ -401,4 +424,60 @@ a {
   cursor: crosshair;
   /* Sur écran tactile, le doigt dessine au lieu de faire défiler la page. */
   touch-action: none;
+}
+
+/* Main qui confirme la cible retenue : arrive en glissant, puis tapote. */
+.trace-button__hand {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 5% 87%; /* bout du doigt */
+  animation:
+    trace-hand-in 0.25s ease-out,
+    trace-hand-tap 0.9s ease-in-out 0.25s 2;
+}
+
+@keyframes trace-hand-in {
+  from {
+    opacity: 0;
+    transform: translate(18%, -18%) scale(0.85);
+  }
+}
+
+@keyframes trace-hand-tap {
+  50% {
+    transform: translate(6%, -6%);
+  }
+}
+
+.trace-button__retry,
+.trace-button__retry-text {
+  position: absolute;
+  pointer-events: none;
+  animation: trace-retry-in 0.2s ease-out;
+}
+
+.trace-button__retry-text {
+  left: 0;
+  right: 0;
+  bottom: 4%;
+  margin: 0;
+  text-align: center;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 1px 3px #000;
+}
+
+@keyframes trace-retry-in {
+  from {
+    opacity: 0;
+    transform: translateY(20%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-button__hand,
+  .trace-button__retry,
+  .trace-button__retry-text {
+    animation: none;
+  }
 }

@@ -25,6 +25,12 @@ OP_TITLE = 186  # qtitle.gds : [id, titre]
 
 COMMON_ROOTS = ("data-EU", "data")  # par priorité décroissante
 
+# Assets génériques qu'un moteur affiche sans qu'ils soient cités dans les paramètres.
+ENGINE_FILES: dict[str, tuple[str, ...]] = {
+    # main qui pointe la cible retenue ; bandeau « Redessinez votre cercle. » (traduit)
+    "Trace Button": ("ani/point_trace.png", "ani/retry_trace.png"),
+}
+
 
 @dataclass
 class Extraction:
@@ -74,8 +80,11 @@ def _strip_lang_prefix(name: str) -> str:
 
 
 def logical_files(apk: Apk, pid: int, commands: list[Command]) -> list[str]:
-    """Noms logiques des assets d'une énigme : par motif de nom + références dans les paramètres."""
+    """Noms logiques des assets d'une énigme : par motif de nom, références dans les
+    paramètres et assets génériques de son moteur."""
     found: set[str] = set()
+    mechanic = next((str(c.args[0]) for c in commands if c.opcode == OP_MECHANIC and c.args), "")
+    found.update(ENGINE_FILES.get(mechanic, ()))
     pattern = re.compile(rf"^assets/data[^/]*/((?:bg|ani)/q{pid}(?:[a-z_][^/]*)?\.(?:png|spr))$")
     for name in apk.names:
         m = pattern.match(name)

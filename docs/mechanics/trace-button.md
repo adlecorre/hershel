@@ -22,6 +22,14 @@ La règle exacte du jeu est inconnue. Le portage retient :
 Rien d'entouré, ou un tracé de moins de 12 px : ce n'est pas une réponse (aucune erreur
 comptée). Un nouveau tracé remplace le précédent.
 
+## Retour visuel (assets génériques du jeu)
+- `ani/point_trace.png` : main qui pointe. Affichée dès la fin du tracé, le bout du doigt
+  (pixel 3, 52 du sprite) sur le centre de la cible retenue. Elle confirme la sélection
+  sans révéler si elle est juste.
+- `ani/retry_trace.png` (traduit) : « Redessinez votre cercle. », affiché quand le tracé
+  n'entoure rien. Usage dans le jeu supposé d'après le texte.
+- Ajoutés aux fichiers des énigmes Trace Button par l'adaptateur (`ENGINE_FILES`).
+
 ## Rendu
 SVG par-dessus le fond, dans le repère 768×568 (`viewBox`) : net à toute taille d'écran,
 sans dépendance. `touch-action: none` pour dessiner au doigt sans faire défiler la page.
