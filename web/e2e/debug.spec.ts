@@ -44,5 +44,7 @@ test('mode débug : la bonne réponse remplie est acceptée, pour chaque énigme
     await expect(page.getByText('Correct !'), `énigme ${id}`).toBeVisible();
     solved.push(id);
   }
-  expect(solved.length, `sautées : ${skipped.join(', ')}`).toBeGreaterThanOrEqual(113);
+  // Toutes les mécaniques sont codées : aucune énigme ne doit être sautée.
+  expect(skipped, 'énigmes sans mécanique').toEqual([]);
+  expect(solved).toHaveLength(game.puzzles.length);
 });

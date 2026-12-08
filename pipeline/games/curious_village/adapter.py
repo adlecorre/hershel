@@ -48,6 +48,12 @@ SLIDE_SHEETS = (
 )
 
 # Assets génériques qu'un moteur affiche sans qu'ils soient cités dans les paramètres.
+RIVER_SPRITES = tuple(
+    f"ani/river_{n}.{ext}"
+    for n in ("raft", "man", "wolf", "chicken", "sheep", "cabbage", "count", "fail")
+    for ext in ("png", "spr")
+)
+
 ENGINE_FILES: dict[str, tuple[str, ...]] = {
     # main qui pointe la cible retenue ; bandeau « Redessinez votre cercle. » (traduit)
     "Trace Button": ("ani/point_trace.png", "ani/retry_trace.png"),
@@ -78,6 +84,9 @@ ENGINE_FILES: dict[str, tuple[str, ...]] = {
         "ani/q11_answer.png",
         "ani/q11_answer.spr",
     ),
+    # radeau, passeur, animaux, chou, compteur de traversées, bandeau d'échec (traduit)
+    "River Cross": RIVER_SPRITES,
+    "River Cross 2": RIVER_SPRITES,
 }
 
 # Coordonnées décalées dans les données du jeu, corrigées ici (énigme -> opcode -> dx, dy).
@@ -112,6 +121,9 @@ def engine_background(mechanic: str, commands: list[Command]) -> str | None:
     if mechanic == "Scale":
         # 29 n'a pas de fond : celui de la 11 (balance seule, sans texte). Hypothèse.
         return "bg/q11_bg.png"
+    if mechanic == "River Cross 2":
+        # 28 n'a pas de fond : celui de la 12 (la même rivière). Hypothèse.
+        return "bg/q12_bg.png"
     return None
 
 

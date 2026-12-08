@@ -1,5 +1,4 @@
 import { expect, retry, test } from './fixtures.ts';
-import { hasMechanic } from '../src/mechanics/registry.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 test('résoudre l’énigme 2 après une erreur', async ({ page }) => {
@@ -34,12 +33,14 @@ test('résoudre l’énigme 2 après une erreur', async ({ page }) => {
 });
 
 test('une mécanique absente affiche « bientôt jouable »', async ({ page }) => {
-  // Une énigme dont la mécanique n'est pas encore codée (aucune : test sans objet).
-  const res = await page.request.get('/curious-village/puzzles.json');
-  const game = (await res.json()) as { puzzles: { id: number; mechanic: string }[] };
-  const missing = game.puzzles.find((p) => !hasMechanic(p.mechanic));
-  test.skip(!missing, 'toutes les mécaniques sont codées');
-  await page.goto(`/#/puzzle/${missing?.id ?? 0}`);
+  // Toutes les mécaniques sont codées : on en fabrique une inconnue en réécrivant la réponse.
+  await page.route('**/curious-village/puzzles.json', async (route) => {
+    const res = await route.fetch();
+    const game = (await res.json()) as { puzzles: { id: number; mechanic: string }[] };
+    for (const p of game.puzzles) if (p.id === 1) p.mechanic = 'Mécanique inconnue';
+    await route.fulfill({ response: res, json: game });
+  });
+  await page.goto('/#/puzzle/1');
   await expect(page.getByText(/Bientôt jouable/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Valider' })).toHaveCount(0);
 });

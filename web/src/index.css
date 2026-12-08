@@ -1117,3 +1117,64 @@ a {
   outline: 3px dashed var(--ink);
   outline-offset: 2px;
 }
+
+/* River Cross : radeau et animaux */
+.river__raft,
+.river__item {
+  position: absolute;
+  transition:
+    left 0.9s ease-in-out,
+    top 0.9s ease-in-out;
+}
+
+.river__raft {
+  z-index: 1;
+  cursor: pointer;
+}
+
+.river__item {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.river--play .river__item {
+  transition-duration: 0.25s;
+}
+
+.river__item:disabled {
+  cursor: default;
+}
+
+.river__item:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+.river__digit,
+.river__banner {
+  position: absolute;
+  pointer-events: none;
+}
+
+.river__banner {
+  z-index: 1000;
+  animation: river-pop 0.3s ease-out;
+}
+
+@keyframes river-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .river__raft,
+  .river__item,
+  .river__banner {
+    transition: none;
+    animation: none;
+  }
+}

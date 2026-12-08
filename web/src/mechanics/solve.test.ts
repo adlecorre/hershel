@@ -3,6 +3,7 @@ import type { Puzzle } from '../core/data.ts';
 import { realGame } from '../test/real-data.ts';
 import { checkCoin, parseCoin, solveCoin } from './coin/model.ts';
 import { checkConnect, parseConnect, solveConnect } from './connect/model.ts';
+import { checkRiver, parseRiver, play, solveRiver } from './river/model.ts';
 import { checkCup, parseCup, pour, solveCup, startLevels } from './cup/model.ts';
 import { checkCut, parseCut, solveCut } from './cut-puzzle/model.ts';
 import { checkDrag, parseDrag, solveDrag } from './drag-puzzle/model.ts';
@@ -90,6 +91,14 @@ const solvers: Record<string, (p: Puzzle) => boolean | null> = {
   Connect: (p) => {
     const def = parseConnect(p);
     return checkConnect(def, solveConnect(def) ?? new Map());
+  },
+  'River Cross': (p) => {
+    const def = parseRiver(p);
+    return checkRiver(def, play(def, solveRiver(def) ?? []));
+  },
+  'River Cross 2': (p) => {
+    const def = parseRiver(p);
+    return checkRiver(def, play(def, solveRiver(def) ?? []));
   },
   Cup: (p) => {
     const def = parseCup(p);
