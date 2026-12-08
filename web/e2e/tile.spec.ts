@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from './fixtures.ts';
+import { expect, retry, test, type Locator, type Page } from './fixtures.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 
@@ -35,7 +35,7 @@ test('Tile : énigme 99, glisser et poser au toucher, puis valider', async ({ pa
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.locator('.result--fail')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await retry(page);
   await dragTo(page, tile(3), slot(2)); // nouvel échange : retour à la bonne position
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.getByText('Correct !')).toBeVisible();

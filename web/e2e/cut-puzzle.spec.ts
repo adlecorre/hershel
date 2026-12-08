@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures.ts';
+import { expect, retry, test, type Page } from './fixtures.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 
@@ -62,7 +62,7 @@ test('Cut Puzzle : énigme 97, mauvais coup de couteau puis le bon', async ({ pa
   await expect(page.locator('.result--fail')).toBeVisible();
 
   // Réessayer garde la tentative ; on annule le trait, puis la bonne coupe se fait en deux appuis.
-  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await retry(page);
   await expect(page.getByText('Traits : 1 / 1')).toBeVisible();
   await page.getByRole('button', { name: 'Annuler le dernier trait' }).click();
   await expect(page.getByText('Traits : 0 / 1')).toBeVisible();

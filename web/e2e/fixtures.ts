@@ -25,3 +25,14 @@ export const test = base.extend<{ noFailedRequests: undefined }>({
 
 export { expect };
 export type { Locator, Page } from '@playwright/test';
+
+/**
+ * « Réessayer », puis attendre le retour à l'écran de jeu. Le plateau figé de l'écran
+ * d'échec reste visible : sans cette attente, un geste lancé avant le nouveau rendu
+ * tomberait sur le plateau encore inerte et serait perdu.
+ */
+export async function retry(page: import('@playwright/test').Page) {
+  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await expect(page.getByRole('button', { name: 'Valider' })).toBeVisible();
+  await expect(page.locator('.stage__layer')).not.toHaveAttribute('inert');
+}

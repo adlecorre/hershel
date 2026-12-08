@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.ts';
+import { expect, retry, test } from './fixtures.ts';
 import { hasMechanic } from '../src/mechanics/registry.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
@@ -24,7 +24,7 @@ test('résoudre l’énigme 2 après une erreur', async ({ page }) => {
   await expect(page.locator('.result--fail')).toBeVisible();
 
   // Bonne réponse, validée avec Entrée
-  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await retry(page);
   await field.fill('59');
   await field.press('Enter');
   await expect(page.getByText('Correct !')).toBeVisible();

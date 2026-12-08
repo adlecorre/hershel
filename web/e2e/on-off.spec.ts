@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.ts';
+import { expect, retry, test } from './fixtures.ts';
 import type { GameData } from '../src/core/data.ts';
 import { parseSwitches } from '../src/mechanics/on-off/model.ts';
 
@@ -26,7 +26,7 @@ test('On Off : énigme 26, une valve de trop est fausse, les bonnes seules sont 
   await expect(page.locator('.result--fail')).toBeVisible();
 
   // « Réessayer » garde la tentative : il suffit de refermer la valve de trop.
-  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await retry(page);
   await valve(extra).click();
   await expect(valve(extra)).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: 'Valider' }).click();

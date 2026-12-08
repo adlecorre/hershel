@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.ts';
+import { expect, retry, test } from './fixtures.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 
@@ -16,7 +16,7 @@ test('Queen : énigme 16, poser, retirer, échouer puis réussir', async ({ page
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.locator('.result--fail')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await retry(page);
   await page.getByRole('button', { name: 'Recommencer' }).click();
   await expect(page.getByText('Dames : 0 / 4')).toBeVisible();
   for (const c of ['b4', 'd3', 'a2', 'c1']) await cell(c).click();

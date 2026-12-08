@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './fixtures.ts';
+import { expect, retry, test, type Page } from './fixtures.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 
@@ -18,7 +18,7 @@ test('Free Button : énigme 30, rien choisi, mauvais choix puis bon choix', asyn
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.locator('.result--fail')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await retry(page);
   await page.getByRole('radio', { name: 'Choix 3' }).click();
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.getByText('Correct !')).toBeVisible();
@@ -60,7 +60,7 @@ test('Trace Button : énigme 4, entourer une mauvaise maison puis la bonne', asy
   await expect(page.locator('.result--fail')).toBeVisible();
 
   // Maison bleue au centre : juste.
-  await page.getByRole('button', { name: 'Réessayer' }).click();
+  await retry(page);
   await drawLoop(page, 406, 262, 45);
   await expect(page.locator('.trace-button__hand')).toBeVisible();
   await page.waitForTimeout(400);
