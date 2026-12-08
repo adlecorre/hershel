@@ -45,5 +45,18 @@ Mode débug : ouvrir `http://localhost:5173/?debug` (retenu ensuite par le navig
 `?debug=0` pour le couper). Sous chaque énigme : la mécanique, un bouton « Remplir la
 bonne réponse » (on valide ensuite soi-même) et les paramètres bruts.
 
+## Publication (GitHub Pages)
+
+Site en ligne : https://adlecorre.github.io/layton/ (publication personnelle et temporaire).
+
+```powershell
+python pipeline/build.py; .\scripts\deploy-pages.ps1
+```
+
+La CI ne peut pas construire le site : l'APK n'est pas dans le dépôt. Le script construit
+donc le site sur ce poste et pousse le résultat sur la branche orpheline `gh-pages`,
+réécrite à chaque publication. `main` ne contient jamais de données du jeu. Pour tout
+retirer : `git push origin --delete gh-pages`.
+
 ## Crédits
 Icônes : [Font Awesome Free](https://fontawesome.com) (licence CC BY 4.0), intégrées en SVG.

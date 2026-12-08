@@ -20,7 +20,7 @@ Analyse des données de l'APK : [`RAPPORT_analyse_apk.md`](../RAPPORT_analyse_ap
 | Indices | Gratuits ; pièces-indices éventuellement plus tard |
 | Images | AVIF qualité 60 + WebP qualité 85 en secours (`<picture>`), sprites en WebP sans perte. Choisi après comparaison visuelle ; voir ci-dessous |
 | Routage | Par hash (`#/puzzle/12`) : déploiement statique sans configuration serveur |
-| Déploiement | Site statique ; hébergement choisi plus tard |
+| Déploiement | Site statique sur GitHub Pages, branche orpheline `gh-pages` poussée depuis le poste (`scripts/deploy-pages.ps1`) : la CI n'a pas l'APK |
 
 ### Pourquoi Preact
 - Même modèle que React (composants, JSX, hooks) : ce qu'on apprend reste valable avec React.
@@ -112,5 +112,6 @@ plugin, écrire des tests sur au moins 3 énigmes réelles (bonne réponse accep
   via l'opcode 11 (ex. `[11, ['?/q23_bg.bgx', 3]]`).
 - Trace Button `212 = [x, y, rayon, correct]` ; Free Button `93 = [x, y, sprite, correct?, ?]` ;
   Draw Input2 `251 = [index, réponse]`.
-- Droits : les données extraites du jeu ne sont jamais commitées. La question de leur
-  publication sera tranchée au moment du déploiement.
+- Droits : les données extraites du jeu ne sont jamais commitées sur `main`. Le site publié
+  (branche `gh-pages`) les contient : choix assumé par le propriétaire du projet, pour une
+  publication personnelle et temporaire, malgré le risque de retrait (DMCA).
