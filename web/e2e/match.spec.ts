@@ -1,0 +1,52 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Nécessite les données réelles (pipeline/build.py).
+
+/** Glisse une allumette (centre en px de scène) vers un point de la scène. */
+async function dragStick(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
+  const box = await page.locator('.stage').boundingBox();
+  if (!box) throw new Error('scène absente');
+  const at = (p: { x: number; y: number }) => ({
+    x: box.x + (p.x / 768) * box.width,
+    y: box.y + (p.y / 568) * box.height,
+  });
+  const a = at(from);
+  const b = at(to);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 8 });
+  await page.mouse.up();
+}
+
+test('Match : énigme 114, ajouter une allumette au bon endroit', async ({ page }) => {
+  await page.goto('/#/puzzle/114');
+  await expect(page.getByText('Allumettes déplacées : 0 / 1')).toBeVisible();
+
+  // L'allumette de réserve (155, 312 - 17) vers la pose attendue (451, 254 - 17),
+  // lâchée à quelques pixels près : l'aimantation la cale.
+  await dragStick(page, { x: 155, y: 295 }, { x: 458, y: 230 });
+  await expect(page.getByText('Allumettes déplacées : 1 / 1')).toBeVisible();
+  await page.getByRole('button', { name: 'Valider' }).click();
+  await expect(page.getByText('Correct !')).toBeVisible();
+});
+
+test('Match : énigme 119, limite de deux allumettes et rotation', async ({ page }) => {
+  await page.goto('/#/puzzle/119');
+  const moved = page.getByText(/Allumettes déplacées/);
+  await expect(moved).toHaveText('Allumettes déplacées : 0 / 2');
+
+  // Deux allumettes posées ailleurs (loin de toute pose : pas d'aimantation).
+  await dragStick(page, { x: 156, y: 314 }, { x: 650, y: 480 });
+  await dragStick(page, { x: 219, y: 372 }, { x: 650, y: 520 });
+  await expect(moved).toHaveText('Allumettes déplacées : 2 / 2');
+
+  // Une troisième : refusée.
+  await dragStick(page, { x: 326, y: 254 }, { x: 600, y: 120 });
+  await expect(page.getByText('Vous ne pouvez déplacer que 2 allumettes.')).toBeVisible();
+  await expect(moved).toHaveText('Allumettes déplacées : 2 / 2');
+
+  // Une allumette déjà déplacée peut encore tourner.
+  await page.getByRole('button', { name: /^Allumette 1,/ }).focus();
+  await page.keyboard.press('r');
+  await expect(page.getByRole('button', { name: /^Allumette 1,/ })).toHaveAccessibleName(/105°/);
+});

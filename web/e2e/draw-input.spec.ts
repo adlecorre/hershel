@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { hasMechanic } from '../src/mechanics/registry.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 test('résoudre l’énigme 2 après une erreur', async ({ page }) => {
@@ -33,7 +34,12 @@ test('résoudre l’énigme 2 après une erreur', async ({ page }) => {
 });
 
 test('une mécanique absente affiche « bientôt jouable »', async ({ page }) => {
-  await page.goto('/#/puzzle/1');
+  // Une énigme dont la mécanique n'est pas encore codée (aucune : test sans objet).
+  const res = await page.request.get('/curious-village/puzzles.json');
+  const game = (await res.json()) as { puzzles: { id: number; mechanic: string }[] };
+  const missing = game.puzzles.find((p) => !hasMechanic(p.mechanic));
+  test.skip(!missing, 'toutes les mécaniques sont codées');
+  await page.goto(`/#/puzzle/${missing?.id ?? 0}`);
   await expect(page.getByText(/Bientôt jouable/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Valider' })).toHaveCount(0);
 });
