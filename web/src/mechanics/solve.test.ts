@@ -12,6 +12,7 @@ import { checkQueen, parseQueen, solveQueen } from './queen/model.ts';
 import { hasMechanic } from './registry.ts';
 import { checkSlide, parseSlide, solveSlide } from './slide-puzzle/model.ts';
 import { checkTile, parseTile, solveTile } from './tile/model.ts';
+import * as traceLoop from './trace/model.ts';
 import { checkTrace, parseTrace, solveTrace } from './trace-button/model.ts';
 
 /**
@@ -41,6 +42,10 @@ const solvers: Record<string, (p: Puzzle) => boolean | null> = {
   'Free Button': (p) => {
     const choices = parseChoices(p);
     return checkChoice(choices, solveChoice(choices));
+  },
+  Trace: (p) => {
+    const def = traceLoop.parseTrace(p);
+    return traceLoop.checkTrace(def, traceLoop.solveTrace(def));
   },
   'Trace Button': (p) => {
     const def = parseTrace(p);

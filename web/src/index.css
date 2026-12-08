@@ -913,3 +913,21 @@ a {
   outline: 3px dashed var(--ink);
   outline-offset: 2px;
 }
+
+/* Trace : contour à main levée */
+.trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.trace__line {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
