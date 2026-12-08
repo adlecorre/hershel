@@ -1,0 +1,39 @@
+# Cup — transvaser entre des récipients
+
+3 énigmes (14, 15, 141). Plugin : `web/src/mechanics/cup/`. Tests : `model.test.ts` (les 3
+énigmes ; plus courte solution comparée au texte du jeu), `e2e/cup.spec.ts` (14 au clic).
+
+## Opcodes
+
+| Opcode | Arguments | Sens | Certitude |
+|---|---|---|---|
+| 58 | `[sprite, x, y, animation, capacité ×10, but ×10]` | un récipient ; (x, y) = bas-centre, décalage de 17 px | établie : capacités et buts = énoncés (14 : 8/5/3 L, but 4/4/0) |
+| 191 | `[r, g, b]` | couleur du liquide | **hypothèse** forte : 15 (lait) = blanc, 141 (eau) = bleu |
+| 102, 103 | `[]` | ? (102 : 14 et 141 ; 103 : 15) | inconnu, ignoré |
+| 28 | `[n]` | ? (3, 3, 1) | inconnu, ignoré |
+
+- **Départ** : le premier récipient est plein, les autres vides. Ce n'est pas dans les
+  paramètres. Les trois énoncés le disent.
+- **Règle** : on verse jusqu'à vider la source ou remplir la cible (rien n'est gradué).
+- **Validation des deux points** : le plus court chemin trouvé par le solveur fait 7, 9 et
+  15 opérations, exactement les nombres donnés par les textes de réussite.
+- **Animation** : `animation` = index de la séquence de `cup_gfx` (0 = séquence vide, puis
+  3, 5, 7, 8, 10). Le 141 (16/9/7 L) réutilise les verres 10/7/3 : purement visuel.
+  Hypothèse confirmée sur les 9 verres (forme cohérente avec la capacité).
+- Un défaut de couleur (14, jus, sans opcode 191) : orange, **choix du portage**.
+
+## Sprites et fond
+- `ani/cup_gfx` est **propre aux langues** : l'image porte les consignes (`touch` :
+  « Touchez un récipient pour le soulever », `float` : « … pour le remplir »). Le découpage
+  `.spr` est identique dans les 5 langues : le pipeline le vérifie et refuse sinon.
+- `bg/cup_bg` (mesures sur l'image) : compteur dans le cadre noir (344, 48)–(410, 87) ;
+  bande de consigne (182, 432)–(587, 471) ; « ℓ » à x = 194, 384, 554 (y 394–423). Le
+  deuxième est 10 px plus près de son verre que les autres : le portage place chaque
+  quantité d'après ces positions mesurées, pas d'après un écart fixe.
+
+## Choix du portage
+- Toucher un verre le soulève, toucher un autre verse, retoucher le même le repose
+  (Échap aussi). Soulever et reposer ne compte pas comme une opération.
+- Le liquide monte et descend en 0,5 s (coupé avec `prefers-reduced-motion`).
+- « Annuler le dernier transvasement » ; le but atteint valide tout seul.
+- Mode débug : la plus courte solution est rejouée dans l'historique (compteur juste).

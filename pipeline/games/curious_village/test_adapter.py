@@ -51,6 +51,13 @@ def test_image_d_echec_par_opcode_192(data: Extraction) -> None:
     assert "failure" not in puzzle(data, 2)["assets"]
 
 
+def test_sprite_propre_aux_langues(data: Extraction) -> None:
+    # cup_gfx n'existe que dans les dossiers de langue : son découpage est quand même exporté.
+    sheet = data.game["sprites"]["ani/cup_gfx.png"]
+    assert sheet["animations"]["8"] == [2]
+    assert sheet["frames"][2] == {"x": 0, "y": 185, "width": 110, "height": 110}
+
+
 def test_vignettes_de_l_index(data: Extraction) -> None:
     # 162 illustrations « jiten » : toutes les énigmes sauf la 163, qui n'en a pas.
     with_thumb = [p["id"] for p in data.game["puzzles"] if "thumbnail" in p["assets"]]

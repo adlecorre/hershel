@@ -271,9 +271,11 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
     sprites: dict[str, dict[str, Any]] = {}
     for logical in sorted(all_files):
         png = logical.removesuffix(".spr") + ".png"
-        source = apk.common(logical)
-        if logical.endswith(".spr") and source and png in all_files:
-            sprites[png] = _sprite_sheet(spr.parse(apk.z.read(source)))
+        if not logical.endswith(".spr") or png not in all_files:
+            continue
+        data = _shared_spr(apk, logical)
+        if data is not None:
+            sprites[png] = _sprite_sheet(spr.parse(data))
 
     langs: dict[str, dict[str, Any]] = {}
     for lang in LANGS:
@@ -288,6 +290,22 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         "puzzles": puzzles,
     }
     return Extraction(game=game, langs=langs, copies=copies)
+
+
+def _shared_spr(apk: Apk, logical: str) -> bytes | None:
+    """Octets d'un .spr commun, ou propre aux langues mais identique dans toutes.
+
+    Un .spr localisé (ex. cup_gfx, dont l'image porte du texte) n'a qu'un découpage dans
+    le schéma commun : s'il différait selon la langue, ce serait faux pour certaines.
+    Le cas n'existe pas dans les énigmes de ce jeu ; on refuse plutôt que de se tromper.
+    """
+    common = apk.common(logical)
+    if common:
+        return apk.z.read(common)
+    versions = {apk.z.read(p) for lg in LANGS if (p := apk.localized(logical, lg))}
+    if len(versions) > 1:
+        raise ValueError(f"{logical} : découpage différent selon la langue")
+    return versions.pop() if versions else None
 
 
 def _sprite_sheet(sprite: spr.Sprite) -> dict[str, Any]:

@@ -5,6 +5,7 @@ import type { Mechanic } from './types.ts';
  * Chaque plugin est chargé à la demande : son code n'est téléchargé que si une énigme l'utilise.
  */
 const loaders: Record<string, () => Promise<Mechanic>> = {
+  Cup: () => import('./cup/index.tsx').then((m) => m.mechanic),
   'Cut Puzzle': () => import('./cut-puzzle/index.tsx').then((m) => m.mechanic),
   'Draw Input2': () => import('./draw-input/index.tsx').then((m) => m.mechanic),
   'Free Button': () => import('./free-button/index.tsx').then((m) => m.mechanic),
