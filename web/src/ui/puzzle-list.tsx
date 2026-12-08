@@ -1,4 +1,5 @@
-import { puzzleText, type Catalog } from '../core/data.ts';
+import { assetRef, puzzleText, type Catalog } from '../core/data.ts';
+import { Picture } from '../core/picture.tsx';
 import { hrefFor } from '../core/router.ts';
 import { KINDS, OTHER_KIND, findKind, kindOf } from '../mechanics/kinds.ts';
 import { hasMechanic } from '../mechanics/registry.ts';
@@ -38,9 +39,13 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
           const text = puzzleText(catalog, p.id);
           const ok = hasMechanic(p.mechanic);
           const k = kindOf(p.mechanic);
+          const thumb = assetRef(catalog, p.assets.thumbnail);
           return (
             <li key={p.id}>
               <a class={`card${ok ? '' : ' card--soon'}`} href={hrefFor.puzzle(p.id)}>
+                <span class="card__thumb">
+                  {thumb ? <Picture image={thumb} lazy /> : <Icon icon={k.icon} />}
+                </span>
                 <span class="card__number">{String(p.id).padStart(3, '0')}</span>
                 <span class="card__title">{text?.title ?? `Énigme ${p.id}`}</span>
                 <span class="card__category">

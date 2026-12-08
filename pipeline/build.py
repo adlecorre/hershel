@@ -69,9 +69,16 @@ def _logical(out_rel: str) -> str:
     return out_rel.split("/", 2)[2]
 
 
+def _settings(out_rel: str) -> str:
+    """Clé de cache : réglages d'encodage, recadrage compris."""
+    crop = adapter.crop_of(_logical(out_rel))
+    return images.SETTINGS_VERSION + (f"/crop{list(crop)}" if crop else "")
+
+
 def _encode_task(args: tuple[str, bytes]) -> tuple[str, images.Encoded]:
     out_rel, png = args
-    return out_rel, images.encode(png, _logical(out_rel))
+    logical = _logical(out_rel)
+    return out_rel, images.encode(png, logical, adapter.crop_of(logical))
 
 
 def build(
@@ -104,7 +111,7 @@ def build(
             fresh = (
                 entry is not None
                 and entry["crc"] == info.CRC
-                and entry["settings"] == images.SETTINGS_VERSION
+                and entry["settings"] == _settings(out_rel)
                 and all((out / p).exists() for p in entry["files"])
             )
             if fresh:
@@ -124,7 +131,7 @@ def build(
                     info = z.getinfo(result.copies[out_rel])
                     cache[out_rel] = {
                         "crc": info.CRC,
-                        "settings": images.SETTINGS_VERSION,
+                        "settings": _settings(out_rel),
                         "width": enc.width,
                         "height": enc.height,
                         "files": list(files.values()),

@@ -4,7 +4,16 @@ import type { AssetRef } from './data.ts';
  * Image en AVIF si le navigateur sait l'afficher, sinon en WebP.
  * C'est le navigateur qui choisit, via <picture> : il prend la première source qu'il gère.
  */
-export function Picture({ image, class: className }: { image: AssetRef; class?: string }) {
+export function Picture({
+  image,
+  class: className,
+  lazy = false,
+}: {
+  image: AssetRef;
+  class?: string;
+  /** Chargement différé : l'image n'est téléchargée qu'à l'approche de l'écran. */
+  lazy?: boolean;
+}) {
   return (
     <picture>
       {image.avif && <source type="image/avif" srcSet={image.avif} />}
@@ -15,6 +24,7 @@ export function Picture({ image, class: className }: { image: AssetRef; class?: 
         width={image.width}
         height={image.height}
         decoding="async"
+        loading={lazy ? 'lazy' : undefined}
       />
     </picture>
   );

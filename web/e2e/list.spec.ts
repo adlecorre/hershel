@@ -2,6 +2,21 @@ import { expect, test } from '@playwright/test';
 
 // Nécessite les données réelles (pipeline/build.py).
 
+test('liste : une vignette par énigme, une icône à défaut', async ({ page }) => {
+  await page.goto('/#/');
+  const thumb = (id: number) => page.locator(`.card[href="#/puzzle/${id}"] .card__thumb`);
+  await expect(thumb(2).locator('img')).toHaveAttribute('loading', 'lazy');
+  await expect(thumb(2).locator('img')).toHaveJSProperty('complete', true);
+  expect(
+    await thumb(2)
+      .locator('img')
+      .evaluate((i: HTMLImageElement) => i.naturalWidth),
+  ).toBe(240);
+  // L'énigme 163 n'a pas d'illustration dans le jeu : icône de sa façon de jouer.
+  await expect(thumb(163).locator('svg')).toBeVisible();
+  await expect(page.locator('.card__thumb img')).toHaveCount(162);
+});
+
 test('liste : filtrer par façon de jouer, puis revenir à toutes', async ({ page }) => {
   await page.goto('/#/');
   const cards = page.locator('.list .card');

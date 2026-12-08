@@ -51,6 +51,16 @@ def test_image_d_echec_par_opcode_192(data: Extraction) -> None:
     assert "failure" not in puzzle(data, 2)["assets"]
 
 
+def test_vignettes_de_l_index(data: Extraction) -> None:
+    # 162 illustrations « jiten » : toutes les énigmes sauf la 163, qui n'en a pas.
+    with_thumb = [p["id"] for p in data.game["puzzles"] if "thumbnail" in p["assets"]]
+    assert len(with_thumb) == 162 and 163 not in with_thumb
+    p2 = puzzle(data, 2)["assets"]
+    assert p2["thumbnail"] == "bg/jiten_q2.png"
+    assert p2["thumbnail"] not in p2["files"]
+    assert data.game["files"]["bg/jiten_q2.png"] == {"src": "assets/common/bg/jiten_q2.png"}
+
+
 def test_fond_reference_par_opcode_11(data: Extraction) -> None:
     # Énigme 142 : fond partagé avec la 136, introuvable par son propre nom.
     assert puzzle(data, 142)["assets"]["background"] == "bg/q136_bg.png"

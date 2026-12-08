@@ -137,6 +137,10 @@ export interface PuzzleAssets {
    */
   failure?: string;
   /**
+   * Nom logique de la vignette de l'énigme dans la liste (hors de files).
+   */
+  thumbnail?: string;
+  /**
    * Tous les noms logiques utiles à l'énigme (à précharger).
    */
   files: string[];

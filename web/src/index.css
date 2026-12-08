@@ -205,15 +205,16 @@ a {
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 0.6rem;
 }
 
 .card {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0 0.6rem;
-  padding: 0.6rem 0.8rem;
+  grid-template-columns: 6.5rem 1fr;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 0.1rem 0.75rem;
+  padding: 0.5rem;
   background: var(--paper);
   border: 2px solid var(--paper-edge);
   border-radius: 8px;
@@ -229,8 +230,28 @@ a {
   opacity: 0.6;
 }
 
+/* Vignette 240×181 (illustration de l'index du jeu), réservée d'avance : pas de saut. */
+.card__thumb {
+  grid-row: 1 / -1;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 240 / 181;
+  align-self: start;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--paper-edge);
+  color: var(--paper);
+  font-size: 2rem;
+}
+
+.card__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .card__number {
-  grid-row: span 2;
   font-weight: bold;
   color: var(--accent);
 }
@@ -246,6 +267,7 @@ a {
 .card__badge {
   grid-column: 2;
   justify-self: start;
+  align-self: end;
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;

@@ -34,9 +34,11 @@ def is_sprite(logical: str) -> bool:
     return logical.startswith("ani/")
 
 
-def encode(png: bytes, logical: str) -> Encoded:
+def encode(png: bytes, logical: str, crop: tuple[int, int, int, int] | None = None) -> Encoded:
     with Image.open(io.BytesIO(png)) as source:
         image = source.convert("RGBA") if source.mode in ("P", "LA") else source.copy()
+    if crop:
+        image = image.crop(crop)
     width, height = image.size
 
     def save(options: dict[str, object]) -> bytes:

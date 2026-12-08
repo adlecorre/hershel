@@ -25,6 +25,11 @@ OP_FAILURE = 192  # [id] : image d'échec bg/q{id}f_bg (hypothèse, énigmes 101
 OP_INFO = 220  # qscript.gds : [id, catégorie, lieu]
 OP_TITLE = 186  # qtitle.gds : [id, titre]
 
+# Illustration de l'énigme dans l'index du jeu : 240×181 au centre d'une toile 768×568
+# transparente (même cadre pour les 162 images, vérifié). Sert de vignette dans la liste.
+THUMBNAIL = "bg/jiten_q{pid}.png"
+THUMBNAIL_BOX = (264, 141, 504, 322)
+
 COMMON_ROOTS = ("data-EU", "data")  # par priorité décroissante
 
 # Éléments que le moteur affiche en dur pour certaines énigmes (absents des paramètres).
@@ -178,6 +183,11 @@ def background_of(pid: int, commands: list[Command], files: list[str]) -> str | 
     return default if default in files else None
 
 
+def crop_of(logical: str) -> tuple[int, int, int, int] | None:
+    """Zone utile d'une image, si elle doit être recadrée avant l'encodage."""
+    return THUMBNAIL_BOX if re.fullmatch(r"bg/jiten_q\d+\.png", logical) else None
+
+
 def _widgets(apk: Apk, pid: int) -> list[dict[str, Any]]:
     if pid not in FRAME_CYCLERS:
         return []
@@ -230,6 +240,11 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         )
         if failure in files:
             assets["failure"] = failure
+        # Hors de `files` : la vignette sert à la liste, pas à l'écran de l'énigme.
+        thumbnail = THUMBNAIL.format(pid=pid)
+        if apk.common(thumbnail):
+            assets["thumbnail"] = thumbnail
+            all_files.add(thumbnail)
         puzzles.append(
             {
                 "id": pid,

@@ -152,6 +152,10 @@
           "type": "string",
           "description": "Nom logique de l'image montrée avec le texte d'échec (contre-exemple)."
         },
+        "thumbnail": {
+          "type": "string",
+          "description": "Nom logique de la vignette de l'énigme dans la liste (hors de files)."
+        },
         "files": {
           "description": "Tous les noms logiques utiles à l'énigme (à précharger).",
           "type": "array",
