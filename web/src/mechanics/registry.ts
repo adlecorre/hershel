@@ -6,6 +6,7 @@ import type { Mechanic } from './types.ts';
  */
 const loaders: Record<string, () => Promise<Mechanic>> = {
   Coin: () => import('./coin/index.tsx').then((m) => m.mechanic),
+  Connect: () => import('./connect/index.tsx').then((m) => m.mechanic),
   Cup: () => import('./cup/index.tsx').then((m) => m.mechanic),
   'Cut Puzzle': () => import('./cut-puzzle/index.tsx').then((m) => m.mechanic),
   'Drag Puzzle': () => import('./drag-puzzle/index.tsx').then((m) => m.mechanic),
