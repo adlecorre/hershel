@@ -43,6 +43,13 @@
           "items": {
             "$ref": "#/$defs/Puzzle"
           }
+        },
+        "music": {
+          "description": "Musique par rôle (menu, puzzle…). Absente si le pipeline n'a pas pu l'encoder : le site reste jouable sans.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/MusicTrack"
+          }
         }
       }
     },
@@ -352,6 +359,33 @@
         "height": {
           "type": "integer",
           "minimum": 0
+        }
+      }
+    },
+    "MusicTrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "src",
+        "duration"
+      ],
+      "description": "Piste encodée (Opus/WebM). Sans boucle déclarée, elle est rejouée depuis le début.",
+      "properties": {
+        "src": {
+          "type": "string",
+          "description": "Chemin relatif au dossier du jeu"
+        },
+        "duration": {
+          "type": "number",
+          "description": "Durée utile (s)"
+        },
+        "loopStart": {
+          "type": "number",
+          "description": "Début de la boucle (s)"
+        },
+        "loopEnd": {
+          "type": "number",
+          "description": "Fin de la boucle (s)"
         }
       }
     }

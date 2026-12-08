@@ -31,6 +31,12 @@ export interface GameData {
     [k: string]: SpriteSheet;
   };
   puzzles: Puzzle[];
+  /**
+   * Musique par rôle (menu, puzzle…). Absente si le pipeline n'a pas pu l'encoder : le site reste jouable sans.
+   */
+  music?: {
+    [k: string]: MusicTrack;
+  };
 }
 /**
  * This interface was referenced by `PuzzleSchema`'s JSON-Schema
@@ -166,6 +172,30 @@ export interface FrameCycler {
    */
   x: number;
   y: number;
+}
+/**
+ * Piste encodée (Opus/WebM). Sans boucle déclarée, elle est rejouée depuis le début.
+ *
+ * This interface was referenced by `PuzzleSchema`'s JSON-Schema
+ * via the `definition` "MusicTrack".
+ */
+export interface MusicTrack {
+  /**
+   * Chemin relatif au dossier du jeu
+   */
+  src: string;
+  /**
+   * Durée utile (s)
+   */
+  duration: number;
+  /**
+   * Début de la boucle (s)
+   */
+  loopStart?: number;
+  /**
+   * Fin de la boucle (s)
+   */
+  loopEnd?: number;
 }
 /**
  * Textes d'une langue. files : assets propres à la langue, prioritaires sur GameData.files.

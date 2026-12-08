@@ -12,7 +12,7 @@ import zipfile
 from dataclasses import dataclass, field
 from typing import Any
 
-from pipeline.common import spr
+from pipeline.common import cri, spr
 from pipeline.common.gds import Command, parse
 
 GAME_ID = "curious-village"
@@ -127,6 +127,20 @@ def engine_background(mechanic: str, commands: list[Command]) -> str | None:
     return None
 
 
+# Musique par rôle (identifiée à l'écoute par l'utilisateur, les noms de cue ne disent
+# rien) : thème principal pour les menus, thème des énigmes. Voir docs/audio.md.
+MUSIC_ACB, MUSIC_AWB = "sound/bgm.acb", "sound/bgm.awb"
+MUSIC: dict[str, str] = {"menu": "BGM_009", "puzzle": "BGM_003"}
+
+
+def music_source(z: zipfile.ZipFile) -> str:
+    """Chemin de l'archive audio dans l'APK (pour la clé de cache)."""
+    path = Apk(z).common(MUSIC_AWB)
+    if path is None:
+        raise FileNotFoundError(MUSIC_AWB)
+    return path
+
+
 @dataclass
 class Extraction:
     game: dict[str, Any]
@@ -134,6 +148,8 @@ class Extraction:
     # fichier brut à produire (chemin de sortie relatif) -> chemin dans l'APK ;
     # build.py le convertit (images) ou le copie tel quel.
     copies: dict[str, str] = field(default_factory=dict)
+    # piste à encoder (chemin de sortie relatif) -> piste CRI
+    music: dict[str, cri.Track] = field(default_factory=dict)
 
 
 class Apk:
@@ -312,6 +328,23 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
     for lang in LANGS:
         langs[lang] = _lang_data(apk, lang, ids, sorted(all_files), copies)
 
+    music_files: dict[str, cri.Track] = {}
+    music: dict[str, dict[str, Any]] = {}
+    acb, awb = apk.common(MUSIC_ACB), apk.common(MUSIC_AWB)
+    if acb and awb:
+        tracks = cri.acb_tracks(apk.z.read(acb), apk.z.read(awb))
+        for role, cue in MUSIC.items():
+            track = tracks.get(cue)
+            if track is None:
+                continue
+            out = f"assets/common/audio/{cue.lower()}.webm"
+            music_files[out] = track
+            ref: dict[str, Any] = {"src": out, "duration": round(track.samples / track.rate, 4)}
+            if track.loop:
+                ref["loopStart"] = round(track.loop[0] / track.rate, 4)
+                ref["loopEnd"] = round(track.loop[1] / track.rate, 4)
+            music[role] = ref
+
     game = {
         "schemaVersion": 1,
         "game": {"id": GAME_ID, "title": GAME_TITLE},
@@ -319,8 +352,9 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         "files": common_map,
         "sprites": sprites,
         "puzzles": puzzles,
+        **({"music": music} if music else {}),
     }
-    return Extraction(game=game, langs=langs, copies=copies)
+    return Extraction(game=game, langs=langs, copies=copies, music=music_files)
 
 
 def _shared_spr(apk: Apk, logical: str) -> bytes | None:
