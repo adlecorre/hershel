@@ -868,3 +868,25 @@ a {
     transition: none;
   }
 }
+
+/* On Off : éléments à basculer (valves, portes, cases) */
+.on-off__switch {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.on-off__switch:hover {
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.7);
+}
+
+.on-off__switch:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}

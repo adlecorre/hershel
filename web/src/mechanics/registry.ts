@@ -10,6 +10,7 @@ const loaders: Record<string, () => Promise<Mechanic>> = {
   'Draw Input2': () => import('./draw-input/index.tsx').then((m) => m.mechanic),
   'Free Button': () => import('./free-button/index.tsx').then((m) => m.mechanic),
   Match: () => import('./match/index.tsx').then((m) => m.mechanic),
+  'On Off': () => import('./on-off/index.tsx').then((m) => m.mechanic),
   Queen: () => import('./queen/index.tsx').then((m) => m.mechanic),
   'Slide Puzzle': () => import('./slide-puzzle/index.tsx').then((m) => m.mechanic),
   'Slide Puzzle 2': () => import('./slide-puzzle/index.tsx').then((m) => m.mechanic),

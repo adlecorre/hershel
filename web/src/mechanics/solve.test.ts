@@ -6,6 +6,7 @@ import { checkCut, parseCut, solveCut } from './cut-puzzle/model.ts';
 import { checkAnswers, parseDrawInput, solveDrawInput } from './draw-input/model.ts';
 import { checkChoice, parseChoices, solveChoice } from './free-button/model.ts';
 import { checkMatch, parseMatch, solveMatch } from './match/model.ts';
+import { checkSwitches, parseSwitches, solveSwitches } from './on-off/model.ts';
 import { checkQueen, parseQueen, solveQueen } from './queen/model.ts';
 import { hasMechanic } from './registry.ts';
 import { checkSlide, parseSlide, solveSlide } from './slide-puzzle/model.ts';
@@ -40,6 +41,10 @@ const solvers: Record<string, (p: Puzzle) => boolean | null> = {
   Match: (p) => {
     const def = parseMatch(p);
     return checkMatch(def, solveMatch(def));
+  },
+  'On Off': (p) => {
+    const s = parseSwitches(p);
+    return checkSwitches(s, solveSwitches(s));
   },
   Queen: (p) => {
     const def = parseQueen(p);

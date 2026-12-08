@@ -101,7 +101,7 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
   sélecteur de langue, finitions de l'écran d'énigme.
 - **Étape 2** : Free Button (20), Trace Button (15) — fait : 100 / 163 énigmes jouables.
 - **Étape 3** : Cut Puzzle (13), Slide Puzzle 1/2 (13), Tile (9), Queen (5), Match (5) —
-  fait : 148 / 163 ; puis On Off, Drag Puzzle et les petites.
+  fait : 151 / 163 ; puis Drag Puzzle et les petites.
 - **Plus tard** : décodage complet du `.spr`, audio, police, autres épisodes, déploiement.
 
 Pour chaque mécanique : décoder les opcodes (page de debug), rédiger la fiche, coder le
