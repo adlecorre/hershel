@@ -150,6 +150,55 @@ a {
   outline-offset: 2px;
 }
 
+/* Icônes Font Awesome en ligne : taille et couleur du texte */
+.icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -0.125em;
+}
+
+/* Filtres de la liste */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border: 2px solid var(--paper-edge);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.filter:hover {
+  border-color: var(--accent);
+}
+
+.filter[aria-current='page'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.filter__count {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.filter:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* Liste des énigmes */
 .list {
   list-style: none;
@@ -187,6 +236,9 @@ a {
 }
 
 .card__category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   font-size: 0.8rem;
   color: var(--ink-soft);
 }

@@ -40,7 +40,7 @@ export function App() {
       ) : route.name === 'puzzle' ? (
         <PuzzleScreen key={route.id} catalog={state} id={route.id} />
       ) : (
-        <PuzzleList catalog={state} />
+        <PuzzleList catalog={state} kind={route.kind} />
       )}
     </main>
   );
