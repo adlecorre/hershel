@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures.ts';
 import type { GameData } from '../src/core/data.ts';
 import { parseSlide, solveSlide } from '../src/mechanics/slide-puzzle/model.ts';
 

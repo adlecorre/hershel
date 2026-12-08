@@ -18,12 +18,16 @@ export const DEFAULT_LANG = 'fr';
 export interface Catalog {
   game: GameData;
   lang: LangData;
-  /** URL du dossier du jeu, avec « / » final. */
+  /** URL absolue du dossier du jeu, avec « / » final. */
   base: string;
 }
 
-function gameBase(gameId: string): string {
-  return `${import.meta.env.BASE_URL}${gameId}/`;
+/**
+ * URL absolue : une URL relative mise dans une variable CSS (masque d'un bouton…) serait
+ * résolue depuis le fichier CSS qui l'utilise (assets/ en production), pas depuis la page.
+ */
+export function gameBase(gameId: string, page = document.baseURI): string {
+  return new URL(`${import.meta.env.BASE_URL}${gameId}/`, page).href;
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
