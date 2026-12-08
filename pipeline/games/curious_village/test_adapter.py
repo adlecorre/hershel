@@ -58,6 +58,13 @@ def test_sprite_propre_aux_langues(data: Extraction) -> None:
     assert sheet["frames"][2] == {"x": 0, "y": 185, "width": 110, "height": 110}
 
 
+def test_balance_29_reprend_le_fond_de_la_11(data: Extraction) -> None:
+    a29 = puzzle(data, 29)["assets"]
+    assert a29["background"] == "bg/q11_bg.png"
+    assert {"ani/scale.png", "ani/weights.png", "ani/q11_answer.png"} <= set(a29["files"])
+    assert data.game["sprites"]["ani/weights.png"]["animations"]["12"] == [3]
+
+
 def test_vignettes_de_l_index(data: Extraction) -> None:
     # 162 illustrations « jiten » : toutes les énigmes sauf la 163, qui n'en a pas.
     with_thumb = [p["id"] for p in data.game["puzzles"] if "thumbnail" in p["assets"]]

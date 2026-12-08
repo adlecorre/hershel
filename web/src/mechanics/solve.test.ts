@@ -10,6 +10,7 @@ import { checkMatch, parseMatch, solveMatch } from './match/model.ts';
 import { checkSwitches, parseSwitches, solveSwitches } from './on-off/model.ts';
 import { checkQueen, parseQueen, solveQueen } from './queen/model.ts';
 import { hasMechanic } from './registry.ts';
+import { checkScale, drawSecret, move, parseScale, startState } from './scale/model.ts';
 import { checkSlide, parseSlide, solveSlide } from './slide-puzzle/model.ts';
 import { checkTile, parseTile, solveTile } from './tile/model.ts';
 import * as traceLoop from './trace/model.ts';
@@ -50,6 +51,12 @@ const solvers: Record<string, (p: Puzzle) => boolean | null> = {
   'Trace Button': (p) => {
     const def = parseTrace(p);
     return checkTrace(def, solveTrace(def));
+  },
+  Scale: (p) => {
+    // Le poids différent est tiré au hasard : la réponse remplie est ce poids.
+    const def = parseScale(p);
+    const secret = drawSecret(def, Math.random);
+    return checkScale(move(startState(def), secret.odd, 'answer'), secret);
   },
   'Slide Puzzle': (p) => slide(p),
   'Slide Puzzle 2': (p) => slide(p),

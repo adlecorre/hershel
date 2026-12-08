@@ -931,3 +931,87 @@ a {
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
+
+/* Scale : balance et poids */
+.scale__part,
+.scale__label {
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.scale__beam {
+  transform-origin: 50% 42%;
+  transition: transform 0.6s ease-in-out;
+}
+
+.scale__pan {
+  transition: transform 0.6s ease-in-out;
+}
+
+.scale__weigh,
+.scale__zone,
+.scale__weight {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scale__weigh {
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.scale__weigh:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.8);
+}
+
+.scale__zone {
+  pointer-events: none;
+  border-radius: 10px;
+}
+
+.scale__zone--target {
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.75);
+}
+
+.scale__weight {
+  cursor: grab;
+  touch-action: none;
+  transition:
+    left 0.3s ease-out,
+    top 0.3s ease-out;
+}
+
+.scale__weight--drag {
+  cursor: grabbing;
+  transition: none;
+  z-index: 2;
+}
+
+.scale__weight--selected {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+
+.scale__weigh:focus-visible,
+.scale__zone:focus-visible,
+.scale__weight:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scale__beam,
+  .scale__pan,
+  .scale__weight {
+    transition: none;
+  }
+}

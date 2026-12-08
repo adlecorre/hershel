@@ -64,6 +64,18 @@ ENGINE_FILES: dict[str, tuple[str, ...]] = {
     ),
     # dames ; l'échiquier dépend de la taille (voir engine_background)
     "Queen": ("ani/queen_gfx.png", "ani/queen_gfx.spr"),
+    # balance en pièces détachées, poids numérotés, chiffres du compteur, étiquette
+    # « Réponse » (q11_answer, traduite ; partagée avec la 29 : hypothèse)
+    "Scale": (
+        "ani/scale.png",
+        "ani/scale.spr",
+        "ani/weights.png",
+        "ani/weights.spr",
+        "ani/scale_count.png",
+        "ani/scale_count.spr",
+        "ani/q11_answer.png",
+        "ani/q11_answer.spr",
+    ),
 }
 
 # Coordonnées décalées dans les données du jeu, corrigées ici (énigme -> opcode -> dx, dy).
@@ -93,6 +105,9 @@ def engine_background(mechanic: str, commands: list[Command]) -> str | None:
         return f"bg/chess_{board[2]}_bg.png" if board and len(board) > 2 else None
     if mechanic == "Match":
         return "bg/match_bg.png"
+    if mechanic == "Scale":
+        # 29 n'a pas de fond : celui de la 11 (balance seule, sans texte). Hypothèse.
+        return "bg/q11_bg.png"
     return None
 
 
