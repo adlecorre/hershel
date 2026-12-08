@@ -65,6 +65,12 @@ def test_balance_29_reprend_le_fond_de_la_11(data: Extraction) -> None:
     assert data.game["sprites"]["ani/weights.png"]["animations"]["12"] == [3]
 
 
+def test_pieces_9_fond_du_moteur(data: Extraction) -> None:
+    a9 = puzzle(data, 9)["assets"]
+    assert a9["background"] == "bg/coin_bg.png"
+    assert {"ani/coin.png", "ani/matchnum.png"} <= set(a9["files"])
+
+
 def test_vignettes_de_l_index(data: Extraction) -> None:
     # 162 illustrations « jiten » : toutes les énigmes sauf la 163, qui n'en a pas.
     with_thumb = [p["id"] for p in data.game["puzzles"] if "thumbnail" in p["assets"]]

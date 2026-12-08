@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Puzzle } from '../core/data.ts';
 import { realGame } from '../test/real-data.ts';
+import { checkCoin, parseCoin, solveCoin } from './coin/model.ts';
 import { checkCup, parseCup, pour, solveCup, startLevels } from './cup/model.ts';
 import { checkCut, parseCut, solveCut } from './cut-puzzle/model.ts';
 import { checkDrag, parseDrag, solveDrag } from './drag-puzzle/model.ts';
@@ -80,6 +81,10 @@ const solvers: Record<string, (p: Puzzle) => boolean | null> = {
   Tile: (p) => {
     const def = parseTile(p, (name) => realGame?.sprites?.[name]);
     return checkTile(def, solveTile(def));
+  },
+  Coin: (p) => {
+    const def = parseCoin(p);
+    return checkCoin(def, solveCoin(def));
   },
   Cup: (p) => {
     const def = parseCup(p);

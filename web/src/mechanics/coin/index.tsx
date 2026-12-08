@@ -1,0 +1,239 @@
+import { render } from 'preact';
+import type { AssetRef, Rect, SpriteSheet } from '../../core/data.ts';
+import { frameStyle } from '../../core/sprite.ts';
+import { STAGE_HEIGHT, STAGE_WIDTH, percentBox } from '../stage.ts';
+import type { Mechanic, MechanicInstance } from '../types.ts';
+import {
+  checkCoin,
+  movedCount,
+  parseCoin,
+  snap,
+  solveCoin,
+  startPositions,
+  type CoinDef,
+  type Point,
+  type Positions,
+} from './model.ts';
+
+const SHEET = 'ani/coin.png';
+const DIGITS = 'ani/matchnum.png';
+const SIZE = 45;
+/** Compteur à droite de l'icône « : » du fond, comme pour Match (repéré à l'œil). */
+const COUNTER = { x: 168, y: 420, size: 50 };
+const CLICK_SLOP = 5;
+const SAME = 0.5;
+
+type Art = { sheet: AssetRef | undefined; sprites: SpriteSheet | undefined };
+
+function style(art: Art, name: string) {
+  const frame: Rect | undefined = art.sprites?.frames[art.sprites.animations[name]?.[0] ?? -1];
+  return art.sheet?.width && art.sheet.height && frame
+    ? frameStyle(art.sheet.src, { width: art.sheet.width, height: art.sheet.height }, frame)
+    : {};
+}
+
+interface ViewProps {
+  def: CoinDef;
+  pos: Positions;
+  selected: number | null;
+  drag: { coin: number; x: number; y: number } | null;
+  coins: Art;
+  digits: Art;
+  onDown: (i: number, e: PointerEvent) => void;
+  onMove: (e: PointerEvent) => void;
+  onUp: () => void;
+  onSpot: (p: Point) => void;
+}
+
+function CoinView({ def, pos, selected, drag, coins, digits, ...on }: ViewProps) {
+  const remaining = Math.max(0, def.moves - movedCount(def, pos));
+  const own = selected === null ? undefined : def.start[selected];
+  // Places proposées à la pièce choisie : sa place de départ et celles de la figure, libres.
+  const spots =
+    selected === null
+      ? []
+      : [...(own ? [own] : []), ...def.targets].filter(
+          (s, k, all) =>
+            all.findIndex((o) => o.x === s.x && o.y === s.y) === k &&
+            !pos.some((q, j) => j !== selected && Math.hypot(q.x - s.x, q.y - s.y) <= SAME),
+        );
+  return (
+    <div class="coin" role="group" aria-label="Pièces">
+      <div
+        class="coin__counter"
+        aria-hidden="true"
+        style={{
+          ...percentBox(COUNTER.x, COUNTER.y, COUNTER.size, COUNTER.size),
+          ...style(digits, String(remaining)),
+        }}
+      />
+      {spots.map((s, k) => (
+        <button
+          key={`spot-${s.x}-${s.y}`}
+          type="button"
+          class="coin__spot"
+          aria-label={`Place ${k + 1}`}
+          style={percentBox(s.x, s.y, SIZE, SIZE)}
+          onClick={() => on.onSpot(s)}
+        />
+      ))}
+      {pos.map((p, i) => {
+        const at = drag?.coin === i ? drag : p;
+        const start = def.start[i];
+        const moved = !start || Math.hypot(p.x - start.x, p.y - start.y) > SAME;
+        return (
+          <button
+            key={`coin-${i}`}
+            type="button"
+            class={`coin__piece${selected === i ? ' coin__piece--selected' : ''}${drag?.coin === i ? ' coin__piece--drag' : ''}`}
+            aria-pressed={selected === i}
+            aria-label={`Pièce ${i + 1}${moved ? ', déplacée' : ''}`}
+            style={{ ...percentBox(at.x, at.y, SIZE, SIZE), ...style(coins, 'coin') }}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              on.onDown(i, e);
+            }}
+            onPointerMove={(e) => {
+              if (e.currentTarget.hasPointerCapture(e.pointerId)) on.onMove(e);
+            }}
+            onPointerUp={on.onUp}
+            onPointerCancel={on.onUp}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function Panel({ def, moved, message }: { def: CoinDef; moved: number; message: string }) {
+  return (
+    <div class="cut-puzzle__panel">
+      <span class="cut-puzzle__count">
+        Pièces déplacées : {moved} / {def.moves}
+      </span>
+      <span class="cut-puzzle__message" role="status">
+        {message}
+      </span>
+    </div>
+  );
+}
+
+export const mechanic: Mechanic = {
+  mount({ stage, panel }, ctx): MechanicInstance {
+    const def = parseCoin(ctx.puzzle);
+    const coins: Art = { sheet: ctx.asset(SHEET), sprites: ctx.sprite(SHEET) };
+    const digits: Art = { sheet: ctx.asset(DIGITS), sprites: ctx.sprite(DIGITS) };
+    let pos: Positions = startPositions(def);
+    let selected: number | null = null;
+    let drag: {
+      coin: number;
+      x: number;
+      y: number;
+      dx: number;
+      dy: number;
+      moved: boolean;
+    } | null = null;
+    let message = '';
+
+    const toStage = (e: PointerEvent) => {
+      const rect = stage.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * STAGE_WIDTH,
+        y: ((e.clientY - rect.top) / rect.height) * STAGE_HEIGHT,
+      };
+    };
+    /** Une pièce pas encore déplacée ne peut bouger que s'il reste des coups. */
+    const mayTouch = (i: number) => {
+      const s = def.start[i];
+      const p = pos[i];
+      const untouched = s && p && Math.hypot(p.x - s.x, p.y - s.y) <= SAME;
+      if (!untouched || movedCount(def, pos) < def.moves) return true;
+      message = `Vous ne pouvez déplacer que ${def.moves} pièce${def.moves > 1 ? 's' : ''}.`;
+      return false;
+    };
+    const setPos = (i: number, p: Point) => {
+      pos = pos.map((q, j) => (j === i ? p : q));
+    };
+
+    const draw = () => {
+      render(
+        <CoinView
+          def={def}
+          pos={pos}
+          selected={selected}
+          drag={drag?.moved ? drag : null}
+          coins={coins}
+          digits={digits}
+          onDown={(i, e) => {
+            if (!mayTouch(i)) {
+              drag = null;
+              selected = null;
+              draw();
+              return;
+            }
+            message = '';
+            const p = toStage(e);
+            const at = pos[i] ?? { x: 0, y: 0 };
+            drag = { coin: i, x: at.x, y: at.y, dx: p.x - at.x, dy: p.y - at.y, moved: false };
+          }}
+          onMove={(e) => {
+            if (!drag) return;
+            const p = toStage(e);
+            const x = p.x - drag.dx;
+            const y = p.y - drag.dy;
+            if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < CLICK_SLOP) return;
+            drag = {
+              ...drag,
+              x: Math.min(Math.max(x, 0), STAGE_WIDTH - SIZE),
+              y: Math.min(Math.max(y, 0), STAGE_HEIGHT - SIZE),
+              moved: true,
+            };
+            draw();
+          }}
+          onUp={() => {
+            if (!drag) return;
+            const d = drag;
+            drag = null;
+            if (!d.moved) selected = selected === d.coin ? null : d.coin;
+            else {
+              setPos(d.coin, snap(def, pos, d.coin, d));
+              selected = null;
+            }
+            draw();
+          }}
+          onSpot={(p) => {
+            if (selected === null) return;
+            setPos(selected, { ...p });
+            selected = null;
+            draw();
+          }}
+        />,
+        stage,
+      );
+      render(<Panel def={def} moved={movedCount(def, pos)} message={message} />, panel);
+    };
+    draw();
+
+    return {
+      reset() {
+        pos = startPositions(def);
+        selected = null;
+        drag = null;
+        message = '';
+        draw();
+      },
+      getState: () => pos,
+      validate: () => checkCoin(def, pos),
+      solve() {
+        pos = solveCoin(def);
+        selected = null;
+        message = '';
+        draw();
+      },
+      destroy() {
+        render(null, stage);
+        render(null, panel);
+      },
+    };
+  },
+};

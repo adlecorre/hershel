@@ -64,6 +64,8 @@ ENGINE_FILES: dict[str, tuple[str, ...]] = {
     ),
     # dames ; l'échiquier dépend de la taille (voir engine_background)
     "Queen": ("ani/queen_gfx.png", "ani/queen_gfx.spr"),
+    # pièces (et leur ombre), chiffres du compteur (ceux de Match : même icône « : » du fond)
+    "Coin": ("ani/coin.png", "ani/coin.spr", "ani/matchnum.png", "ani/matchnum.spr"),
     # balance en pièces détachées, poids numérotés, chiffres du compteur, étiquette
     # « Réponse » (q11_answer, traduite ; partagée avec la 29 : hypothèse)
     "Scale": (
@@ -105,6 +107,8 @@ def engine_background(mechanic: str, commands: list[Command]) -> str | None:
         return f"bg/chess_{board[2]}_bg.png" if board and len(board) > 2 else None
     if mechanic == "Match":
         return "bg/match_bg.png"
+    if mechanic == "Coin":
+        return "bg/coin_bg.png"
     if mechanic == "Scale":
         # 29 n'a pas de fond : celui de la 11 (balance seule, sans texte). Hypothèse.
         return "bg/q11_bg.png"
