@@ -35,7 +35,9 @@ const TILT = { angle: 6, drop: 16 }; // fléau incliné de 6°, plateaux déplac
 const BUTTON = { x: 308, y: 322, w: 50, h: 50 }; // bouton orange du socle (311–355, 326–367)
 const COUNTER = { x: 372.5, y: 333, w: 14, h: 28 }; // case blanche (369–390, 335–359)
 const ANSWER = { x: 576, y: 270, w: 120, h: 193 }; // carte « Réponse »
-const ANSWER_SLOT = { x: 613, y: 352 }; // centre de la zone blanche (581–685, 325–419)
+// Centre de la silhouette grise du fond (617–650, 358–397) : le poids (34×40 utiles,
+// décalés de 3 px dans leur case de 40) la recouvre exactement.
+const ANSWER_SLOT = { x: 634, y: 378 };
 const TABLE = { x: 100, y: 410, w: 470, h: 110, rowY: [415, 465], gap: 50 };
 const ZONES: Record<Place, { x: number; y: number; w: number; h: number; label: string }> = {
   left: { x: 83, y: 0, w: 220, h: 210, label: 'Plateau gauche' },
@@ -296,8 +298,15 @@ export const mechanic: Mechanic = {
             const d = drag;
             drag = null;
             if (!d.moved) {
-              // Clic : sélection, puis choix d'une zone (clavier, écran tactile).
-              selected = selected === d.weight ? null : d.weight;
+              // Clic : sélection, puis choix d'une zone (clavier, écran tactile). Toucher
+              // un poids posé sur un plateau ou sur la carte Réponse y envoie le poids
+              // sélectionné : le poids couvre sa zone, qui ne serait plus atteignable.
+              const there = state.places[d.weight];
+              if (selected !== null && selected !== d.weight && there && there !== 'table') {
+                place(selected, there);
+              } else {
+                selected = selected === d.weight ? null : d.weight;
+              }
             } else {
               const to = zoneAt(d.x + W / 2, d.y + W / 2);
               if (to) place(d.weight, to);

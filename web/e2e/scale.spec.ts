@@ -36,7 +36,10 @@ test('Scale : énigme 11, pesées comptées, case Réponse à un seul poids', as
   await page.mouse.move(card.x + card.width / 2, card.y + card.height / 2, { steps: 6 });
   await page.mouse.up();
   await expect(weight(page, 3)).toHaveAccessibleName('Poids 3, réponse');
-  await put(page, 4, 'Réponse');
+  // Le poids 3 recouvre la case : toucher le poids 3 y envoie le poids sélectionné.
+  await weight(page, 4).click();
+  await weight(page, 3).click();
+  await expect(weight(page, 4)).toHaveAccessibleName('Poids 4, réponse');
   await expect(weight(page, 3)).toHaveAccessibleName('Poids 3, table');
 
   await page.getByRole('button', { name: 'Valider' }).click();
