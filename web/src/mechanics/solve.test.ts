@@ -3,6 +3,7 @@ import type { Puzzle } from '../core/data.ts';
 import { realGame } from '../test/real-data.ts';
 import { checkCup, parseCup, pour, solveCup, startLevels } from './cup/model.ts';
 import { checkCut, parseCut, solveCut } from './cut-puzzle/model.ts';
+import { checkDrag, parseDrag, solveDrag } from './drag-puzzle/model.ts';
 import { checkAnswers, parseDrawInput, solveDrawInput } from './draw-input/model.ts';
 import { checkChoice, parseChoices, solveChoice } from './free-button/model.ts';
 import { checkMatch, parseMatch, solveMatch } from './match/model.ts';
@@ -27,6 +28,15 @@ const solvers: Record<string, (p: Puzzle) => boolean | null> = {
   'Draw Input2': (p) => {
     const def = parseDrawInput(p);
     return checkAnswers(def, solveDrawInput(def));
+  },
+  'Drag Puzzle': (p) => {
+    const def = parseDrag(p);
+    const sizes = def.pieces.map((piece) => {
+      const sheet = piece.sprite ? realGame?.sprites?.[piece.sprite] : undefined;
+      const f = sheet?.frames[sheet.animations[piece.animation]?.[0] ?? -1];
+      return { w: f?.width ?? 0, h: f?.height ?? 0 };
+    });
+    return checkDrag(def, solveDrag(def, sizes), sizes);
   },
   'Free Button': (p) => {
     const choices = parseChoices(p);

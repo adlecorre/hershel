@@ -890,3 +890,26 @@ a {
   outline: 3px dashed var(--ink);
   outline-offset: 2px;
 }
+
+/* Drag Puzzle : objets à glisser sur le fond */
+.drag-puzzle__piece {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.drag-puzzle__piece--drag {
+  cursor: grabbing;
+  filter: drop-shadow(0 0.6cqw 0.6cqw rgb(0 0 0 / 0.45));
+  z-index: 1;
+}
+
+.drag-puzzle__piece:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
