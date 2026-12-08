@@ -1015,3 +1015,21 @@ a {
     transition: none;
   }
 }
+
+/* Place Target : toucher l'endroit exact */
+.place-target {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.place-target:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: -3px;
+}
+
+.place-target__mark {
+  position: absolute;
+  pointer-events: none;
+}

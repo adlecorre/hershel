@@ -8,6 +8,7 @@ import { checkAnswers, parseDrawInput, solveDrawInput } from './draw-input/model
 import { checkChoice, parseChoices, solveChoice } from './free-button/model.ts';
 import { checkMatch, parseMatch, solveMatch } from './match/model.ts';
 import { checkSwitches, parseSwitches, solveSwitches } from './on-off/model.ts';
+import { checkTarget, parseTarget, solveTarget } from './place-target/model.ts';
 import { checkQueen, parseQueen, solveQueen } from './queen/model.ts';
 import { hasMechanic } from './registry.ts';
 import { checkScale, drawSecret, move, parseScale, startState } from './scale/model.ts';
@@ -67,6 +68,10 @@ const solvers: Record<string, (p: Puzzle) => boolean | null> = {
   'On Off': (p) => {
     const s = parseSwitches(p);
     return checkSwitches(s, solveSwitches(s));
+  },
+  'Place Target': (p) => {
+    const def = parseTarget(p);
+    return checkTarget(def, solveTarget(def));
   },
   Queen: (p) => {
     const def = parseQueen(p);
