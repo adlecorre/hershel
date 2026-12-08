@@ -664,9 +664,8 @@ a {
   background-repeat: no-repeat;
   cursor: grab;
   touch-action: none;
-  transition:
-    left 0.08s ease-out,
-    top 0.08s ease-out;
+  /* Pas de transition CSS : elle irait en ligne droite et couperait les coins. Le
+     chemin case par case est animé par le script (Web Animations). */
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -690,12 +689,6 @@ a {
 .slide-puzzle__piece:focus-visible {
   outline: 3px dashed var(--ink);
   outline-offset: -3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slide-puzzle__piece {
-    transition: none;
-  }
 }
 
 /* Tile : tuiles à poser dans des emplacements */

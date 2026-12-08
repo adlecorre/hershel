@@ -17,6 +17,10 @@ import {
 
 /** Délai avant la validation automatique, le temps de voir la dernière pièce arriver. */
 const AUTO_SUBMIT_MS = 450;
+/** Durée d'une case : la pièce suit son chemin case par case, sans couper les coins. */
+const STEP_MS = 70;
+
+type Cell = readonly [number, number];
 
 const KEYS: Record<string, [number, number]> = {
   ArrowRight: [1, 0],
@@ -31,7 +35,16 @@ interface Drag {
   startX: number;
   startY: number;
   /** Position de la pièce au départ du glisser. */
-  from: readonly [number, number];
+  from: Cell;
+  /** Cases traversées depuis le départ, pour rejouer le chemin à l'envers (« Annuler »). */
+  trail: Cell[];
+}
+
+/** Un déplacement : positions d'avant, et le chemin suivi par la pièce. */
+interface Move {
+  before: Positions;
+  piece: number;
+  trail: readonly Cell[];
 }
 
 interface ViewProps {
@@ -69,6 +82,7 @@ function SlideView(props: ViewProps) {
         return (
           <button
             key={p.index}
+            data-piece={i}
             type="button"
             class={`slide-puzzle__piece${dragging === i ? ' slide-puzzle__piece--drag' : ''}`}
             aria-label={`Pièce ${i + 1} (${p.name}), colonne ${at[0] + 1}, ligne ${at[1] + 1}`}
@@ -115,8 +129,64 @@ export const mechanic: Mechanic = {
     const def = parseSlide(ctx.puzzle, ctx.sprite);
     const sheet = ctx.asset(def.sheet);
     let pos: Positions = startPositions(def);
-    /** Positions avant chaque déplacement, pour « Annuler ». */
-    let history: Positions[] = [];
+    /** Déplacements joués, pour « Annuler ». */
+    let history: Move[] = [];
+    /** Cases traversées depuis le dernier affichage, par pièce : chemin à animer. */
+    let pending = new Map<number, Cell[]>();
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+    const cellBox = (i: number, c: Cell) => {
+      const p = def.pieces[i];
+      return percentBox(
+        def.origin.x + c[0] * def.cell,
+        stageY(def.origin.y + c[1] * def.cell),
+        (p?.w ?? 1) * def.cell,
+        (p?.h ?? 1) * def.cell,
+      );
+    };
+    /** Avance une pièce d'une case et note la case pour l'animation. */
+    const advance = (i: number, dx: number, dy: number) => {
+      const at = pos[i];
+      if (!at) return;
+      pos = step(pos, i, dx, dy);
+      const to = pos[i];
+      if (!to) return;
+      pending.set(i, [...(pending.get(i) ?? [at]), to]);
+      if (drag?.piece === i) drag.trail.push(to);
+    };
+    /**
+     * Fait suivre aux pièces leur chemin, case par case. Le départ est la position
+     * affichée à cet instant (une animation peut être en cours), lue avant l'affichage.
+     */
+    const startOf = () => {
+      const out = new Map<number, { left: string; top: string }>();
+      for (const i of pending.keys()) {
+        const el = stage.querySelector<HTMLElement>(`[data-piece="${i}"]`);
+        if (!el) continue;
+        const cs = getComputedStyle(el);
+        out.set(i, { left: cs.left, top: cs.top });
+      }
+      return out;
+    };
+    const animate = (starts: Map<number, { left: string; top: string }>) => {
+      const paths = pending;
+      pending = new Map();
+      if (reduced) return;
+      for (const [i, cells] of paths) {
+        const el = stage.querySelector<HTMLElement>(`[data-piece="${i}"]`);
+        const start = starts.get(i);
+        if (!el || !start || cells.length < 2 || typeof el.animate !== 'function') continue;
+        for (const a of el.getAnimations()) a.cancel();
+        const frames = cells.slice(1).map((c) => {
+          const box = cellBox(i, c);
+          return { left: box.left, top: box.top };
+        });
+        el.animate([start, ...frames], {
+          duration: STEP_MS * frames.length,
+          easing: frames.length > 1 ? 'linear' : 'ease-out',
+        });
+      }
+    };
     let drag: Drag | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -129,8 +199,8 @@ export const mechanic: Mechanic = {
     };
 
     /** Enregistre un déplacement terminé ; valide tout seul si le but est atteint. */
-    const commit = (before: Positions) => {
-      history = [...history, before];
+    const commit = (move: Move) => {
+      history = [...history, move];
       if (isSolved(def, pos)) {
         clearTimeout(timer);
         timer = setTimeout(ctx.submit, AUTO_SUBMIT_MS);
@@ -158,11 +228,12 @@ export const mechanic: Mechanic = {
               ];
         const move = order.find(([mx, my]) => (mx || my) && canStep(def, pos, i, mx, my));
         if (!move) return;
-        pos = step(pos, i, move[0], move[1]);
+        advance(i, move[0], move[1]);
       }
     };
 
     const draw = () => {
+      const starts = startOf();
       render(
         <SlideView
           def={def}
@@ -174,7 +245,7 @@ export const mechanic: Mechanic = {
             const p = toStage(e);
             const from = pos[i];
             if (!from) return;
-            drag = { piece: i, startX: p.x, startY: p.y, from };
+            drag = { piece: i, startX: p.x, startY: p.y, from, trail: [from] };
             draw();
           }}
           onMove={(e) => {
@@ -188,19 +259,21 @@ export const mechanic: Mechanic = {
           }}
           onUp={() => {
             if (!drag) return;
-            const { piece, from } = drag;
+            const { piece, from, trail } = drag;
             drag = null;
             const at = pos[piece];
             if (at && (at[0] !== from[0] || at[1] !== from[1])) {
-              commit(pos.map((q, j) => (j === piece ? from : q)));
+              commit({ before: pos.map((q, j) => (j === piece ? from : q)), piece, trail });
             }
             draw();
           }}
           onKey={(i, dx, dy) => {
             if (!canStep(def, pos, i, dx, dy)) return;
             const before = pos;
-            pos = step(pos, i, dx, dy);
-            commit(before);
+            advance(i, dx, dy);
+            const at = pos[i];
+            const from = before[i];
+            if (at && from) commit({ before, piece: i, trail: [from, at] });
             draw();
           }}
         />,
@@ -212,13 +285,16 @@ export const mechanic: Mechanic = {
           onUndo={() => {
             const last = history[history.length - 1];
             if (!last) return;
-            pos = last;
+            // La pièce refait son chemin à l'envers.
+            pending.set(last.piece, [...last.trail].reverse());
+            pos = last.before;
             history = history.slice(0, -1);
             draw();
           }}
         />,
         panel,
       );
+      animate(starts);
     };
     draw();
 
@@ -227,6 +303,7 @@ export const mechanic: Mechanic = {
         clearTimeout(timer);
         pos = startPositions(def);
         history = [];
+        pending = new Map();
         drag = null;
         draw();
       },
@@ -240,12 +317,19 @@ export const mechanic: Mechanic = {
         // d'une même pièce font un seul déplacement, comme un glisser du joueur.
         pos = startPositions(def);
         history = [];
-        let last: number | null = null;
         for (const m of found.moves) {
-          if (m.piece !== last) history = [...history, pos];
-          last = m.piece;
+          const from = pos[m.piece];
+          if (!from) continue;
+          const prev = history[history.length - 1];
+          const before = pos;
           pos = step(pos, m.piece, m.dx, m.dy);
+          const to = pos[m.piece] ?? from;
+          history =
+            prev?.piece === m.piece
+              ? [...history.slice(0, -1), { ...prev, trail: [...prev.trail, to] }]
+              : [...history, { before, piece: m.piece, trail: [from, to] }];
         }
+        pending = new Map();
         draw();
       },
       destroy() {
