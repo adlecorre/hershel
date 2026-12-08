@@ -21,6 +21,9 @@ export function useRoute(): Route {
   useEffect(() => {
     const onChange = () => setRoute(parseHash(location.hash));
     addEventListener('hashchange', onChange);
+    // L'adresse a pu changer entre le premier rendu et cet abonnement (Preact lance les
+    // effets après l'affichage) : sans cette relecture, ce changement serait perdu.
+    onChange();
     return () => removeEventListener('hashchange', onChange);
   }, []);
   return route;
