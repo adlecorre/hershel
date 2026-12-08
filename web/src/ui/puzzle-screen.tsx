@@ -108,8 +108,11 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const background = assetRef(catalog, puzzle.assets.background);
   const solution = assetRef(catalog, puzzle.assets.solution);
   const failure = assetRef(catalog, puzzle.assets.failure);
-  const shownImage =
-    phase === 'correct' && solution ? solution : phase === 'fail' && failure ? failure : background;
+  const ending = phase === 'correct' ? solution : phase === 'fail' ? failure : undefined;
+  const shownImage = ending ?? background;
+  // Sans image de fin dédiée (dames, boules perdues…), le jeu garde la position du joueur :
+  // le plateau reste affiché, figé.
+  const showBoard = phase === 'play' || !ending;
 
   return (
     <article class="puzzle">
@@ -170,8 +173,8 @@ export function PuzzleScreen({ catalog, id }: Props) {
             ) : (
               <div class="stage__empty">Pas d'image pour cette énigme</div>
             )}
-            <div class="stage__layer" ref={stageRef} hidden={phase !== 'play'} />
-            <div class="stage__widgets" hidden={phase !== 'play'}>
+            <div class="stage__layer" ref={stageRef} hidden={!showBoard} inert={phase !== 'play'} />
+            <div class="stage__widgets" hidden={!showBoard} inert={phase !== 'play'}>
               <Widgets puzzle={puzzle} asset={(name) => assetRef(catalog, name)} />
             </div>
           </div>

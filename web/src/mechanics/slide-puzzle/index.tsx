@@ -236,8 +236,16 @@ export const mechanic: Mechanic = {
         const found = solveSlide(def);
         if (!found) return;
         clearTimeout(timer);
-        pos = found.end;
+        // Rejoue la solution : le compteur et « Annuler » restent justes. Les pas successifs
+        // d'une même pièce font un seul déplacement, comme un glisser du joueur.
+        pos = startPositions(def);
         history = [];
+        let last: number | null = null;
+        for (const m of found.moves) {
+          if (m.piece !== last) history = [...history, pos];
+          last = m.piece;
+          pos = step(pos, m.piece, m.dx, m.dy);
+        }
         draw();
       },
       destroy() {
