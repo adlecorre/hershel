@@ -9,6 +9,7 @@ import { SoundToggle } from './ui/sound-toggle.tsx';
 import { TapEffect } from './ui/tap-effect.tsx';
 import { Curtains } from './ui/theatre/curtains.tsx';
 import { Logo } from './ui/theatre/logo.tsx';
+import { LoadingQuill } from './ui/theatre/quill.tsx';
 import { PixelBackdrop } from './ui/theatre/pixel-backdrop.tsx';
 import { Scene } from './ui/theatre/scene.tsx';
 import { followPointer } from './ui/theatre/spotlight.ts';
@@ -136,6 +137,11 @@ export function App() {
           <p class="stage-frame__loading" role="status">
             Chargement…
           </p>
+        )}
+        {catalog && curtain === 'closed' && (
+          <div class="stage-frame__quill">
+            <LoadingQuill catalog={catalog} />
+          </div>
         )}
       </div>
       <div class="crt" aria-hidden="true" />
