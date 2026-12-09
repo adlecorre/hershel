@@ -60,17 +60,33 @@
   opacity: 1;
 }
 
-/* Projecteur : la lumière tombe au centre, les bords restent dans l'ombre. */
+/* Projecteur : la lumière suit la souris avec retard (ui/theatre/spotlight.ts), les
+   bords restent dans l'ombre. Déclarées avec @property, les positions s'animent seules. */
+@property --spot-x {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+
+@property --spot-y {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 38%;
+}
+
 .backdrop__shade {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    ellipse 70% 75% at 50% 38%,
+    ellipse 70% 75% at var(--spot-x) var(--spot-y),
     rgb(20 8 4 / 0.15) 0%,
     rgb(20 8 4 / 0.6) 62%,
     rgb(12 4 2 / 0.92) 100%
   );
-  transition: background-color 0.6s;
+  transition:
+    background-color 0.6s,
+    --spot-x 0.7s ease-out,
+    --spot-y 0.7s ease-out;
 }
 
 .theatre--page .backdrop__shade {

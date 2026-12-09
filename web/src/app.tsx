@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { assetRef, loadCatalog, type Catalog } from './core/data.ts';
 import { music } from './core/music.ts';
 import { hrefFor, isScene, useRoute, type Route } from './core/router.ts';
@@ -11,6 +11,7 @@ import { Curtains } from './ui/theatre/curtains.tsx';
 import { Logo } from './ui/theatre/logo.tsx';
 import { PixelBackdrop } from './ui/theatre/pixel-backdrop.tsx';
 import { Scene } from './ui/theatre/scene.tsx';
+import { followPointer } from './ui/theatre/spotlight.ts';
 
 type State = { status: 'loading' } | { status: 'error'; message: string } | Catalog;
 
@@ -85,6 +86,9 @@ export function App() {
   const poster = catalog && assetRef(catalog, ui?.poster);
   const posterOn = shown.name === 'games' && hovered === 'curious-village';
   // Sans données, l'explication s'affiche quel que soit l'écran demandé.
+  const shade = useRef<HTMLDivElement>(null);
+  useEffect(() => (shade.current ? followPointer(shade.current) : undefined), []);
+
   const failed = 'status' in state && state.status === 'error';
   const scene = isScene(shown) && !failed;
 
@@ -93,7 +97,7 @@ export function App() {
       <div class="backdrop" aria-hidden="true">
         {backdrop && <PixelBackdrop src={backdrop.src} active={!posterOn} />}
         {poster && <PixelBackdrop src={poster.src} active={posterOn} position="center 35%" />}
-        <div class="backdrop__shade" />
+        <div class="backdrop__shade" ref={shade} />
       </div>
 
       {scene ? (
