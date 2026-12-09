@@ -597,11 +597,42 @@ a.game-card::after {
 }
 
 /* --- Bouton du son ------------------------------------------------------------------ */
-.sound-toggle {
+/* Son : bouton + curseur de volume qui se déploie vers la gauche. */
+.sound {
   position: fixed;
   z-index: 60;
   top: 0.5rem;
   right: calc(var(--curtain-w) * 0.5 + 0.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sound__volume {
+  width: 0;
+  opacity: 0;
+  accent-color: var(--gold);
+  cursor: var(--cursor-hand);
+  transition:
+    width 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.sound:hover .sound__volume,
+.sound:focus-within .sound__volume {
+  width: 7rem;
+  opacity: 1;
+}
+
+/* Écran tactile : pas de survol, le curseur reste affiché. */
+@media (hover: none) {
+  .sound__volume {
+    width: 6rem;
+    opacity: 1;
+  }
+}
+
+.sound-toggle {
   display: grid;
   place-items: center;
   width: 2.6rem;

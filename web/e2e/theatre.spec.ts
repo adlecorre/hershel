@@ -25,15 +25,26 @@ test('accueil : Jouer mène au choix du jeu, puis à la liste ; Crédits et reto
 
 test('bouton du son : le choix est retenu après rechargement', async ({ page }) => {
   await page.goto('/#/');
-  const sound = page.getByRole('button', { name: /la musique/ });
+  const sound = page.getByRole('button', { name: /le son/ });
   const before = await sound.getAttribute('aria-pressed');
   await sound.click();
   await expect(sound).not.toHaveAttribute('aria-pressed', before ?? '');
   await page.reload();
-  await expect(page.getByRole('button', { name: /la musique/ })).not.toHaveAttribute(
+  await expect(page.getByRole('button', { name: /le son/ })).not.toHaveAttribute(
     'aria-pressed',
     before ?? '',
   );
+});
+
+test('volume : le curseur se règle et le réglage est retenu', async ({ page }) => {
+  await page.goto('/#/');
+  const volume = page.getByRole('slider', { name: 'Volume' });
+  await expect(volume).toHaveValue('0.5');
+  // Replié, il se déploie au survol du bouton du son.
+  await page.locator('.sound').hover();
+  await volume.fill('0.2');
+  await page.reload();
+  await expect(page.getByRole('slider', { name: 'Volume' })).toHaveValue('0.2');
 });
 
 test.describe('avec les animations', () => {

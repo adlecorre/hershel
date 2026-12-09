@@ -11,7 +11,25 @@ import type { MusicTrack } from './schema.gen.ts';
  */
 
 const MUTED_KEY = 'hershel.muted';
-const VOLUME = 0.55;
+const VOLUME_KEY = 'hershel.volume';
+/** Position du curseur par défaut (0 à 1). */
+export const DEFAULT_VOLUME = 0.5;
+
+/**
+ * Gain pour une position du curseur. L'oreille entend le volume de façon logarithmique :
+ * avec un gain linéaire, tout se jouerait dans le bas du curseur. Le carré est une
+ * approximation simple et courante (50 % -> 0,25, soit -12 dB).
+ */
+export const gainFor = (volume: number) => Math.min(1, Math.max(0, volume)) ** 2;
+
+export function readVolume(store: Pick<Storage, 'getItem'> | null): number {
+  try {
+    const v = Number(store?.getItem(VOLUME_KEY) ?? NaN);
+    return Number.isFinite(v) && v >= 0 && v <= 1 ? v : DEFAULT_VOLUME;
+  } catch {
+    return DEFAULT_VOLUME;
+  }
+}
 const FADE_S = 0.8;
 
 export type Role = string;
@@ -50,6 +68,7 @@ export class Music {
   private listeners = new Set<Listener>();
   unlocked = false;
   muted = readMuted(storage());
+  volume = readVolume(storage());
 
   /** Le navigateur sait-il jouer de la musique ? (sinon tout est sans effet) */
   readonly supported = typeof window !== 'undefined' && 'AudioContext' in window;
@@ -74,11 +93,36 @@ export class Music {
     this.unlocked = true;
     this.ctx = new AudioContext();
     this.master = this.ctx.createGain();
-    this.master.gain.value = this.muted ? 0 : VOLUME;
+    this.master.gain.value = this.level();
     this.master.connect(this.ctx.destination);
     document.addEventListener('visibilitychange', this.onVisibility);
     void this.sync();
     this.emit();
+  }
+
+  private level() {
+    return this.muted ? 0 : gainFor(this.volume);
+  }
+
+  /** Volume (position du curseur, 0 à 1), retenu d'une visite à l'autre. */
+  setVolume(volume: number) {
+    this.volume = Math.min(1, Math.max(0, volume));
+    try {
+      storage()?.setItem(VOLUME_KEY, String(this.volume));
+    } catch {
+      // stockage refusé : le choix vaut pour la visite
+    }
+    // Monter le volume d'un son coupé le rallume.
+    if (this.muted && this.volume > 0) this.toggleMute();
+    else this.applyLevel();
+    this.emit();
+  }
+
+  private applyLevel() {
+    if (!this.ctx || !this.master) return;
+    const now = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setTargetAtTime(this.level(), now, 0.05);
   }
 
   toggleMute() {
@@ -89,9 +133,7 @@ export class Music {
       // stockage refusé : le choix vaut pour la visite
     }
     if (this.ctx && this.master) {
-      const now = this.ctx.currentTime;
-      this.master.gain.cancelScheduledValues(now);
-      this.master.gain.setTargetAtTime(this.muted ? 0 : VOLUME, now, 0.08);
+      this.applyLevel();
       // Muet : le contexte s'arrête (plus aucun calcul audio) ; sinon il reprend.
       if (this.muted) setTimeout(() => this.muted && void this.ctx?.suspend(), 400);
       else void this.ctx.resume();

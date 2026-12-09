@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Music, readMuted } from './music.ts';
+import { DEFAULT_VOLUME, gainFor, Music, readMuted, readVolume } from './music.ts';
 
 describe('musique', () => {
   it('le choix « muet » se relit, et un stockage cassé ne bloque rien', () => {
@@ -13,6 +13,16 @@ describe('musique', () => {
       }),
     ).toBe(false);
     expect(readMuted(null)).toBe(false);
+  });
+
+  it('volume : relu, borné, plus bas par défaut ; courbe quadratique', () => {
+    expect(readVolume({ getItem: () => '0.8' })).toBe(0.8);
+    expect(readVolume({ getItem: () => null })).toBe(DEFAULT_VOLUME);
+    expect(readVolume({ getItem: () => '7' })).toBe(DEFAULT_VOLUME);
+    expect(readVolume({ getItem: () => 'abc' })).toBe(DEFAULT_VOLUME);
+    expect(gainFor(DEFAULT_VOLUME)).toBe(0.25);
+    expect(gainFor(1)).toBe(1);
+    expect(gainFor(-1)).toBe(0);
   });
 
   it('sans geste du visiteur, rien ne démarre (et rien ne plante)', () => {
