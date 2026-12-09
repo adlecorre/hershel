@@ -32,7 +32,7 @@ Assert-Ok 'remote'
 $source = git -C $root rev-parse --short HEAD
 Assert-Ok 'rev-parse'
 
-$out = Join-Path ([System.IO.Path]::GetTempPath()) "layton-pages-$PID"
+$out = Join-Path ([System.IO.Path]::GetTempPath()) "hershel-pages-$PID"
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 Copy-Item -Recurse "$root\web\dist" $out
 # Cache du pipeline : inutile au site.
