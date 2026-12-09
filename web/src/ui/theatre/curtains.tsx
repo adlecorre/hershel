@@ -14,7 +14,10 @@ import { useEffect, useRef } from 'preact/hooks';
  * animations.
  */
 
-const VELVET = [0x3a0610, 0x5a0a17, 0x80122a, 0xa81d36, 0xcf3a4c, 0xe8687a];
+// 9 teintes rapprochées : le tramage passe d'une teinte à sa voisine sans faire de bruit.
+const VELVET = [
+  0x2e040c, 0x420712, 0x570a18, 0x6e0f20, 0x861528, 0x9e1c31, 0xb6263b, 0xcc3848, 0xdf5562,
+];
 const GOLD = [0x6e4512, 0xb07a24, 0xe3b04b, 0xf7dc8a];
 const OUTLINE = 0x22040a;
 const IDLE_FPS = 15;
@@ -22,6 +25,8 @@ const MOVE_MS = 650;
 
 /** Matrice de Bayer 4×4, ramenée entre -0,5 et 0,5. */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.5);
+/** Force du tramage (1 = un cran de palette) : discret, pour un tissu plus doux. */
+const DITHER = 0.7;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -34,7 +39,7 @@ const OUTLINE_PX = rgba(OUTLINE);
 const SHADOW_PX = (0x70 << 24) | 0x000000;
 
 function pick(palette: number[], light: number, x: number, y: number): number {
-  const d = BAYER[(y & 3) * 4 + (x & 3)] ?? 0;
+  const d = (BAYER[(y & 3) * 4 + (x & 3)] ?? 0) * DITHER;
   const i = clamp(Math.round(light * (palette.length - 1) + d), 0, palette.length - 1);
   return palette[i] ?? 0;
 }
@@ -49,7 +54,8 @@ interface Layout {
 }
 
 export function layoutFor(width: number, height: number): Layout {
-  const px = Math.max(3, Math.round(width / 340));
+  // Même grain que la toile de fond (1 pixel pour 3), pour que le décor forme un tout.
+  const px = Math.max(2, Math.round(width / 455));
   const w = Math.ceil(width / px);
   const h = Math.ceil(height / px);
   // Mêmes bornes que --curtain-w et --valance-h (theatre.css).
@@ -65,7 +71,7 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
   const width = L.open + (w / 2 + 2 - L.open) * (1 - openness);
   // Largeur d'un pli (pixels du canvas) : 16 rideau fermé, 7 rideau tiré (le tissu se
   // resserre, mais un pli reste assez large pour se lire).
-  const foldWidth = 7 + 9 * (1 - openness);
+  const foldWidth = 9 + 12 * (1 - openness);
 
   for (let y = Math.floor(L.valance * 0.6); y < h; y++) {
     const v = y / h;
@@ -104,7 +110,7 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
   }
 
   // Lambrequin : festons qui ondulent à peine, liseré doré.
-  const scallop = 14;
+  const scallop = 18;
   const depth = 4;
   for (let x = 0; x < w; x++) {
     const s = ((x % scallop) + 0.5) / scallop - 0.5;

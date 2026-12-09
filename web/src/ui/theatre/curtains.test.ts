@@ -24,7 +24,7 @@ describe('rideaux en pixel art', () => {
       for (let i = 0; i < 200; i++) draw(buf, L, i / 15, openness);
       return (performance.now() - t) / 200;
     };
-    // Mesuré (342×192) : ouvert 0,9 ms, fermé 4 ms. Budget d'une image à 60 i/s : 16 ms.
+    // Mesuré (456×256) : ouvert 1,3 ms, fermé 7,3 ms. Budget d'une image à 60 i/s : 16 ms.
     expect(time(1)).toBeLessThan(8);
     expect(time(0)).toBeLessThan(16);
   });
