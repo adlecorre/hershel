@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { assetRef, findPuzzle, puzzleText, type Catalog } from '../core/data.ts';
+import { assetRef, findPuzzle, puzzleText, spriteSheet, type Catalog } from '../core/data.ts';
 import { debugEnabled } from '../core/debug.ts';
 import { Picture, preloadImage } from '../core/picture.tsx';
 import { RichText } from '../core/rich-text.tsx';
 import { hrefFor } from '../core/router.ts';
 import { loadMechanic } from '../mechanics/registry.ts';
 import type { Mechanic, MechanicInstance } from '../mechanics/types.ts';
+import { CommandButton } from './command-button.tsx';
 import { DebugPanel } from './debug-panel.tsx';
+import { Hints } from './hints.tsx';
 import { Memo } from './memo.tsx';
 import { Widgets } from './widgets.tsx';
 
@@ -53,11 +55,15 @@ export function PuzzleScreen({ catalog, id }: Props) {
   // Notes (mémo) : ouvertes, elles recouvrent le plateau ; valider les referme.
   const [memoOpen, setMemoOpen] = useState(false);
   const closeMemo = useCallback(() => setMemoOpen(false), []);
+  // Indices : écran du jeu par-dessus le plateau.
+  const [hintsOpen, setHintsOpen] = useState(false);
+  const closeHints = useCallback(() => setHintsOpen(false), []);
 
   const submit = () => {
     const instance = instanceRef.current;
     if (!instance) return;
     setMemoOpen(false);
+    setHintsOpen(false);
     const result = instance.validate();
     setNeedAnswer(result === null);
     if (result !== null) setPhase(result ? 'correct' : 'fail');
@@ -73,7 +79,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
         {
           puzzle,
           asset: (name) => assetRef(catalog, name),
-          sprite: (name) => catalog.game.sprites?.[name],
+          sprite: (name) => spriteSheet(catalog, name),
           submit,
         },
       );
@@ -120,14 +126,18 @@ export function PuzzleScreen({ catalog, id }: Props) {
   // le plateau reste affiché, figé.
   const showBoard = phase === 'play' || !ending;
 
+  const reset = () => {
+    instanceRef.current?.reset();
+    setNeedAnswer(false);
+  };
+  const playing = phase === 'play' && mech.status === 'ready';
+  const hintCount = text.hints.length;
+
   return (
     <article class="puzzle">
-      <nav class="puzzle__nav">
-        <a href={hrefFor.list()}>← Liste</a>
-        <span>
-          {prevId !== undefined && <a href={hrefFor.puzzle(prevId)}>‹ Précédente</a>}
-          {nextId !== undefined && <a href={hrefFor.puzzle(nextId)}>Suivante ›</a>}
-        </span>
+      <nav class="puzzle__nav" aria-label="Énigmes voisines">
+        {prevId !== undefined && <a href={hrefFor.puzzle(prevId)}>‹ Précédente</a>}
+        {nextId !== undefined && <a href={hrefFor.puzzle(nextId)}>Suivante ›</a>}
       </nav>
 
       <div class="puzzle__layout">
@@ -150,26 +160,6 @@ export function PuzzleScreen({ catalog, id }: Props) {
               <RichText text={text.fail} />
             </div>
           )}
-
-          {phase === 'play' && text.hints.length > 0 && (
-            <div class="hints">
-              {text.hints.slice(0, hintsShown).map((hint, i) => (
-                <details key={i} class="hint" open={i === hintsShown - 1}>
-                  <summary>Indice {i + 1}</summary>
-                  <RichText text={hint} />
-                </details>
-              ))}
-              {hintsShown < text.hints.length && (
-                <button
-                  type="button"
-                  class="button button--ghost"
-                  onClick={() => setHintsShown(hintsShown + 1)}
-                >
-                  Voir l'indice {hintsShown + 1}
-                </button>
-              )}
-            </div>
-          )}
         </section>
 
         <section class="puzzle__board">
@@ -184,6 +174,15 @@ export function PuzzleScreen({ catalog, id }: Props) {
               <Widgets puzzle={puzzle} asset={(name) => assetRef(catalog, name)} />
             </div>
             {phase === 'play' && <Memo id={puzzle.id} open={memoOpen} onClose={closeMemo} />}
+            {phase === 'play' && hintsOpen && (
+              <Hints
+                catalog={catalog}
+                hints={text.hints}
+                unlocked={hintsShown}
+                onUnlock={setHintsShown}
+                onClose={closeHints}
+              />
+            )}
           </div>
 
           <div class="puzzle__panel" ref={panelRef} hidden={phase !== 'play'} />
@@ -199,44 +198,6 @@ export function PuzzleScreen({ catalog, id }: Props) {
               Donnez d'abord une réponse.
             </p>
           )}
-
-          <div class="puzzle__actions">
-            {phase === 'play' && mech.status === 'ready' && (
-              <>
-                <button
-                  type="button"
-                  class="button button--ghost"
-                  onClick={() => {
-                    instanceRef.current?.reset();
-                    setNeedAnswer(false);
-                  }}
-                >
-                  Recommencer
-                </button>
-                <button
-                  type="button"
-                  class="button button--ghost"
-                  aria-pressed={memoOpen}
-                  onClick={() => setMemoOpen(!memoOpen)}
-                >
-                  Notes
-                </button>
-                <button type="button" class="button" onClick={submit}>
-                  Valider
-                </button>
-              </>
-            )}
-            {phase === 'fail' && (
-              <button type="button" class="button" onClick={() => setPhase('play')}>
-                Réessayer
-              </button>
-            )}
-            {phase === 'correct' && nextId !== undefined && (
-              <a class="button" href={hrefFor.puzzle(nextId)}>
-                Énigme suivante
-              </a>
-            )}
-          </div>
 
           {debugEnabled && phase === 'play' && (
             <DebugPanel
@@ -254,6 +215,75 @@ export function PuzzleScreen({ catalog, id }: Props) {
             />
           )}
         </section>
+
+        {/* Commandes du jeu (même ordre que sur l'écran du bas de la DS). */}
+        <nav class="puzzle__commands" aria-label="Commandes de l’énigme">
+          {phase === 'play' && hintCount > 0 && (
+            <CommandButton
+              catalog={catalog}
+              sheet="puzzleCommands"
+              anim={`hint_${Math.min(hintsShown, 3)}`}
+              label={`Indices (${hintsShown} sur ${hintCount} vus)`}
+              pressed={hintsOpen}
+              onClick={() => {
+                setMemoOpen(false);
+                setHintsOpen(!hintsOpen);
+              }}
+            />
+          )}
+          <CommandButton
+            catalog={catalog}
+            sheet="puzzleCommands"
+            anim="after"
+            label="Quitter : retour à la liste"
+            href={hrefFor.list()}
+          />
+          {playing && (
+            <>
+              <CommandButton
+                catalog={catalog}
+                sheet="puzzleCommands"
+                anim="memo"
+                label="Notes"
+                pressed={memoOpen}
+                onClick={() => {
+                  setHintsOpen(false);
+                  setMemoOpen(!memoOpen);
+                }}
+              />
+              <CommandButton
+                catalog={catalog}
+                sheet="buttons"
+                anim="modosu"
+                label="Annuler : recommencer l’énigme"
+                onClick={reset}
+              />
+              <CommandButton
+                catalog={catalog}
+                sheet="puzzleCommands"
+                anim="judge_0"
+                label="Valider"
+                class="command--submit"
+                onClick={submit}
+              />
+            </>
+          )}
+          {phase === 'fail' && (
+            <CommandButton
+              catalog={catalog}
+              sheet="puzzleCommands"
+              anim="retry"
+              label="Réessayer"
+              class="command--submit"
+              onClick={() => setPhase('play')}
+            />
+          )}
+          {phase === 'correct' && nextId !== undefined && (
+            <a class="command command--next" href={hrefFor.puzzle(nextId)}>
+              Énigme suivante
+            </a>
+          )}
+        </nav>
       </div>
     </article>
   );

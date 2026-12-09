@@ -49,3 +49,20 @@ test('notes : on dessine par-dessus l’énigme sans la toucher, et on les retro
   await page.keyboard.press('Escape');
   await expect(memo).toBeHidden();
 });
+
+test('indices : écran du jeu, déverrouillés dans l’ordre, gratuits', async ({ page }) => {
+  await page.goto('/#/puzzle/1');
+  await page.getByRole('button', { name: /^Indices \(0 sur 3/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Indices' });
+  await expect(sheet).toBeVisible();
+  // Le 3 reste fermé tant que le 2 ne l'est pas.
+  await expect(sheet.getByRole('button', { name: 'Indice 3 (verrouillé)' })).toBeDisabled();
+  await sheet.getByRole('button', { name: 'Indice 1 (verrouillé)' }).click();
+  await expect(sheet.getByText(/en train de marcher/)).toBeVisible();
+  await sheet.getByRole('button', { name: 'Indice 2 (verrouillé)' }).click();
+  await expect(sheet.getByRole('button', { name: 'Indice 3 (verrouillé)' })).toBeEnabled();
+  await sheet.getByRole('button', { name: /Retour/ }).click();
+  await expect(sheet).toBeHidden();
+  // Le bouton du jeu montre les indices vus.
+  await expect(page.getByRole('button', { name: /^Indices \(2 sur 3/ })).toBeVisible();
+});

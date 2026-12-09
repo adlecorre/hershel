@@ -72,7 +72,7 @@ test.describe('avec les animations', () => {
     await expect(page.locator('.theatre')).toHaveClass(/theatre--bare/);
     // Pas d'anneaux au clic pendant une énigme.
     await expect(page.locator('.tap-layer')).toHaveCount(0);
-    await page.getByRole('link', { name: /Liste/ }).click();
+    await page.getByRole('link', { name: /Quitter/ }).click();
     await expect(frame).toHaveClass(/stage-frame--open/);
     await expect(page.locator('.theatre')).not.toHaveClass(/theatre--bare/);
   });

@@ -60,6 +60,15 @@ export function assetRef(catalog: Catalog, logical: string | undefined): AssetRe
   };
 }
 
+/** Découpage d'une planche de sprites : celui de la langue d'abord (boutons traduits). */
+export function spriteSheet(
+  catalog: Catalog,
+  logical: string | undefined,
+): SpriteSheet | undefined {
+  if (!logical) return undefined;
+  return catalog.lang.sprites?.[logical] ?? catalog.game.sprites?.[logical];
+}
+
 /** URL lisible par tous les navigateurs (WebP pour les images). */
 export function assetUrl(catalog: Catalog, logical: string | undefined): string | undefined {
   return assetRef(catalog, logical)?.src;

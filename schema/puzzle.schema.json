@@ -211,6 +211,13 @@
         "files": {
           "$ref": "#/$defs/FileMap"
         },
+        "sprites": {
+          "description": "Découpage propre à la langue (boutons dont le texte change la largeur), prioritaire sur GameData.sprites.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SpriteSheet"
+          }
+        },
         "puzzles": {
           "type": "object",
           "description": "Clé : identifiant de l'énigme.",

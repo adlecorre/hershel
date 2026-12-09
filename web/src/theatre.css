@@ -99,6 +99,17 @@
   --valance-h: 0px;
 }
 
+/* Pas d'en-tête du site pendant une énigme (Quitter ramène à la liste), et plus de
+   largeur pour le plateau. */
+.theatre--bare .app__header {
+  display: none;
+}
+
+.theatre--page.theatre--bare .app {
+  max-width: 1700px;
+  padding-top: 0.5rem;
+}
+
 /* --- Cadre de scène : rideaux et lambrequin (canvas en pixel art, curtains.tsx) ----- */
 .stage-frame {
   position: fixed;

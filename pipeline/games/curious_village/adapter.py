@@ -144,6 +144,10 @@ UI: dict[str, str] = {
     # anneaux dorés affichés au toucher, plume animée de l'attente
     "tapEffect": "ani/touch_icon.png",
     "loading": "ani/cursor_wait.png",
+    # boutons de l'écran d'énigme (Indices, Quitter, Notes, Réessayer, Valider) et
+    # boutons génériques (Annuler, Retour, onglets des indices), traduits
+    "puzzleCommands": "ani/nazo_command.png",
+    "buttons": "ani/buttons.png",
 }
 
 # Séquence de jugement (bg/judge_{l,r}{n}_bg.png) : l = Layton, r = Luke. Réussite :
@@ -372,6 +376,17 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
     langs: dict[str, dict[str, Any]] = {}
     for lang in LANGS:
         langs[lang] = _lang_data(apk, lang, ids, sorted(all_files), copies)
+    # Découpage propre à la langue pour les sprites d'interface traduits : le texte
+    # des boutons change leur largeur, donc leur découpage.
+    for logical in ui.values():
+        spr_name = logical.removesuffix(".png") + ".spr"
+        if apk.common(spr_name):
+            continue
+        for lang in LANGS:
+            path = apk.localized(spr_name, lang)
+            if path:
+                sheet = _sprite_sheet(spr.parse(apk.z.read(path)))
+                langs[lang].setdefault("sprites", {})[logical] = sheet
 
     music_files: dict[str, cri.Track] = {}
     music: dict[str, dict[str, Any]] = {}

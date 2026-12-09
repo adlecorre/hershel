@@ -223,6 +223,12 @@ export interface LangData {
   lang: string;
   files: FileMap;
   /**
+   * Découpage propre à la langue (boutons dont le texte change la largeur), prioritaire sur GameData.sprites.
+   */
+  sprites?: {
+    [k: string]: SpriteSheet;
+  };
+  /**
    * Clé : identifiant de l'énigme.
    */
   puzzles: {

@@ -6,6 +6,17 @@
  *   pas de la donnée).
  */
 
+/**
+ * Les textes du jeu sont coupés à la main pour l'écran de la DS. Dans une colonne plus
+ * étroite ou plus large, ces coupures cassent les phrases (« représentent un / chien »).
+ * Règle : un retour à la ligne suivi d'une minuscule continue la phrase (il devient une
+ * espace) ; les autres restent (paragraphes, listes, lignes qui commencent par une
+ * majuscule, un chiffre ou un symbole). Les codes #r, #x, @w sont traversés.
+ */
+export function reflow(source: string): string {
+  return source.replace(/(?<!\n)\n(?=(?:#[rx]|@w)*[a-zà-öø-ÿœæ])/gu, ' ');
+}
+
 export interface Segment {
   text: string;
   red: boolean;
@@ -38,7 +49,7 @@ export function parseRichText(source: string): Segment[] {
 export function RichText({ text }: { text: string }) {
   return (
     <span class="rich-text">
-      {parseRichText(text).map((s, i) =>
+      {parseRichText(reflow(text)).map((s, i) =>
         s.red ? (
           <span key={i} class="text-red">
             {s.text}

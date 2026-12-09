@@ -12,9 +12,11 @@ test('résoudre l’énigme 2 après une erreur', async ({ page }) => {
     await page.locator('.stage__image').evaluate((img: HTMLImageElement) => img.currentSrc),
   ).toMatch(/q2_bg\.avif$/);
 
-  // Un indice
-  await page.getByRole('button', { name: "Voir l'indice 1" }).click();
-  await expect(page.getByText('Indice 1')).toBeVisible();
+  // Un indice (écran des indices du jeu), puis retour à l'énigme
+  await page.getByRole('button', { name: /^Indices/ }).click();
+  await page.getByRole('button', { name: 'Indice 1 (verrouillé)' }).click();
+  await expect(page.getByRole('heading', { name: 'Indice 1' })).toBeVisible();
+  await page.getByRole('button', { name: /Retour à l’énigme/ }).click();
 
   // Mauvaise réponse
   const field = page.getByRole('textbox', { name: 'Réponse' });
