@@ -57,6 +57,19 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "judgement": {
+          "description": "Séquence de jugement après une réponse, par personnage : images dans l'ordre (noms logiques), la dernière étant la carte CORRECT / INCORRECT. Ordre et durées : hypothèse, voir docs/judgement.md.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["correct", "wrong"],
+            "properties": {
+              "correct": { "type": "array", "items": { "type": "string" } },
+              "wrong": { "type": "array", "items": { "type": "string" } }
+            }
+          }
         }
       }
     },

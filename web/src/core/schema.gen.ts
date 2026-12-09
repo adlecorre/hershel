@@ -43,6 +43,15 @@ export interface GameData {
   ui?: {
     [k: string]: string;
   };
+  /**
+   * Séquence de jugement après une réponse, par personnage : images dans l'ordre (noms logiques), la dernière étant la carte CORRECT / INCORRECT. Ordre et durées : hypothèse, voir docs/judgement.md.
+   */
+  judgement?: {
+    [k: string]: {
+      correct: string[];
+      wrong: string[];
+    };
+  };
 }
 /**
  * This interface was referenced by `PuzzleSchema`'s JSON-Schema

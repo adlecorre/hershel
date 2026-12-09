@@ -25,4 +25,9 @@ describe('parseHash', () => {
   it('énigme', () => {
     expect(parseHash('#/puzzle/12')).toEqual({ name: 'puzzle', id: 12 });
   });
+
+  it('page de test du jugement, hors de la scène', () => {
+    expect(parseHash(hrefFor.judgementLab())).toEqual({ name: 'judgement-lab' });
+    expect(isScene({ name: 'judgement-lab' })).toBe(false);
+  });
 });

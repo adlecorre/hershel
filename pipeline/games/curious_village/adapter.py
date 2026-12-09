@@ -146,6 +146,16 @@ UI: dict[str, str] = {
     "loading": "ani/cursor_wait.png",
 }
 
+# Séquence de jugement (bg/judge_{l,r}{n}_bg.png) : l = Layton, r = Luke. Réussite :
+# images 1 à 13 puis la carte 14 ; échec : 107 à 113 puis la carte 114 (cartes
+# traduites). Ordre déduit des images, aucun script ne le donne : docs/judgement.md.
+JUDGEMENT: dict[str, str] = {"layton": "l", "luke": "r"}
+JUDGEMENT_FRAMES = {"correct": range(1, 15), "wrong": range(107, 115)}
+
+
+def judgement_frames(side: str, outcome: str) -> list[str]:
+    return [f"bg/judge_{side}{n}_bg.png" for n in JUDGEMENT_FRAMES[outcome]]
+
 
 def music_source(z: zipfile.ZipFile) -> str:
     """Chemin de l'archive audio dans l'APK (pour la clé de cache)."""
@@ -334,6 +344,13 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         if apk.common(spr_name):
             all_files.add(spr_name)
 
+    judgement: dict[str, dict[str, list[str]]] = {}
+    for character, side in JUDGEMENT.items():
+        seq = {o: judgement_frames(side, o) for o in JUDGEMENT_FRAMES}
+        if all(apk.exists_any(f) for frames in seq.values() for f in frames):
+            judgement[character] = seq
+            all_files.update(f for frames in seq.values() for f in frames)
+
     copies: dict[str, str] = {}
     common_map: dict[str, dict[str, Any]] = {}
     for logical in sorted(all_files):
@@ -382,6 +399,7 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         "puzzles": puzzles,
         **({"music": music} if music else {}),
         **({"ui": ui} if ui else {}),
+        **({"judgement": judgement} if judgement else {}),
     }
     return Extraction(game=game, langs=langs, copies=copies, music=music_files)
 
