@@ -14,6 +14,7 @@ from typing import Any
 
 from pipeline.common import cri, spr
 from pipeline.common.gds import Command, parse
+from pipeline.games.curious_village import card as card_parts
 from pipeline.games.curious_village import judgement as judge
 
 GAME_ID = "curious-village"
@@ -195,6 +196,7 @@ class Apk:
 
     def common(self, logical: str) -> str | None:
         """Chemin APK d'un asset commun à toutes les langues."""
+        logical = source_logical(logical)
         for root in COMMON_ROOTS:
             path = f"assets/{root}/{logical}"
             if path in self.names:
@@ -202,7 +204,7 @@ class Apk:
         return None
 
     def localized(self, logical: str, lang: str) -> str | None:
-        path = f"assets/data-{lang}/{logical}"
+        path = f"assets/data-{lang}/{source_logical(logical)}"
         return path if path in self.names else None
 
     def exists_any(self, logical: str) -> bool:
@@ -260,6 +262,29 @@ def background_of(pid: int, commands: list[Command], files: list[str]) -> str | 
                 return name
     default = f"bg/q{pid}_bg.png"
     return default if default in files else None
+
+
+# Images dérivées d'une image du jeu : « x.word.png » vient de « x.png », transformée
+# avant l'encodage (docs/judgement.md).
+DERIVED = {".word.png": card_parts.word, ".skyline.png": card_parts.skyline}
+
+
+def source_logical(logical: str) -> str:
+    for suffix in DERIVED:
+        if logical.endswith(suffix):
+            return logical.removesuffix(suffix) + ".png"
+    return logical
+
+
+def transform_of(logical: str):  # noqa: ANN201
+    """Transformation à appliquer au PNG source d'une image dérivée, ou None."""
+    for suffix, fn in DERIVED.items():
+        if logical.endswith(suffix):
+            return fn
+    return None
+
+
+TRANSFORM_VERSION = card_parts.VERSION
 
 
 def crop_of(logical: str) -> tuple[int, int, int, int] | None:
@@ -354,6 +379,19 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         seq = {o: judge.sequence(character, o) for o in judge.FRAMES}
         names = [f for q in seq.values() for f in judge.files(q)]
         if all(apk.exists_any(f) for f in names):
+            # La carte étendue à tout l'écran : mot, ville et couleurs du fond.
+            for q in seq.values():
+                stem = q["card"].removesuffix(".png")
+                src = apk.common(q["card"]) or next(
+                    (p for lg in LANGS if (p := apk.localized(q["card"], lg))), None
+                )
+                if src:
+                    q["cardParts"] = {
+                        "word": f"{stem}.word.png",
+                        "skyline": f"{stem}.skyline.png",
+                        "colors": card_parts.colors(apk.z.read(src)),
+                    }
+                    names += [q["cardParts"]["word"], q["cardParts"]["skyline"]]
             judgement[character] = seq
             all_files.update(names)
 

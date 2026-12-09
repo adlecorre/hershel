@@ -421,6 +421,25 @@
           }
         },
         "card": { "type": "string", "description": "Carte finale (CORRECT / INCORRECT), qui reste affichée" },
+        "cardParts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["word", "skyline", "colors"],
+          "description": "La carte découpée pour remplir l'écran : mot et ville sur fond transparent (la ville se répète en largeur), couleurs du fond.",
+          "properties": {
+            "word": { "type": "string" },
+            "skyline": { "type": "string" },
+            "colors": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["center", "edge"],
+              "properties": {
+                "center": { "type": "string", "description": "Couleur CSS au centre" },
+                "edge": { "type": "string", "description": "Couleur CSS dans les coins" }
+              }
+            }
+          }
+        },
         "start": { "type": "string", "description": "Bruitage (rôle de `sounds`) au lancement" },
         "musicFade": { "type": "number", "description": "Durée de la baisse de la musique jusqu'au silence (ms)" },
         "voices": {

@@ -72,13 +72,18 @@ def _logical(out_rel: str) -> str:
 
 def _settings(out_rel: str) -> str:
     """Clé de cache : réglages d'encodage, recadrage compris."""
-    crop = adapter.crop_of(_logical(out_rel))
-    return images.SETTINGS_VERSION + (f"/crop{list(crop)}" if crop else "")
+    logical = _logical(out_rel)
+    crop = adapter.crop_of(logical)
+    derived = f"/{adapter.TRANSFORM_VERSION}" if adapter.transform_of(logical) else ""
+    return images.SETTINGS_VERSION + (f"/crop{list(crop)}" if crop else "") + derived
 
 
 def _encode_task(args: tuple[str, bytes]) -> tuple[str, images.Encoded]:
     out_rel, png = args
     logical = _logical(out_rel)
+    transform = adapter.transform_of(logical)
+    if transform:
+        png = transform(png)
     return out_rel, images.encode(png, logical, adapter.crop_of(logical))
 
 

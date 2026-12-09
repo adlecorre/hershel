@@ -253,6 +253,23 @@ export interface JudgementSequence {
    */
   card: string;
   /**
+   * La carte découpée pour remplir l'écran : mot et ville sur fond transparent (la ville se répète en largeur), couleurs du fond.
+   */
+  cardParts?: {
+    word: string;
+    skyline: string;
+    colors: {
+      /**
+       * Couleur CSS au centre
+       */
+      center: string;
+      /**
+       * Couleur CSS dans les coins
+       */
+      edge: string;
+    };
+  };
+  /**
    * Bruitage (rôle de `sounds`) au lancement
    */
   start?: string;
