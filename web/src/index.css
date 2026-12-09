@@ -967,6 +967,14 @@ textarea {
   pointer-events: none;
 }
 
+/* Poignées du jeu, le temps de la prise : cercle « déplacer », flèches « tourner ». */
+.match__handle {
+  position: absolute;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.4));
+}
+
 .match__stick--selected {
   filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px var(--accent));
 }

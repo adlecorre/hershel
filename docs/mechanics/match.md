@@ -2,7 +2,7 @@
 
 5 énigmes (1, 25, 113, 114, 119). Plugin : `web/src/mechanics/match/`. Tests :
 `model.test.ts` (les 5 énigmes : solution dans la limite de coups ; 1, 114 en détail),
-`e2e/match.spec.ts` (114 : ajout à la main ; 119 : limite de coups et rotation au clavier).
+`e2e/match.spec.ts` (1 : poignées déplacer / tourner ; 114 : ajout à la main ; 119 : limite de coups et rotation au clavier).
 
 ## Opcodes
 
@@ -17,7 +17,8 @@ reçoit une allumette **distincte** dans sa tolérance (recherche de couplage).
 
 ## Assets du moteur (absents des paramètres)
 - `ani/match` : `match` (allumette, centrée dans une image de 160 px), `shadow`, `dark`,
-  et les poignées `move`, `rotate`, `rotate2` (non utilisées).
+  et les poignées `move` (cercle cyan), `rotate`, `rotate2` (flèches rouges tournantes),
+  affichées le temps d'une prise.
 - `ani/matchnum` : chiffres 0 à 9, affichés à côté de l'icône « allumette : » que portent
   tous les fonds Match (allumettes restantes).
 - `bg/match_bg` : table par défaut quand l'énigme n'a pas de fond propre (1, 113, 119).
@@ -25,6 +26,11 @@ reçoit une allumette **distincte** dans sa tolérance (recherche de couplage).
 ## Choix du portage
 - **Sens de l'allumette ignoré** : 90° vaut 270°. Une tête rouge tournée de l'autre côté
   ne change pas la figure.
+- **Prise comme dans le jeu** (2026-12-10) : appuyer au centre d'une allumette affiche
+  le cercle « move » et la fait glisser ; appuyer à une extrémité (au-delà de 55 % de la
+  demi-longueur) affiche les flèches « rotate » aux deux bouts et la fait pivoter sur son
+  centre en suivant le pointeur. La flèche à 4 directions dont l'utilisateur se souvient
+  n'existe pas dans l'APK HD : le jeu HD utilise ce cercle.
 - **Rotation par pas de 15°** (boutons du panneau, molette, touche R / Maj+R) : tous les
   angles attendus sont des multiples de 15°.
 - **Pas d'aimant vers la solution** (2026-12-10, demande de l'utilisateur) : la première

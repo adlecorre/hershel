@@ -50,3 +50,33 @@ test('Match : énigme 119, limite de deux allumettes et rotation', async ({ page
   await page.keyboard.press('r');
   await expect(page.getByRole('button', { name: /^Allumette 1,/ })).toHaveAccessibleName(/105°/);
 });
+
+test('Match : comme dans le jeu, le centre déplace et le bout fait tourner', async ({ page }) => {
+  await page.goto('/#/puzzle/1');
+  const svg = page.locator('svg.match');
+  await expect(svg).toBeVisible();
+  const box = await svg.boundingBox();
+  if (!box) throw new Error('plateau introuvable');
+  const at = (x: number, y: number) =>
+    [box.x + (x / 768) * box.width, box.y + (y / 568) * box.height] as const;
+  // La queue du chien : allumette horizontale centrée en (504, 249).
+  const tail = page.getByRole('button', { name: /^Allumette 5,/ });
+  await expect(tail).toHaveAccessibleName(/0°/);
+
+  // Prise au centre : le cercle « déplacer » apparaît le temps de la prise.
+  await page.mouse.move(...at(504, 249));
+  await page.mouse.down();
+  await expect(page.locator('.match__handle')).toHaveCount(1);
+  await page.mouse.up();
+  await expect(page.locator('.match__handle')).toHaveCount(0);
+
+  // Prise au bout et glisser vers le bas : flèches « tourner », l'allumette pivote.
+  await page.mouse.move(...at(548, 249));
+  await page.mouse.down();
+  await expect(page.locator('.match__handle')).toHaveCount(2);
+  await page.mouse.move(...at(540, 285), { steps: 5 });
+  await page.mouse.move(...at(504, 300), { steps: 5 });
+  await page.mouse.up();
+  await expect(tail).toHaveAccessibleName(/90°/);
+  await expect(page.locator('.match__handle')).toHaveCount(0);
+});

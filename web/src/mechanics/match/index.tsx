@@ -20,16 +20,33 @@ const DIGITS = 'ani/matchnum.png';
 /** Taille de l'image d'une allumette dans la planche (allumette au centre). */
 const FRAME = 160;
 /** Zone de prise autour d'une allumette (longueur, épaisseur), en px de scène. */
-const HIT = { length: 104, width: 26 };
+const HIT = { length: 112, width: 28 };
+/**
+ * Comme dans le jeu : prise au centre = déplacer (cercle « move »), prise à une
+ * extrémité = tourner (flèches « rotate »). Part de la demi-longueur au-delà de
+ * laquelle on tient une extrémité.
+ */
+const END_ZONE = 0.55;
+/** Écart des flèches de rotation au-delà du bout de l'allumette (px de scène). */
+const ARROW_GAP = 6;
 /** Compteur à côté de l'icône « allumette : » commune aux fonds Match (repéré à l'œil). */
 const COUNTER = { x: 168, y: 420, size: 50 };
 const CLICK_SLOP = 5;
 
 interface Drag {
   match: number;
+  mode: 'move' | 'rotate';
   dx: number;
   dy: number;
+  /** Rotation : 1 si on tient le bout côté angle 0, -1 pour l'autre bout. */
+  end: 1 | -1;
   moved: boolean;
+}
+
+/** Poignée affichée le temps de la prise (sprites « move », « rotate », « rotate2 »). */
+interface Handle {
+  match: number;
+  mode: Drag['mode'];
 }
 
 function sprite(sheet: AssetRef | undefined, frame: Rect | undefined) {
@@ -42,6 +59,8 @@ interface ViewProps {
   def: MatchDef;
   poses: Pose[];
   selected: number | null;
+  handle: Handle | null;
+  handles: { move: Rect | undefined; rotate: Rect | undefined; rotate2: Rect | undefined };
   match: Rect | undefined;
   sheet: AssetRef | undefined;
   digit: { sheet: AssetRef; frame: Rect } | null;
@@ -53,7 +72,12 @@ interface ViewProps {
 }
 
 function MatchView(props: ViewProps) {
-  const { def, poses, selected, match, sheet, digit } = props;
+  const { def, poses, selected, match, sheet, digit, handle, handles } = props;
+  const held = handle ? poses[handle.match] : undefined;
+  const handleBox = (f: Rect, x: number, y: number) => ({
+    ...percentBox(x - f.width / 2, y - f.height / 2, f.width, f.height),
+    ...sprite(sheet, f),
+  });
   return (
     <>
       {digit && (
@@ -77,6 +101,30 @@ function MatchView(props: ViewProps) {
           }}
         />
       ))}
+      {handle && held && handle.mode === 'move' && handles.move && (
+        <div
+          class="match__handle"
+          aria-hidden="true"
+          style={handleBox(handles.move, held.x, held.y)}
+        />
+      )}
+      {handle &&
+        held &&
+        handle.mode === 'rotate' &&
+        ([1, -1] as const).map((side) => {
+          const f = side === 1 ? handles.rotate : handles.rotate2;
+          if (!f) return null;
+          const a = (held.angle * Math.PI) / 180;
+          const r = HIT.length / 2 + ARROW_GAP;
+          return (
+            <div
+              key={side}
+              class="match__handle"
+              aria-hidden="true"
+              style={handleBox(f, held.x + Math.cos(a) * r * side, held.y + Math.sin(a) * r * side)}
+            />
+          );
+        })}
       <svg
         class="match"
         viewBox={`0 0 ${STAGE_WIDTH} ${STAGE_HEIGHT}`}
@@ -162,13 +210,20 @@ export const mechanic: Mechanic = {
     const def = parseMatch(ctx.puzzle);
     const sheet = ctx.asset(SHEET);
     const sheetData = ctx.sprite(SHEET);
-    const match = sheetData?.frames[sheetData.animations['match']?.[0] ?? -1];
+    const frameOf = (name: string) => sheetData?.frames[sheetData.animations[name]?.[0] ?? -1];
+    const match = frameOf('match');
+    const handles = {
+      move: frameOf('move'),
+      rotate: frameOf('rotate'),
+      rotate2: frameOf('rotate2'),
+    };
     const digits = ctx.sprite(DIGITS);
     const digitSheet = ctx.asset(DIGITS);
 
     let poses: Pose[] = def.start.map((p) => ({ ...p }));
     let selected: number | null = null;
     let drag: Drag | null = null;
+    let handle: Handle | null = null;
     let message = '';
 
     const toStage = (e: PointerEvent, svg: SVGSVGElement) => {
@@ -209,6 +264,8 @@ export const mechanic: Mechanic = {
           def={def}
           poses={poses}
           selected={selected}
+          handle={handle}
+          handles={handles}
           match={match}
           sheet={sheet}
           digit={digitSheet && digitFrame ? { sheet: digitSheet, frame: digitFrame } : null}
@@ -221,7 +278,21 @@ export const mechanic: Mechanic = {
             message = '';
             const p = toStage(e, svg);
             const pose = poses[i];
-            if (pose) drag = { match: i, dx: p.x - pose.x, dy: p.y - pose.y, moved: false };
+            if (pose) {
+              // Position le long de l'allumette : au centre on déplace, au bout on tourne.
+              const a = (pose.angle * Math.PI) / 180;
+              const along = (p.x - pose.x) * Math.cos(a) + (p.y - pose.y) * Math.sin(a);
+              const mode = Math.abs(along) > (HIT.length / 2) * END_ZONE ? 'rotate' : 'move';
+              drag = {
+                match: i,
+                mode,
+                dx: p.x - pose.x,
+                dy: p.y - pose.y,
+                end: along >= 0 ? 1 : -1,
+                moved: false,
+              };
+              handle = { match: i, mode };
+            }
             draw();
           }}
           onMove={(e, svg) => {
@@ -229,6 +300,17 @@ export const mechanic: Mechanic = {
             const p = toStage(e, svg);
             const pose = poses[drag.match];
             if (!pose) return;
+            if (drag.mode === 'rotate') {
+              // L'allumette pivote sur son centre et suit le pointeur, par pas de 15°.
+              const deg = (Math.atan2(p.y - pose.y, p.x - pose.x) * 180) / Math.PI;
+              const raw = drag.end === 1 ? deg : deg + 180;
+              const angle = (((Math.round(raw / ROTATE_STEP) * ROTATE_STEP) % 360) + 360) % 360;
+              if (angle === pose.angle) return;
+              drag.moved = true;
+              setPose(drag.match, { ...pose, angle });
+              draw();
+              return;
+            }
             const x = p.x - drag.dx;
             const y = p.y - drag.dy;
             if (!drag.moved && Math.hypot(x - pose.x, y - pose.y) < CLICK_SLOP) return;
@@ -237,7 +319,8 @@ export const mechanic: Mechanic = {
             draw();
           }}
           onUp={() => {
-            if (!drag) return;
+            handle = null;
+            if (!drag) return draw();
             const { match: i, moved } = drag;
             drag = null;
             const pose = poses[i];
@@ -279,6 +362,7 @@ export const mechanic: Mechanic = {
         poses = def.start.map((p) => ({ ...p }));
         selected = null;
         drag = null;
+        handle = null;
         message = '';
         draw();
       },
