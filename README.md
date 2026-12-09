@@ -47,7 +47,7 @@ bonne réponse » (on valide ensuite soi-même) et les paramètres bruts.
 
 ## Publication (GitHub Pages)
 
-Site en ligne : https://adlecorre.github.io/layton/ (publication personnelle et temporaire).
+Site en ligne : https://adlecorre.github.io/hershel/ (publication personnelle et temporaire).
 
 ```powershell
 python pipeline/build.py; .\scripts\deploy-pages.ps1

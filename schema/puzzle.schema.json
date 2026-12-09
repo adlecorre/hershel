@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/adlecorre/layton/schema/puzzle.schema.json",
+  "$id": "https://github.com/adlecorre/hershel/schema/puzzle.schema.json",
   "title": "PuzzleSchema",
   "description": "Schéma commun des données d'énigmes, indépendant du jeu. Produit par le pipeline (un adaptateur par jeu), lu par le front. Deux fichiers par jeu : GameData (puzzles.json) et LangData (text/<lang>.json).",
   "$defs": {

@@ -1,5 +1,5 @@
 [project]
-name = "layton-pipeline"
+name = "hershel-pipeline"
 version = "0.1.0"
 description = "Extraction des énigmes Layton depuis l'APK vers des données normalisées et des assets optimisés"
 requires-python = ">=3.12"
