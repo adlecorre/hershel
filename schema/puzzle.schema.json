@@ -66,15 +66,15 @@
           }
         },
         "judgement": {
-          "description": "Séquence de jugement après une réponse, par personnage : images dans l'ordre (noms logiques), la dernière étant la carte CORRECT / INCORRECT. Ordre et durées : hypothèse, voir docs/judgement.md.",
+          "description": "Séquence de jugement après une réponse, par personnage (layton, luke…) puis par issue. Lue dans le code du jeu : docs/judgement.md.",
           "type": "object",
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
             "required": ["correct", "wrong"],
             "properties": {
-              "correct": { "type": "array", "items": { "type": "string" } },
-              "wrong": { "type": "array", "items": { "type": "string" } }
+              "correct": { "$ref": "#/$defs/JudgementSequence" },
+              "wrong": { "$ref": "#/$defs/JudgementSequence" }
             }
           }
         }
@@ -131,6 +131,10 @@
         },
         "assets": {
           "$ref": "#/$defs/PuzzleAssets"
+        },
+        "solver": {
+          "type": "string",
+          "description": "Personnage qui juge la réponse : clé de `judgement` (layton, luke…)."
         },
         "widgets": {
           "description": "Éléments interactifs affichés par le moteur du jeu, indépendants de la mécanique.",
@@ -394,6 +398,37 @@
           "type": "integer",
           "minimum": 0
         }
+      }
+    },
+    "JudgementSequence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps", "card"],
+      "properties": {
+        "steps": {
+          "type": "array",
+          "description": "Images dans l'ordre ; une étape sans image est un écran noir.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ms"],
+            "properties": {
+              "frame": { "type": "string", "description": "Nom logique de l'image" },
+              "ms": { "type": "number", "description": "Durée d'affichage" },
+              "fadeIn": { "type": "number", "description": "Apparition depuis le noir (ms)" },
+              "sound": { "type": "string", "description": "Bruitage (rôle de `sounds`) lancé avec l'image" }
+            }
+          }
+        },
+        "card": { "type": "string", "description": "Carte finale (CORRECT / INCORRECT), qui reste affichée" },
+        "start": { "type": "string", "description": "Bruitage (rôle de `sounds`) au lancement" },
+        "musicFade": { "type": "number", "description": "Durée de la baisse de la musique jusqu'au silence (ms)" },
+        "voices": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Répliques possibles (rôles de `sounds`) ; une au hasard"
+        },
+        "voiceDelay": { "type": "number", "description": "Délai de la réplique après la carte (ms)" }
       }
     },
     "MusicTrack": {

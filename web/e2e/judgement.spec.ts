@@ -1,0 +1,42 @@
+import { expect, test } from './fixtures.ts';
+
+// Nécessite les données réelles (pipeline/build.py).
+// Animations permises : la séquence de jugement se joue (ailleurs, réglage « réduit »).
+test.use({ reducedMotion: 'no-preference' });
+
+test('jugement : énigme 2 jugée par Layton, séquence puis carte CORRECT, Continuer', async ({
+  page,
+}) => {
+  await page.goto('/?debug#/puzzle/2');
+  await page.getByRole('button', { name: 'Remplir la bonne réponse' }).click();
+  await page.getByRole('button', { name: 'Valider' }).click();
+
+  const overlay = page.getByRole('dialog', { name: 'Jugement de la réponse' });
+  await expect(overlay).toBeVisible();
+  // Sans paramètre 102 (PuzzleSolverLuke) : Layton, images « l ».
+  await expect(overlay.locator('img').first()).toHaveAttribute('src', /judge_l\d+_bg/);
+  // ≈ 1,65 s plus tard : la carte.
+  await expect(overlay.getByRole('img', { name: 'CORRECT' })).toBeVisible({ timeout: 5000 });
+  await overlay.getByRole('button', { name: 'Continuer' }).click();
+  await expect(overlay).toHaveCount(0);
+  await expect(page.getByText('Correct !')).toBeVisible();
+});
+
+test('jugement : mauvaise réponse à l’énigme 9 (Luke), carte INCORRECT, Échap', async ({
+  page,
+}) => {
+  await page.goto('/#/puzzle/9');
+  const stage = await page.locator('.stage').boundingBox();
+  if (!stage) throw new Error('scène absente');
+  // Une pièce posée n'importe où : la figure n'est pas faite.
+  await page.getByRole('button', { name: 'Pièce 1', exact: true }).click();
+  await page.mouse.click(stage.x + stage.width * 0.85, stage.y + stage.height * 0.8);
+  await page.getByRole('button', { name: 'Valider' }).click();
+
+  const overlay = page.getByRole('dialog', { name: 'Jugement de la réponse' });
+  await expect(overlay.locator('img').first()).toHaveAttribute('src', /judge_r\d+_bg/);
+  await expect(overlay.getByRole('img', { name: 'INCORRECT' })).toBeVisible({ timeout: 5000 });
+  await page.keyboard.press('Escape');
+  await expect(overlay).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Réessayer' })).toBeVisible();
+});

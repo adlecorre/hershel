@@ -50,12 +50,12 @@ export interface GameData {
     [k: string]: string;
   };
   /**
-   * Séquence de jugement après une réponse, par personnage : images dans l'ordre (noms logiques), la dernière étant la carte CORRECT / INCORRECT. Ordre et durées : hypothèse, voir docs/judgement.md.
+   * Séquence de jugement après une réponse, par personnage (layton, luke…) puis par issue. Lue dans le code du jeu : docs/judgement.md.
    */
   judgement?: {
     [k: string]: {
-      correct: string[];
-      wrong: string[];
+      correct: JudgementSequence;
+      wrong: JudgementSequence;
     };
   };
 }
@@ -133,6 +133,10 @@ export interface Puzzle {
    */
   params: Param[];
   assets: PuzzleAssets;
+  /**
+   * Personnage qui juge la réponse : clé de `judgement` (layton, luke…).
+   */
+  solver?: string;
   /**
    * Éléments interactifs affichés par le moteur du jeu, indépendants de la mécanique.
    */
@@ -217,6 +221,53 @@ export interface MusicTrack {
    * Fin de la boucle (s)
    */
   loopEnd?: number;
+}
+/**
+ * This interface was referenced by `PuzzleSchema`'s JSON-Schema
+ * via the `definition` "JudgementSequence".
+ */
+export interface JudgementSequence {
+  /**
+   * Images dans l'ordre ; une étape sans image est un écran noir.
+   */
+  steps: {
+    /**
+     * Nom logique de l'image
+     */
+    frame?: string;
+    /**
+     * Durée d'affichage
+     */
+    ms: number;
+    /**
+     * Apparition depuis le noir (ms)
+     */
+    fadeIn?: number;
+    /**
+     * Bruitage (rôle de `sounds`) lancé avec l'image
+     */
+    sound?: string;
+  }[];
+  /**
+   * Carte finale (CORRECT / INCORRECT), qui reste affichée
+   */
+  card: string;
+  /**
+   * Bruitage (rôle de `sounds`) au lancement
+   */
+  start?: string;
+  /**
+   * Durée de la baisse de la musique jusqu'au silence (ms)
+   */
+  musicFade?: number;
+  /**
+   * Répliques possibles (rôles de `sounds`) ; une au hasard
+   */
+  voices?: string[];
+  /**
+   * Délai de la réplique après la carte (ms)
+   */
+  voiceDelay?: number;
 }
 /**
  * Textes d'une langue. files : assets propres à la langue, prioritaires sur GameData.files.

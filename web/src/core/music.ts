@@ -61,6 +61,10 @@ function storage(): Storage | null {
 export class Music {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  /** Bus de la musique seule : baissé pendant le jugement, sans toucher aux bruitages. */
+  private bus: GainNode | null = null;
+  private ducked = false;
+  private wantedSounds = new Set<string>();
   private tracks = new Map<Role, MusicTrack & { url: string }>();
   private sounds = new Map<string, string>();
   private buffers = new Map<string, Promise<AudioBuffer>>();
@@ -82,16 +86,48 @@ export class Music {
     void this.sync();
   }
 
-  /** Bruitages par rôle (« submit », « back »…) : préchargés dès que le son est permis. */
+  /** Bruitages par rôle (« submit », « back »…). */
   setSounds(sounds: Record<string, MusicTrack> | undefined, base: string) {
     this.sounds.clear();
     for (const [role, t] of Object.entries(sounds ?? {})) this.sounds.set(role, base + t.src);
     this.preloadSounds();
   }
 
+  /** Bruitages à charger dès que le son est permis (les autres : au premier usage). */
+  preload(roles: Iterable<string>) {
+    for (const r of roles) this.wantedSounds.add(r);
+    this.preloadSounds();
+  }
+
   private preloadSounds() {
     if (!this.ctx) return;
-    for (const url of this.sounds.values()) this.load(url).catch(() => undefined);
+    for (const role of this.wantedSounds) {
+      const url = this.sounds.get(role);
+      if (url) this.load(url).catch(() => undefined);
+    }
+  }
+
+  /** Baisse la musique jusqu'au silence en `ms` (le jeu le fait pendant le jugement). */
+  duck(ms: number) {
+    this.ducked = true;
+    this.rampBus(0, ms);
+  }
+
+  /** Rend la musique, en fondu. */
+  unduck(ms = FADE_S * 1000) {
+    if (!this.ducked) return;
+    this.ducked = false;
+    this.rampBus(1, ms);
+  }
+
+  private rampBus(to: number, ms: number) {
+    const ctx = this.ctx;
+    const bus = this.bus;
+    if (!ctx || !bus) return;
+    const now = ctx.currentTime;
+    bus.gain.cancelScheduledValues(now);
+    bus.gain.setValueAtTime(bus.gain.value, now);
+    bus.gain.linearRampToValueAtTime(to, now + Math.max(0.01, ms / 1000));
   }
 
   /**
@@ -127,6 +163,9 @@ export class Music {
     this.master = this.ctx.createGain();
     this.master.gain.value = this.level();
     this.master.connect(this.ctx.destination);
+    this.bus = this.ctx.createGain();
+    this.bus.gain.value = this.ducked ? 0 : 1;
+    this.bus.connect(this.master);
     document.addEventListener('visibilitychange', this.onVisibility);
     this.preloadSounds();
     void this.sync();
@@ -208,8 +247,8 @@ export class Music {
 
   private async sync() {
     const ctx = this.ctx;
-    const master = this.master;
-    if (!ctx || !master) return;
+    const bus = this.bus;
+    if (!ctx || !bus) return;
     const role = this.wanted;
     if (this.playing?.role === role) return;
     const track = role === null ? undefined : this.tracks.get(role);
@@ -232,7 +271,7 @@ export class Music {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0, ctx.currentTime);
     gain.gain.linearRampToValueAtTime(1, ctx.currentTime + FADE_S);
-    source.connect(gain).connect(master);
+    source.connect(gain).connect(bus);
     source.start();
     this.playing = { role, source, gain };
   }

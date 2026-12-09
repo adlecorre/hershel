@@ -103,6 +103,9 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
 - **Étape 3** : Cut Puzzle (13), Slide Puzzle 1/2 (13), Tile (9), Queen (5), Match (5) —
   fait : 163 / 163.
 - **Plus tard** : décodage complet du `.spr`, audio, police, autres épisodes, déploiement.
+- **Reste à faire (plus tard)** : voix françaises du jugement. L'APK HD n'a qu'une banque
+  de voix européenne, en anglais (`docs/audio.md`) : chercher une source française
+  (autre version du jeu) avant de pouvoir les proposer.
 
 Pour chaque mécanique : décoder les opcodes (page de debug), rédiger la fiche, coder le
 plugin, écrire des tests sur au moins 3 énigmes réelles (bonne réponse acceptée, mauvaise refusée).

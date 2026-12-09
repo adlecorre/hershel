@@ -1397,28 +1397,6 @@ textarea {
   overflow: hidden;
 }
 
-.lab__frame {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.lab__card {
-  width: 92%;
-  animation: lab-card-in 0.35s ease-out;
-}
-
-.lab__wait {
-  color: #fff;
-}
-
-@keyframes lab-card-in {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-}
-
 /* Pendant une énigme : on manipule, on ne sélectionne pas. Pas de surlignage du texte
    en glissant, pas d'image « fantôme » au glisser, pas de halo gris au toucher. Les
    champs de saisie restent sélectionnables. */
@@ -1496,4 +1474,65 @@ textarea {
 
 .memo__tool--close {
   font-weight: 700;
+}
+
+/* Jugement : séquence du jeu (images 768 × 1386 sur fond noir), puis la carte. */
+.judgement {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+  overflow: hidden;
+}
+
+.judgement__frame {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Chaque plan surgit du noir (luminosité du jeu : -16 à 0 en quelques trames). */
+.judgement__frame[data-fade] {
+  animation: judgement-from-black linear both;
+}
+
+.judgement__card {
+  width: min(92%, 768px);
+  animation: judgement-card-in 0.25s ease-out;
+}
+
+@keyframes judgement-from-black {
+  from {
+    filter: brightness(0);
+  }
+}
+
+@keyframes judgement-card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.judgement-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #000;
+  cursor: var(--cursor-hand, pointer);
+}
+
+.judgement-overlay__continue {
+  position: absolute;
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #f4ead2;
+  font: inherit;
+  cursor: inherit;
 }

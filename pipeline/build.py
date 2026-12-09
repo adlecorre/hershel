@@ -16,6 +16,7 @@ import os
 import sys
 import time
 import zipfile
+import zlib
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -161,16 +162,12 @@ def build(
             print("ffmpeg introuvable : musique et bruitages ignorés (le site reste jouable).")
             result.game.pop("music", None)
             result.game.pop("sounds", None)
-        batches = [
-            (result.music, adapter.music_source if result.music else None),
-            (result.sounds, adapter.sounds_source if result.sounds else None),
-        ]
-        for tracks, source in batches:
-            crc = z.getinfo(source(z)).CRC if source else 0
+        # Clé de cache : CRC du flux lui-même (une archive peut en contenir des dizaines).
+        for tracks in (result.music, result.sounds):
             for out_rel, track in tracks.items():
                 if exe is None:
                     break
-                key = f"{audio.SETTINGS_VERSION}/{crc}/{track.cue}"
+                key = f"{audio.SETTINGS_VERSION}/{zlib.crc32(track.stream)}/{track.cue}"
                 entry = cache.get(out_rel)
                 if entry and entry["settings"] == key and (out / out_rel).exists():
                     stats.cached += 1

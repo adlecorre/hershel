@@ -17,39 +17,60 @@ Après une réponse, le jeu montre Layton ou Luke qui réagissent, puis une cart
 | 114 | carte « INCORRECT », traduite |
 
 Exportées par le pipeline dans `GameData.judgement` :
-`{ layton: { correct: [...], wrong: [...] }, luke: … }`, dans l'ordre de lecture.
+`{ layton: { correct: Séquence, wrong: Séquence }, luke: … }` (schéma `JudgementSequence` :
+étapes en ms, carte, sons, répliques). Qui juge : `Puzzle.solver`.
 
 Poids : 40 images communes, 8,7 Mo en PNG → 636 Ko en WebP (536 Ko en AVIF).
 
-## Ordre et durées : hypothèse
+## Ordre, durées et sons : lus dans le code du jeu
 
-Aucun fichier de l'APK ne décrit la séquence (pas de script, pas de `.spr` : elle
-est dans le code compilé). L'ordre est déduit des images :
+`lib/arm64-v8a/libll1.so` garde ses noms de fonctions. Module du pipeline :
+`pipeline/games/curious_village/judgement.py` (tables recopiées avec leur adresse).
 
-- chaque **plan** fait 3 images : floue → intermédiaire → nette, comme un zoom brusque
-  (personnage petit, moyen, grand) ;
-- la **pose finale** (doigt pointé ou main sur le front) fait 4 images ;
-- la **carte** vient en dernier.
+**`QuestionEndObject::Do`** : `FadeToVolumeBGM(0, 105)` (la musique s'éteint en 105 trames),
+`PlaySound(31)` (SE_031), puis `DoJudgeEvent(issue | perso << 1)` (issue 1 = faux, perso 1 =
+Luke), puis `DoCorrectSequence` ou `DoWrongSequence`.
 
-Réussite : 3 plans + pose + carte. Échec : 1 plan + pose + carte.
+**`DoJudgeEvent`** parcourt une liste d'images (`0xf89e8` réussite, `0xf8a30` échec) :
 
-Durées réglées à l'œil sur la page de test (`web/src/ui/judgement/timeline.ts`).
-Première proposition : floue 60 ms, intermédiaire 60 ms, nette 420 ms, pose
-3 × 60 ms puis 900 ms. L'utilisateur l'a jugée trop rapide ; vitesse retenue
-× 0,6 (2026-12-10) : floue 100 ms, intermédiaire 100 ms, nette 700 ms, pose
-3 × 100 ms puis 1 500 ms. Soit 4,50 s avant la carte en réussite, 2,70 s en échec.
+| Position | Réussite | Échec | Attente (trames, `0xf8a78`) |
+|---|---|---|---|
+| plan 1 | 1, 2, 3 | 1, 2, 3 | 2, 2, 6 |
+| plan 2 | 4, 5, 6 | 4, 5, 6 | 2, 2, 6 |
+| plan 3 | 7, 8, 9 | 107, 108, 109 | 2, 2, 6 ; puis 8 de noir |
+| pose | 10 à 13 | 110 à 113 | 2, 1, 1, 20 |
 
-À confirmer avec le son : le jugement est accompagné d'un jingle et de la voix de
-Layton ou de Luke, à retrouver dans l'APK (`se.acb` ou voix) avant de le brancher.
+- Chaque image reste 1 trame (son affichage) + son attente. Un 0 dans la liste : la
+  dernière image reste encore 6 trames, puis fondu au noir.
+- Chaque plan part du noir : luminosité −16, puis +7 par trame.
+- À l'image 10 ou 110 : `PlaySound` de la table `0xf8ac0` : SE_032 (juste), SE_033 (faux).
+- **L'échec commence par les deux premiers plans de la réussite** (l'ancienne lecture,
+  déduite des images seules, ne montrait que 107 à 113).
+- Total : environ 99 trames, soit 1,65 s à 60 trames/s. C'est l'hypothèse du portage
+  (le jeu DS tourne à 60 trames/s), cohérente avec la musique qui s'éteint en 105 trames.
+
+**`DoCorrectSequence` / `DoWrongSequence`** : carte, 22 trames, puis une réplique
+`SP_%03d` au hasard parmi trois (voir docs/audio.md), puis la musique revient.
+
+**`LoadStartSPSound`** (répliques SP_003 à SP_008) n'est appelée nulle part dans la
+version HD : pas de voix pendant la délibération.
+
+**Qui juge** : commandes de script `PuzzleSolverLayton` (opcode 101) et `PuzzleSolverLuke`
+(opcode 102, présent dans les paramètres de 70 énigmes). 101 n'apparaît dans aucune :
+Layton par défaut (hypothèse).
+
+Les durées choisies à l'œil avant (× 0,6 : 4,5 s avant la carte) sont abandonnées :
+le rythme du jeu, avec ses sons, les remplace.
+
+## Dans le site
+
+- Après Valider : écran noir plein écran, séquence, carte ; la réplique suit. Un clic,
+  « Continuer » ou Échap ferme, et la musique revient.
+- Animations réduites (réglage du système) : pas de séquence (elle clignote), seulement
+  le jingle de la pose et la réplique.
+- Images décodées et sons chargés à l'avance sur l'écran d'énigme.
 
 ## Page de test
 
 `#/test/jugement` (non liée depuis le site) : choix du personnage, de la réponse,
-vitesse de 0,25 à 2, bouton « Rejouer ». Les images sont toutes décodées avant la
-lecture ; une minuterie par image, rien ne tourne une fois la carte affichée.
-
-## Reste à faire
-
-- Brancher la séquence sur la validation des énigmes.
-- Couper la musique à la validation, jouer le jingle et la voix du personnage, comme
-  dans l'original : le rythme définitif se règle avec le son.
+vitesse de 0,25 à 2, bouton « Rejouer ». Même lecteur que les énigmes, avec le son.

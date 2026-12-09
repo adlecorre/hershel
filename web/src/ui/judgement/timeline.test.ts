@@ -1,40 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import { realGame } from '../../test/real-data.ts';
-import { duration, timeline, TIMING } from './timeline.ts';
+import { duration, framesOf, soundsOf, timeline } from './timeline.ts';
 
 const judgement = realGame?.judgement;
 
-describe.skipIf(!judgement)('séquence de jugement (données réelles)', () => {
+describe.skipIf(!judgement)('séquence de jugement (données réelles, rythme du jeu)', () => {
   it('Layton et Luke, réussite et échec, finissent sur la carte', () => {
     for (const character of ['layton', 'luke']) {
-      const seq = judgement?.[character];
-      expect(seq).toBeDefined();
-      for (const frames of [seq?.correct ?? [], seq?.wrong ?? []]) {
-        const steps = timeline(frames);
-        expect(steps.at(-1)?.card).toBe(true);
-        expect(steps.map((s) => s.frame)).toEqual(frames);
+      for (const outcome of ['correct', 'wrong'] as const) {
+        const seq = judgement?.[character]?.[outcome];
+        if (!seq) throw new Error(`${character} ${outcome} absent`);
+        const steps = timeline(seq);
+        expect(steps.at(-1)).toMatchObject({ frame: seq.card, card: true });
+        expect(framesOf(seq)).toHaveLength(14);
+        // Jingle au début, jingle de la pose, trois répliques possibles.
+        expect(soundsOf(seq)).toHaveLength(5);
       }
     }
   });
 
-  it('réussite : 3 plans puis la pose ; échec : 1 plan puis la pose', () => {
-    const correct = timeline(judgement?.layton?.correct ?? []);
-    const holds = correct.filter((s) => s.ms === TIMING.hold).length;
-    expect(holds).toBe(3);
-    const wrong = timeline(judgement?.layton?.wrong ?? []);
-    expect(wrong.filter((s) => s.ms === TIMING.hold).length).toBe(1);
-    // 4,5 s jusqu'à la carte en réussite, 2,7 s en échec.
-    expect(duration(correct)).toBe(
-      3 * (TIMING.blur + TIMING.between + TIMING.hold) + 3 * TIMING.blur + TIMING.finalHold,
-    );
-    expect(duration(correct)).toBe(4500);
-    expect(duration(wrong)).toBe(2700);
+  it('environ 1,65 s avant la carte : la musique (1,75 s) s’éteint avec l’animation', () => {
+    const seq = judgement?.layton?.correct;
+    if (!seq) throw new Error('absent');
+    const ms = duration(timeline(seq));
+    expect(ms).toBeGreaterThan(1600);
+    expect(ms).toBeLessThan(seq.musicFade ?? 0);
   });
-});
 
-describe('vitesse', () => {
-  it('divise les durées', () => {
-    const frames = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'card'];
-    expect(duration(timeline(frames, 2))).toBeCloseTo(duration(timeline(frames)) / 2, -1);
+  it('la vitesse divise les durées', () => {
+    const seq = judgement?.luke?.wrong;
+    if (!seq) throw new Error('absent');
+    expect(duration(timeline(seq, 0.5))).toBeCloseTo(duration(timeline(seq)) * 2, -2);
   });
 });

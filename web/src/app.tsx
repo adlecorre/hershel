@@ -72,6 +72,8 @@ export function App() {
     if (catalog) {
       music.setTracks(catalog.game.music, catalog.base);
       music.setSounds(catalog.game.sounds, catalog.base);
+      // Les bruitages des boutons, tout de suite ; ceux du jugement, sur l'écran d'énigme.
+      music.preload(['hints', 'quit', 'memo', 'retry', 'submit', 'tab', 'back', 'close']);
     }
   }, [catalog]);
   useEffect(() => {

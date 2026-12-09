@@ -14,6 +14,7 @@ from typing import Any
 
 from pipeline.common import cri, spr
 from pipeline.common.gds import Command, parse
+from pipeline.games.curious_village import judgement as judge
 
 GAME_ID = "curious-village"
 GAME_TITLE = "Professeur Layton et l'Étrange Village HD"
@@ -135,6 +136,7 @@ MUSIC: dict[str, str] = {"menu": "BGM_009", "puzzle": "BGM_003"}
 # Bruitages par rôle, lus dans le code natif du jeu (octet « son » de chaque bouton de
 # l'écran d'énigme, appels à PlaySound) : voir docs/audio.md.
 SOUNDS_ACB = "sound/se.acb"
+VOICES_ACB = "sound/sp.acb"
 SOUNDS: dict[str, str] = {
     "hints": "SE_008",  # Indices
     "quit": "SE_003",  # Quitter
@@ -163,32 +165,6 @@ UI: dict[str, str] = {
     "puzzleCommands": "ani/nazo_command.png",
     "buttons": "ani/buttons.png",
 }
-
-# Séquence de jugement (bg/judge_{l,r}{n}_bg.png) : l = Layton, r = Luke. Réussite :
-# images 1 à 13 puis la carte 14 ; échec : 107 à 113 puis la carte 114 (cartes
-# traduites). Ordre déduit des images, aucun script ne le donne : docs/judgement.md.
-JUDGEMENT: dict[str, str] = {"layton": "l", "luke": "r"}
-JUDGEMENT_FRAMES = {"correct": range(1, 15), "wrong": range(107, 115)}
-
-
-def judgement_frames(side: str, outcome: str) -> list[str]:
-    return [f"bg/judge_{side}{n}_bg.png" for n in JUDGEMENT_FRAMES[outcome]]
-
-
-def music_source(z: zipfile.ZipFile) -> str:
-    """Chemin de l'archive audio dans l'APK (pour la clé de cache)."""
-    path = Apk(z).common(MUSIC_AWB)
-    if path is None:
-        raise FileNotFoundError(MUSIC_AWB)
-    return path
-
-
-def sounds_source(z: zipfile.ZipFile) -> str:
-    """Chemin de l'archive des bruitages dans l'APK (pour la clé de cache)."""
-    path = Apk(z).common(SOUNDS_ACB)
-    if path is None:
-        raise FileNotFoundError(SOUNDS_ACB)
-    return path
 
 
 @dataclass
@@ -358,6 +334,7 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
                     if c.opcode != OP_MECHANIC
                 ],
                 "assets": assets,
+                "solver": judge.solver({c.opcode for c in commands}) or "layton",
                 **({"widgets": widgets} if widgets else {}),
             }
         )
@@ -372,12 +349,13 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         if apk.common(spr_name):
             all_files.add(spr_name)
 
-    judgement: dict[str, dict[str, list[str]]] = {}
-    for character, side in JUDGEMENT.items():
-        seq = {o: judgement_frames(side, o) for o in JUDGEMENT_FRAMES}
-        if all(apk.exists_any(f) for frames in seq.values() for f in frames):
+    judgement: dict[str, dict[str, Any]] = {}
+    for character in judge.SIDES:
+        seq = {o: judge.sequence(character, o) for o in judge.FRAMES}
+        names = [f for q in seq.values() for f in judge.files(q)]
+        if all(apk.exists_any(f) for f in names):
             judgement[character] = seq
-            all_files.update(f for frames in seq.values() for f in frames)
+            all_files.update(names)
 
     copies: dict[str, str] = {}
     common_map: dict[str, dict[str, Any]] = {}
@@ -429,18 +407,22 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
                 ref["loopEnd"] = round(track.loop[1] / track.rate, 4)
             music[role] = ref
 
+    # Bruitages des boutons (par rôle) et sons de la séquence de jugement (rôle = cue).
     sound_files: dict[str, cri.Track] = {}
     sounds: dict[str, dict[str, Any]] = {}
-    se = apk.common(SOUNDS_ACB)
-    if se:
-        effects = cri.acb_tracks(apk.z.read(se))
-        for role, cue in SOUNDS.items():
-            track = effects.get(cue)
-            if track is None:
-                continue
-            out = f"assets/common/audio/{cue.lower()}.webm"
-            sound_files[out] = track
-            sounds[role] = {"src": out, "duration": round(track.samples / track.rate, 4)}
+    wanted = {**SOUNDS, **{judge.sound_role(c): c for c in judge.cues()}}
+    banks: dict[str, cri.Track] = {}
+    for bank in (SOUNDS_ACB, VOICES_ACB):
+        path = apk.common(bank)
+        if path:
+            banks.update(cri.acb_tracks(apk.z.read(path)))
+    for role, cue in wanted.items():
+        track = banks.get(cue)
+        if track is None:
+            continue
+        out = f"assets/common/audio/{cue.lower()}.webm"
+        sound_files[out] = track
+        sounds[role] = {"src": out, "duration": round(track.samples / track.rate, 4)}
 
     game = {
         "schemaVersion": 1,
