@@ -6,6 +6,7 @@ import { PlayableProgress } from './ui/playable-progress.tsx';
 import { PuzzleList } from './ui/puzzle-list.tsx';
 import { PuzzleScreen } from './ui/puzzle-screen.tsx';
 import { SoundToggle } from './ui/sound-toggle.tsx';
+import { Curtains } from './ui/theatre/curtains.tsx';
 import { Logo } from './ui/theatre/logo.tsx';
 import { PixelBackdrop } from './ui/theatre/pixel-backdrop.tsx';
 import { Scene } from './ui/theatre/scene.tsx';
@@ -125,10 +126,7 @@ export function App() {
       )}
 
       <div class={`stage-frame stage-frame--${curtain}`}>
-        <div class="curtain curtain--left" aria-hidden="true" />
-        <div class="curtain curtain--right" aria-hidden="true" />
-        <div class="valance" aria-hidden="true" />
-        {scene && <div class="floor" aria-hidden="true" />}
+        <Curtains open={curtain === 'open'} />
         {loading && (
           <p class="stage-frame__loading" role="status">
             Chargement…

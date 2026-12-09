@@ -7,7 +7,7 @@ import licenseUrl from '../../assets/fonts/professor-layton/license.txt?url';
 import readmeUrl from '../../assets/fonts/professor-layton/readme.txt?url';
 
 /** Plans de la scène : position de la caméra (en largeurs / hauteurs d'écran). */
-const SHOTS = { home: [0, 0], games: [1, 0], credits: [0, -1] } as const;
+const SHOTS = { home: [0, 0], games: [1, 0], credits: [-1, 0] } as const;
 type Shot = keyof typeof SHOTS;
 
 /**
@@ -96,6 +96,7 @@ export function Scene({
   const shot: Shot = route.name === 'games' || route.name === 'credits' ? route.name : 'home';
   const [cx, cy] = SHOTS[shot];
   const logo = catalog && assetRef(catalog, catalog.game.ui?.logo);
+  const poster = catalog && assetRef(catalog, catalog.game.ui?.poster);
   const set = (name: Shot) => ({
     class: `set set--${name}`,
     style: { left: `${SHOTS[name][0] * 100}%`, top: `${SHOTS[name][1] * 100}%` },
@@ -107,11 +108,10 @@ export function Scene({
     <div class="scene">
       <div class="world" style={{ transform: `translate(${-cx * 100}%, ${-cy * 100}%)` }}>
         <section {...set('home')} aria-label="Accueil">
-          <Hanging class="hang--logo" sway={0}>
-            <h1 class="home__title">
-              <Logo />
-            </h1>
-          </Hanging>
+          {/* Le logo flotte, libre : ni fil ni tige. */}
+          <h1 class="home__title">
+            <Logo />
+          </h1>
           <nav class="home__menu" aria-label="Menu principal">
             <PuppetButton href={hrefFor.games()} onClick={() => music.unlock()} sway={1}>
               {catalog && <GameIcon catalog={catalog} icon="hat" />}
@@ -139,8 +139,14 @@ export function Scene({
                       onFocus={() => onHover(g.id)}
                       onBlur={() => onHover(null)}
                     >
+                      {poster && (
+                        <img class="game-card__poster" src={poster.src} alt="" loading="lazy" />
+                      )}
                       {logo ? (
-                        <img class="game-card__logo" src={logo.src} alt={g.title} />
+                        // Recadré au-dessus du badge « HD pour mobile » (lignes 197 et suivantes).
+                        <span class="game-card__logo">
+                          <img src={logo.src} alt={g.title} />
+                        </span>
                       ) : (
                         <span class="game-card__name">{g.title}</span>
                       )}

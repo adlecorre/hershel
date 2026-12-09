@@ -15,7 +15,8 @@
 :root {
   --curtain-w: clamp(22px, 7vw, 120px);
   --valance-h: clamp(34px, 9vh, 96px);
-  --floor-h: clamp(48px, 15vh, 140px);
+  /* Marge du bas de la scène (le plancher a été retiré). */
+  --stage-bottom: clamp(24px, 8vh, 72px);
   --velvet-dark: #4d0812;
   --velvet: #8c1424;
   --velvet-light: #c02c3e;
@@ -76,7 +77,7 @@
   background-color: rgb(12 4 2 / 0.55);
 }
 
-/* --- Cadre de scène : rideaux, lambrequin, plancher --------------------------------- */
+/* --- Cadre de scène : rideaux et lambrequin (canvas en pixel art, curtains.tsx) ----- */
 .stage-frame {
   position: fixed;
   inset: 0;
@@ -84,57 +85,12 @@
   pointer-events: none;
 }
 
-.curtain {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 52vw;
-  transition: transform 0.65s cubic-bezier(0.7, 0, 0.3, 1);
-}
-
-/* Le tissu est dans un pseudo-élément : il respire (léger biais) sans gêner l'ouverture. */
-.curtain::before {
-  content: '';
+.curtains {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(
-      to bottom,
-      rgb(0 0 0 / 0.35),
-      transparent 22%,
-      transparent 70%,
-      rgb(0 0 0 / 0.45)
-    ),
-    repeating-linear-gradient(
-      90deg,
-      var(--velvet-dark) 0,
-      var(--velvet) 1.1vw,
-      var(--velvet-light) 2vw,
-      var(--velvet) 2.9vw,
-      var(--velvet-dark) 4vw
-    );
-  transform-origin: top center;
-  animation: curtain-breathe 7s ease-in-out infinite alternate;
-}
-
-.curtain--left {
-  left: 0;
-  transform: translateX(calc(-100% + var(--curtain-w)));
-  box-shadow: 10px 0 24px rgb(0 0 0 / 0.55);
-}
-
-.curtain--right {
-  right: 0;
-  transform: translateX(calc(100% - var(--curtain-w)));
-  box-shadow: -10px 0 24px rgb(0 0 0 / 0.55);
-}
-
-.curtain--right::before {
-  animation-delay: -3.5s;
-}
-
-.stage-frame--closed .curtain {
-  transform: translateX(0);
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
 }
 
 .stage-frame__loading {
@@ -146,61 +102,6 @@
   font: 400 1.6rem var(--font-title);
   color: var(--cream);
   text-shadow: 0 2px 0 #3a1d0c;
-}
-
-@keyframes curtain-breathe {
-  from {
-    transform: skewX(-0.5deg);
-  }
-  to {
-    transform: skewX(0.6deg);
-  }
-}
-
-.valance {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--valance-h);
-  background:
-    linear-gradient(to bottom, rgb(0 0 0 / 0.4), transparent 45%),
-    repeating-linear-gradient(
-      90deg,
-      var(--velvet-dark) 0,
-      var(--velvet) 22px,
-      var(--velvet-light) 34px,
-      var(--velvet) 46px,
-      var(--velvet-dark) 68px
-    );
-  /* Bord festonné : un rectangle, plus une rangée de demi-cercles. */
-  mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - 16px) no-repeat,
-    radial-gradient(circle at 50% 0, #000 15.5px, transparent 16.5px) bottom / 34px 16px repeat-x;
-  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.6));
-}
-
-.valance::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 16px;
-  height: 5px;
-  background: linear-gradient(var(--gold), var(--gold-dark));
-}
-
-.floor {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--floor-h);
-  background:
-    linear-gradient(to bottom, rgb(255 210 150 / 0.18), transparent 18%, rgb(0 0 0 / 0.5)),
-    repeating-linear-gradient(90deg, #5e3a1f 0 9vw, #3d2413 9vw calc(9vw + 3px)), #5e3a1f;
-  border-top: 6px solid var(--wood-dark);
-  box-shadow: 0 -8px 26px rgb(0 0 0 / 0.55);
 }
 
 /* --- Voile CRT : lignes de balayage, masque RVB, vignettage ------------------------- */
@@ -270,8 +171,9 @@
 
 .set__back {
   position: absolute;
+  z-index: 4;
   left: calc(var(--curtain-w) + 3vw);
-  bottom: calc(var(--floor-h) * 0.35);
+  bottom: calc(var(--stage-bottom) * 0.35);
 }
 
 /* --- Éléments suspendus ------------------------------------------------------------ */
@@ -308,13 +210,34 @@
 }
 
 /* --- Logo -------------------------------------------------------------------------- */
-.hang--logo {
+.home__title {
   width: min(78vw, 640px);
-  margin-top: clamp(0.5rem, 4vh, 2.5rem);
+  margin: clamp(1rem, 6vh, 3.5rem) 0 0;
+  filter: drop-shadow(0 14px 10px rgb(0 0 0 / 0.45));
+  /* Le logo flotte : il monte, descend et pivote à peine, sur deux rythmes décalés. */
+  animation: float 6.4s ease-in-out infinite alternate;
 }
 
-.home__title {
-  margin: 0;
+.home__title .logo {
+  animation: drift 9.7s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+  from {
+    transform: translateY(-9px);
+  }
+  to {
+    transform: translateY(9px);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: rotate(-1.6deg) translateX(-4px);
+  }
+  to {
+    transform: rotate(1.4deg) translateX(5px);
+  }
 }
 
 .logo {
@@ -348,7 +271,7 @@
   justify-content: center;
   gap: clamp(1rem, 6vw, 5rem);
   margin-top: auto;
-  margin-bottom: calc(var(--floor-h) * 0.45);
+  margin-bottom: calc(var(--stage-bottom) * 0.45);
 }
 
 .puppet-button {
@@ -444,7 +367,7 @@
   justify-content: center;
   align-items: flex-start;
   gap: clamp(1rem, 3vw, 2.5rem);
-  margin: clamp(1.5rem, 6vh, 4rem) 0 calc(var(--floor-h) + 5rem);
+  margin: clamp(1.5rem, 6vh, 4rem) 0 calc(var(--stage-bottom) + 5rem);
   padding: 0;
   list-style: none;
 }
@@ -505,7 +428,42 @@ a.game-card:focus-visible {
   outline: none;
 }
 
+a.game-card {
+  justify-content: flex-end;
+  min-height: clamp(220px, 42vh, 360px);
+  padding: 0.8rem 0.6rem;
+  color: var(--cream);
+  background: #1a0c06;
+}
+
+.game-card__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+}
+
+/* Fondu vers le bas : le logo se détache sur l'illustration. */
+a.game-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 30%, rgb(26 12 6 / 0.92) 78%);
+}
+
 .game-card__logo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 600 / 196;
+  overflow: hidden;
+}
+
+.game-card__logo img {
+  display: block;
   width: 100%;
   height: auto;
 }
@@ -515,8 +473,11 @@ a.game-card:focus-visible {
 }
 
 .game-card__meta {
+  position: relative;
+  z-index: 1;
   font: 400 1rem var(--font-title);
-  color: var(--accent);
+  color: var(--gold);
+  text-shadow: 0 2px 0 #000;
 }
 
 .game-card--soon {
@@ -664,20 +625,28 @@ a.game-card:focus-visible {
     min-height: 0;
   }
 
+  /* Sur mobile, les affiches s'empilent : « Retour » vient après elles, dans le flux. */
   .set__back {
-    left: 50%;
-    transform: translateX(-50%);
+    position: relative;
+    left: auto;
+    bottom: auto;
+    flex-shrink: 0;
+    margin: 1rem 0 var(--stage-bottom);
+  }
+
+  .games {
+    margin-bottom: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .curtain,
   .world,
   .backdrop__layer {
     transition: none;
   }
 
-  .curtain::before,
+  .home__title,
+  .home__title .logo,
   .hang,
   .puppet-button {
     animation: none;
