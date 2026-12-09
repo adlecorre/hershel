@@ -38,6 +38,12 @@ export interface GameData {
     [k: string]: MusicTrack;
   };
   /**
+   * Bruitages par rôle (submit, hints, back…), joués une fois. Absents si le pipeline n'a pas pu les encoder.
+   */
+  sounds?: {
+    [k: string]: MusicTrack;
+  };
+  /**
    * Assets d'interface par rôle (startButton, logo, backdrop, poster…) : noms logiques, résolus comme les autres fichiers (langue d'abord).
    */
   ui?: {

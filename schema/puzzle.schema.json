@@ -51,6 +51,13 @@
             "$ref": "#/$defs/MusicTrack"
           }
         },
+        "sounds": {
+          "description": "Bruitages par rôle (submit, hints, back…), joués une fois. Absents si le pipeline n'a pas pu les encoder.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/MusicTrack"
+          }
+        },
         "ui": {
           "description": "Assets d'interface par rôle (startButton, logo, backdrop, poster…) : noms logiques, résolus comme les autres fichiers (langue d'abord).",
           "type": "object",

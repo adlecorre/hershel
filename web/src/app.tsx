@@ -69,7 +69,10 @@ export function App() {
 
   // Musique : thème des énigmes pendant une énigme, thème principal ailleurs.
   useEffect(() => {
-    if (catalog) music.setTracks(catalog.game.music, catalog.base);
+    if (catalog) {
+      music.setTracks(catalog.game.music, catalog.base);
+      music.setSounds(catalog.game.sounds, catalog.base);
+    }
   }, [catalog]);
   useEffect(() => {
     music.want(shown.name === 'puzzle' ? 'puzzle' : 'menu');

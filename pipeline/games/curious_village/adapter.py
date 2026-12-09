@@ -132,6 +132,20 @@ def engine_background(mechanic: str, commands: list[Command]) -> str | None:
 MUSIC_ACB, MUSIC_AWB = "sound/bgm.acb", "sound/bgm.awb"
 MUSIC: dict[str, str] = {"menu": "BGM_009", "puzzle": "BGM_003"}
 
+# Bruitages par rôle, lus dans le code natif du jeu (octet « son » de chaque bouton de
+# l'écran d'énigme, appels à PlaySound) : voir docs/audio.md.
+SOUNDS_ACB = "sound/se.acb"
+SOUNDS: dict[str, str] = {
+    "hints": "SE_008",  # Indices
+    "quit": "SE_003",  # Quitter
+    "memo": "SE_017",  # Notes
+    "retry": "SE_010",  # Réessayer
+    "submit": "SE_011",  # Valider
+    "tab": "SE_017",  # onglets Indice 1/2/3
+    "back": "SE_009",  # Retour (fermer les indices ; Annuler, choix du portage)
+    "close": "SE_004",  # fermer les notes
+}
+
 # Assets d'interface par rôle (écran titre du jeu) : boutons « Débuter » et « Continuer »
 # (2 états empilés, traduits), logo du jeu (traduit), ruelle du village (fond du choix
 # de jeu), affiche Layton et Luke.
@@ -169,6 +183,14 @@ def music_source(z: zipfile.ZipFile) -> str:
     return path
 
 
+def sounds_source(z: zipfile.ZipFile) -> str:
+    """Chemin de l'archive des bruitages dans l'APK (pour la clé de cache)."""
+    path = Apk(z).common(SOUNDS_ACB)
+    if path is None:
+        raise FileNotFoundError(SOUNDS_ACB)
+    return path
+
+
 @dataclass
 class Extraction:
     game: dict[str, Any]
@@ -178,6 +200,8 @@ class Extraction:
     copies: dict[str, str] = field(default_factory=dict)
     # piste à encoder (chemin de sortie relatif) -> piste CRI
     music: dict[str, cri.Track] = field(default_factory=dict)
+    # bruitage à encoder (chemin de sortie relatif) -> piste CRI (archive intégrée)
+    sounds: dict[str, cri.Track] = field(default_factory=dict)
 
 
 class Apk:
@@ -405,6 +429,19 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
                 ref["loopEnd"] = round(track.loop[1] / track.rate, 4)
             music[role] = ref
 
+    sound_files: dict[str, cri.Track] = {}
+    sounds: dict[str, dict[str, Any]] = {}
+    se = apk.common(SOUNDS_ACB)
+    if se:
+        effects = cri.acb_tracks(apk.z.read(se))
+        for role, cue in SOUNDS.items():
+            track = effects.get(cue)
+            if track is None:
+                continue
+            out = f"assets/common/audio/{cue.lower()}.webm"
+            sound_files[out] = track
+            sounds[role] = {"src": out, "duration": round(track.samples / track.rate, 4)}
+
     game = {
         "schemaVersion": 1,
         "game": {"id": GAME_ID, "title": GAME_TITLE},
@@ -413,10 +450,11 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         "sprites": sprites,
         "puzzles": puzzles,
         **({"music": music} if music else {}),
+        **({"sounds": sounds} if sounds else {}),
         **({"ui": ui} if ui else {}),
         **({"judgement": judgement} if judgement else {}),
     }
-    return Extraction(game=game, langs=langs, copies=copies, music=music_files)
+    return Extraction(game=game, langs=langs, copies=copies, music=music_files, sounds=sound_files)
 
 
 def _shared_spr(apk: Apk, logical: str) -> bytes | None:

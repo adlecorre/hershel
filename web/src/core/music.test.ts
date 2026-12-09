@@ -31,4 +31,11 @@ describe('musique', () => {
     m.want('menu');
     expect(m.unlocked).toBe(false);
   });
+
+  it('bruitage : sans geste du visiteur ou rôle inconnu, rien ne se passe', () => {
+    const m = new Music();
+    m.setSounds({ submit: { src: 's.webm', duration: 1 } }, 'https://x/');
+    expect(() => m.play('submit')).not.toThrow();
+    expect(() => m.play('inconnu')).not.toThrow();
+  });
 });

@@ -62,6 +62,7 @@ export class Music {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private tracks = new Map<Role, MusicTrack & { url: string }>();
+  private sounds = new Map<string, string>();
   private buffers = new Map<string, Promise<AudioBuffer>>();
   private playing: Playing | null = null;
   private wanted: Role | null = null;
@@ -81,6 +82,37 @@ export class Music {
     void this.sync();
   }
 
+  /** Bruitages par rôle (« submit », « back »…) : préchargés dès que le son est permis. */
+  setSounds(sounds: Record<string, MusicTrack> | undefined, base: string) {
+    this.sounds.clear();
+    for (const [role, t] of Object.entries(sounds ?? {})) this.sounds.set(role, base + t.src);
+    this.preloadSounds();
+  }
+
+  private preloadSounds() {
+    if (!this.ctx) return;
+    for (const url of this.sounds.values()) this.load(url).catch(() => undefined);
+  }
+
+  /**
+   * Joue un bruitage une fois, au volume du curseur. Sans effet avant le premier geste,
+   * en muet, ou si le rôle n'existe pas : un jeu sans bruitages reste jouable.
+   */
+  play(role: string) {
+    const url = this.sounds.get(role);
+    const ctx = this.ctx;
+    const master = this.master;
+    if (!url || !ctx || !master || this.muted) return;
+    this.load(url)
+      .then((buffer) => {
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(master);
+        source.start();
+      })
+      .catch(() => undefined);
+  }
+
   /** Piste souhaitée pour l'écran courant (null : silence). */
   want(role: Role | null) {
     this.wanted = role;
@@ -96,6 +128,7 @@ export class Music {
     this.master.gain.value = this.level();
     this.master.connect(this.ctx.destination);
     document.addEventListener('visibilitychange', this.onVisibility);
+    this.preloadSounds();
     void this.sync();
     this.emit();
   }

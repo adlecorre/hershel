@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { assetRef, spriteSheet, type Catalog } from '../core/data.ts';
+import { music } from '../core/music.ts';
 import { frameStyle } from '../core/sprite.ts';
 
 /** Planches de boutons du jeu, par rôle d'interface. */
@@ -17,6 +18,8 @@ interface Props {
   onClick?: () => void;
   disabled?: boolean;
   pressed?: boolean;
+  /** Bruitage joué au clic (rôle de `game.sounds`, comme le bouton du jeu). */
+  sound?: string;
   children?: ComponentChildren;
 }
 
@@ -49,6 +52,11 @@ export function CommandButton(props: Props) {
   ) : (
     props.label
   );
+  const sound = props.sound;
+  const click = () => {
+    if (sound) music.play(sound);
+    props.onClick?.();
+  };
   const common = {
     class: cls,
     'aria-label': art ? props.label : undefined,
@@ -56,7 +64,7 @@ export function CommandButton(props: Props) {
   };
   if (props.href) {
     return (
-      <a {...common} href={props.href}>
+      <a {...common} href={props.href} onClick={sound ? () => music.play(sound) : undefined}>
         {face}
         {props.children}
       </a>
@@ -66,7 +74,7 @@ export function CommandButton(props: Props) {
     <button
       {...common}
       type="button"
-      onClick={props.onClick}
+      onClick={click}
       disabled={props.disabled}
       aria-pressed={props.pressed}
     >

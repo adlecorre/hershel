@@ -223,6 +223,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
               catalog={catalog}
               sheet="puzzleCommands"
               anim={`hint_${Math.min(hintsShown, 3)}`}
+              sound="hints"
               label={`Indices (${hintsShown} sur ${hintCount} vus)`}
               pressed={hintsOpen}
               onClick={() => {
@@ -235,6 +236,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
             catalog={catalog}
             sheet="puzzleCommands"
             anim="after"
+            sound="quit"
             label="Quitter : retour à la liste"
             href={hrefFor.list()}
           />
@@ -244,6 +246,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
                 catalog={catalog}
                 sheet="puzzleCommands"
                 anim="memo"
+                sound="memo"
                 label="Notes"
                 pressed={memoOpen}
                 onClick={() => {
@@ -255,6 +258,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
                 catalog={catalog}
                 sheet="buttons"
                 anim="modosu"
+                sound="back"
                 label="Annuler : recommencer l’énigme"
                 onClick={reset}
               />
@@ -262,6 +266,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
                 catalog={catalog}
                 sheet="puzzleCommands"
                 anim="judge_0"
+                sound="submit"
                 label="Valider"
                 class="command--submit"
                 onClick={submit}
@@ -273,6 +278,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
               catalog={catalog}
               sheet="puzzleCommands"
               anim="retry"
+              sound="retry"
               label="Réessayer"
               class="command--submit"
               onClick={() => setPhase('play')}

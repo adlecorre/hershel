@@ -96,3 +96,13 @@ test.describe('avec les animations', () => {
     await expect(page.locator('.tap-effect')).toHaveCount(0);
   });
 });
+
+test('bruitages du jeu : préchargés au premier geste, sur l’écran d’énigme', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (r) => {
+    if (/se_\d+\.webm$/.test(r.url())) asked.push(r.url());
+  });
+  await page.goto('/#/puzzle/1');
+  await page.getByRole('button', { name: 'Notes' }).click();
+  await expect.poll(() => asked.some((u) => u.endsWith('se_011.webm'))).toBe(true);
+});

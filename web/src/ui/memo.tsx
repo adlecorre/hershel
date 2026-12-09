@@ -1,3 +1,4 @@
+import { music } from '../core/music.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 /**
@@ -153,7 +154,14 @@ export function Memo({ id, open, onClose }: { id: number; open: boolean; onClose
           <button type="button" class="memo__tool" onClick={clear} disabled={count === 0}>
             Tout effacer
           </button>
-          <button type="button" class="memo__tool memo__tool--close" onClick={onClose}>
+          <button
+            type="button"
+            class="memo__tool memo__tool--close"
+            onClick={() => {
+              music.play('close');
+              onClose();
+            }}
+          >
             Fermer
           </button>
         </div>

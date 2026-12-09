@@ -154,25 +154,32 @@ def build(
             refs[out_rel] = ref
             produced.update(entry["files"])
 
-        # Musique : encodée une fois, puis gardée en cache (clé : CRC de l'archive + réglages).
+        # Musique et bruitages : encodés une fois, puis gardés en cache
+        # (clé : CRC de l'archive source + réglages).
         exe = audio.ffmpeg()
-        if result.music and exe is None:
-            print("ffmpeg introuvable : musique ignorée (le site reste jouable sans).")
+        if (result.music or result.sounds) and exe is None:
+            print("ffmpeg introuvable : musique et bruitages ignorés (le site reste jouable).")
             result.game.pop("music", None)
-        awb_crc = z.getinfo(adapter.music_source(z)).CRC if result.music else 0
-        for out_rel, track in result.music.items():
-            if exe is None:
-                break
-            key = f"{audio.SETTINGS_VERSION}/{awb_crc}/{track.cue}"
-            entry = cache.get(out_rel)
-            if entry and entry["settings"] == key and (out / out_rel).exists():
-                stats.cached += 1
-            else:
-                write_if_changed(out / out_rel, audio.encode(track, exe))
-                cache[out_rel] = {"settings": key, "files": [out_rel]}
-                stats.converted += 1
-            stats.source_bytes += len(track.stream)
-            produced.add(out_rel)
+            result.game.pop("sounds", None)
+        batches = [
+            (result.music, adapter.music_source if result.music else None),
+            (result.sounds, adapter.sounds_source if result.sounds else None),
+        ]
+        for tracks, source in batches:
+            crc = z.getinfo(source(z)).CRC if source else 0
+            for out_rel, track in tracks.items():
+                if exe is None:
+                    break
+                key = f"{audio.SETTINGS_VERSION}/{crc}/{track.cue}"
+                entry = cache.get(out_rel)
+                if entry and entry["settings"] == key and (out / out_rel).exists():
+                    stats.cached += 1
+                else:
+                    write_if_changed(out / out_rel, audio.encode(track, exe))
+                    cache[out_rel] = {"settings": key, "files": [out_rel]}
+                    stats.converted += 1
+                stats.source_bytes += len(track.stream)
+                produced.add(out_rel)
 
         def resolve(file_map: dict[str, dict[str, Any]]) -> None:
             for logical, ref in file_map.items():
@@ -194,7 +201,11 @@ def build(
             produced.add(rel)
 
         # Cache limité aux entrées encore utiles, puis ménage des fichiers orphelins.
-        cache = {k: v for k, v in cache.items() if k in result.copies or k in result.music}
+        cache = {
+            k: v
+            for k, v in cache.items()
+            if k in result.copies or k in result.music or k in result.sounds
+        }
         write_if_changed(cache_path, json.dumps(cache, indent=1, sort_keys=True).encode())
         produced.add(CACHE_NAME)
         for path in sorted(out.rglob("*"), reverse=True):

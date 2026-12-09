@@ -52,6 +52,7 @@ export function Hints({
               catalog={catalog}
               sheet="buttons"
               anim={isOpen ? `hint${i + 1}` : `hint${i + 1}l`}
+              sound="tab"
               label={isOpen ? `Indice ${i + 1}` : `Indice ${i + 1} (verrouillé)`}
               class={`hints-sheet__tab${i === tab && isOpen ? ' is-current' : ''}`}
               disabled={i > unlocked}
@@ -76,6 +77,7 @@ export function Hints({
         catalog={catalog}
         sheet="buttons"
         anim="hintb1"
+        sound="back"
         label="Retour à l’énigme"
         class="hints-sheet__close"
         onClick={onClose}
