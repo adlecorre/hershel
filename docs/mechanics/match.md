@@ -2,7 +2,7 @@
 
 5 énigmes (1, 25, 113, 114, 119). Plugin : `web/src/mechanics/match/`. Tests :
 `model.test.ts` (les 5 énigmes : solution dans la limite de coups ; 1, 114 en détail),
-`e2e/match.spec.ts` (114 : ajout aimanté ; 119 : limite de coups et rotation au clavier).
+`e2e/match.spec.ts` (114 : ajout à la main ; 119 : limite de coups et rotation au clavier).
 
 ## Opcodes
 
@@ -27,8 +27,16 @@ reçoit une allumette **distincte** dans sa tolérance (recherche de couplage).
   ne change pas la figure.
 - **Rotation par pas de 15°** (boutons du panneau, molette, touche R / Maj+R) : tous les
   angles attendus sont des multiples de 15°.
-- **Aimantation** : lâchée à moins de 25 px et 20° d'une pose attendue libre, ou de sa pose
-  de départ, l'allumette s'y cale exactement. Sans cela, 114 (tolérance 2,5 px) serait
-  injouable à la main. C'est un léger indice : il n'agit qu'à proximité immédiate.
+- **Pas d'aimant vers la solution** (2026-12-10, demande de l'utilisateur) : la première
+  version calait l'allumette sur une pose attendue proche, ce qui la faisait « se
+  téléporter » à la bonne place et révélait la réponse. Désormais elle reste où on la
+  lâche ; seule la pose de départ aimante (à 25 px / 20°), pour remettre une allumette.
+- **Tolérance minimale de 15 px** à la vérification (`MIN_TOL_POS`) : sans aimant, la
+  pose de 114 (2,5 px) serait injouable à la main. Les allumettes font ~100 px et sont
+  espacées d'autant : 15 px ne font pas accepter de mauvaise figure. Les angles restent
+  stricts (rotation par pas de 15°).
+- Piste écartée : aimanter bout à bout (comme un logiciel de dessin). Les figures du jeu
+  ne sont pas jointives (aucune longueur d'allumette ne fait coïncider les bouts,
+  mesuré sur les 5 énigmes).
 - **Limite de coups** : une allumette encore à sa place ne peut plus être prise quand n
   allumettes ont déjà bougé (message). Une allumette remise à sa place ne compte plus.

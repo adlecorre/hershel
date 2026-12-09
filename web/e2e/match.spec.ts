@@ -23,7 +23,7 @@ test('Match : énigme 114, ajouter une allumette au bon endroit', async ({ page 
   await expect(page.getByText('Allumettes déplacées : 0 / 1')).toBeVisible();
 
   // L'allumette de réserve (155, 312 - 17) vers la pose attendue (451, 254 - 17),
-  // lâchée à quelques pixels près : l'aimantation la cale.
+  // lâchée à ~10 px : pas d'aimant, mais dans la tolérance minimale (15 px).
   await dragStick(page, { x: 155, y: 295 }, { x: 458, y: 230 });
   await expect(page.getByText('Allumettes déplacées : 1 / 1')).toBeVisible();
   await page.getByRole('button', { name: 'Valider' }).click();

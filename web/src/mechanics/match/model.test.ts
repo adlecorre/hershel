@@ -34,15 +34,35 @@ describe.skipIf(!realGame)('Match sur de vraies énigmes', () => {
     expect(checkMatch(def, extra)).toBe(false);
   });
 
-  it('énigme 114 « Petit E » : la pose stricte (2,5 px) est atteinte par aimantation', () => {
+  it('énigme 114 « Petit E » : pose stricte (2,5 px) atteinte sans aimant, à 15 px près', () => {
     const def = parseMatch(realPuzzle(114));
     const t = def.targets[0];
     if (!t) throw new Error('pose absente');
-    const dropped = snap(def, def.start, 0, { x: t.x + 12, y: t.y - 9, angle: t.angle + 15 });
-    expect(dropped).toEqual({ x: t.x, y: t.y, angle: t.angle });
+    // Lâchée à 13 px : pas d'aimant vers la solution, mais la tolérance minimale suffit.
+    const dropped = snap(def, def.start, 0, { x: t.x + 12, y: t.y - 5, angle: t.angle });
+    expect(dropped).toEqual({ x: t.x + 12, y: t.y - 5, angle: t.angle });
     expect(checkMatch(def, [dropped])).toBe(true);
-    // Trop loin : pas d'aimantation, réponse fausse.
+    // Mauvais angle ou trop loin : faux.
+    expect(checkMatch(def, [{ ...dropped, angle: t.angle + 15 }])).toBe(false);
     const far = snap(def, def.start, 0, { x: t.x + 60, y: t.y, angle: t.angle });
     expect(checkMatch(def, [far])).toBe(false);
+  });
+
+  it('l’aimant ne ramène qu’à la pose de départ, jamais vers la solution', () => {
+    for (const id of [1, 25, 113, 114, 119]) {
+      const def = parseMatch(realPuzzle(id));
+      def.start.forEach((s, i) => {
+        const back = snap(def, def.start, i, { x: s.x + 10, y: s.y - 8, angle: s.angle });
+        expect(back).toEqual(s);
+      });
+      for (const t of def.targets) {
+        const near = { x: t.x + 10, y: t.y - 8, angle: t.angle };
+        // L'allumette 0 lâchée près d'une pose attendue reste où elle est (sauf si
+        // cette pose est aussi sa pose de départ).
+        const s0 = def.start[0];
+        if (s0 && Math.hypot(s0.x - near.x, s0.y - near.y) <= 25) continue;
+        expect(snap(def, def.start, 0, near)).toEqual(near);
+      }
+    }
   });
 });

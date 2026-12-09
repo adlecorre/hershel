@@ -30,9 +30,16 @@ export interface MatchDef {
 
 /** Pas de rotation : tous les angles attendus sont des multiples de 15°. */
 export const ROTATE_STEP = 15;
-/** Aimantation au dépôt vers une pose attendue ou la pose de départ. */
+/** Aimantation au dépôt vers la pose de départ seulement (remettre une allumette). */
 export const SNAP_POS = 25;
 export const SNAP_ANGLE = 20;
+/**
+ * Tolérance de position minimale à la vérification. Les poses du jeu vont jusqu'à
+ * 2,5 px (114), jouable seulement avec un aimant vers la solution, qui la trahissait.
+ * Les allumettes font ~100 px et sont espacées d'autant : 15 px n'acceptent pas
+ * de mauvaise figure. Les angles restent stricts (rotation par pas de 15°).
+ */
+export const MIN_TOL_POS = 15;
 
 const num = (v: unknown): number => (typeof v === 'number' ? v : 0);
 
@@ -65,7 +72,10 @@ export function samePose(a: Pose, b: Pose): boolean {
 }
 
 function fits(p: Pose, t: Target): boolean {
-  return Math.hypot(p.x - t.x, p.y - t.y) <= t.tolPos && angleGap(p.angle, t.angle) <= t.tolAngle;
+  return (
+    Math.hypot(p.x - t.x, p.y - t.y) <= Math.max(t.tolPos, MIN_TOL_POS) &&
+    angleGap(p.angle, t.angle) <= t.tolAngle
+  );
 }
 
 /** Allumettes déplacées par rapport au départ. */
@@ -109,14 +119,17 @@ export function checkMatch(def: MatchDef, poses: readonly Pose[]): boolean | nul
   return covers(def, poses);
 }
 
-/** Pose aimantée : une pose attendue libre ou la pose de départ, si assez proche. */
-export function snap(def: MatchDef, poses: readonly Pose[], i: number, p: Pose): Pose {
-  const near = (q: Pose) =>
-    Math.hypot(p.x - q.x, p.y - q.y) <= SNAP_POS && angleGap(p.angle, q.angle) <= SNAP_ANGLE;
+/**
+ * Pose au dépôt : près de sa pose de départ, l'allumette s'y remet (annuler un coup) ;
+ * ailleurs elle reste où on la lâche. Pas d'aimant vers la solution : il la révélait.
+ */
+export function snap(def: MatchDef, _poses: readonly Pose[], i: number, p: Pose): Pose {
   const start = def.start[i];
-  if (start && near(start)) return { ...start };
-  const free = def.targets.find((t) => near(t) && !poses.some((q, j) => j !== i && samePose(q, t)));
-  return free ? { x: free.x, y: free.y, angle: free.angle } : p;
+  const near =
+    start &&
+    Math.hypot(p.x - start.x, p.y - start.y) <= SNAP_POS &&
+    angleGap(p.angle, start.angle) <= SNAP_ANGLE;
+  return near ? { ...start } : p;
 }
 
 /**
