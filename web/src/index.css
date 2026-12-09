@@ -1486,10 +1486,24 @@ textarea {
   overflow: hidden;
 }
 
+/* En position absolue : une image de grille garderait sa hauteur native (1386 px) et
+   seul son haut serait visible sur un écran d'ordinateur. */
 .judgement__frame {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.judgement__frame[data-xfade] {
+  animation: judgement-xfade linear both;
+}
+
+@keyframes judgement-xfade {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Écran en largeur : les images, faites pour un téléphone en hauteur, auraient des bords
@@ -1533,6 +1547,14 @@ textarea {
   z-index: 50;
   background: #000;
   cursor: var(--cursor-hand, pointer);
+  /* Valider : l'énigme s'éteint dans le noir avant la séquence (durée : LEAD_MS). */
+  animation: judgement-overlay-in 0.5s ease-in backwards;
+}
+
+@keyframes judgement-overlay-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .judgement-overlay__continue {

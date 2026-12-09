@@ -22,6 +22,8 @@ type Outcome = 'correct' | 'wrong';
 
 /** Après la carte, le temps de l'entendre (réplique comprise) avant l'écran de fin. */
 const RESULT_DELAY_MS = 2200;
+/** Valider : fondu au noir avant la séquence (même durée qu'en CSS). */
+const LEAD_MS = 500;
 /** Fondu du voile noir vers l'écran de fin (même durée qu'en CSS). */
 const REVEAL_MS = 600;
 
@@ -99,15 +101,18 @@ export function PuzzleScreen({ catalog, id }: Props) {
     const result = instance.validate();
     setNeedAnswer(result === null);
     if (result === null) return;
-    setPhase(result ? 'correct' : 'fail');
+    const ending: Phase = result ? 'correct' : 'fail';
     const outcome: Outcome = result ? 'correct' : 'wrong';
     const seq = judgeRef.current?.[outcome];
-    if (!seq) return;
-    if (!reducedMotion()) {
+    if (seq && !reducedMotion()) {
       setJudgeStage('sequence');
       setJudging(outcome);
+      // L'écran de fin se prépare derrière le voile, une fois l'écran noir.
+      window.setTimeout(() => setPhase(ending), LEAD_MS);
       return;
     }
+    setPhase(ending);
+    if (!seq) return;
     // Sans animation : le jingle de la pose et la réplique seulement.
     const pose = seq.steps.find((s) => s.sound)?.sound;
     if (pose) music.play(pose);
@@ -391,6 +396,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
             catalog={catalog}
             seq={judge[judging]}
             label={judging === 'correct' ? 'CORRECT' : 'INCORRECT'}
+            lead={LEAD_MS}
             onCard={onCard}
           />
           {/* Le clic sur le fond suffit ; le bouton sert au clavier et le dit. */}

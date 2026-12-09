@@ -25,6 +25,8 @@ interface Props {
   speed?: number;
   /** Change pour rejouer (page de test). */
   run?: number;
+  /** Attente avant la première image (fondu au noir de l'écran appelant), en ms. */
+  lead?: number;
   /** Appelé quand la carte apparaît. */
   onCard?: () => void;
 }
@@ -40,6 +42,7 @@ export function JudgementPlayer({
   label,
   speed = JUDGEMENT_SPEED,
   run = 0,
+  lead = 0,
   onCard,
 }: Props) {
   const steps = useMemo(() => timeline(seq, speed), [seq, speed]);
@@ -67,9 +70,8 @@ export function JudgementPlayer({
   useEffect(() => {
     if (!ready) return;
     const timers: number[] = [];
-    if (seq.start) music.play(seq.start);
     // Tout le temps du jeu suit la même vitesse : la musique s'éteint avec l'animation.
-    music.duck((seq.musicFade ?? 0) / speed);
+    music.duck(lead + (seq.musicFade ?? 0) / speed);
     let i = 0;
     const next = () => {
       setIndex(i);
@@ -87,24 +89,43 @@ export function JudgementPlayer({
       i += 1;
       timers.push(window.setTimeout(next, step.ms));
     };
-    next();
+    timers.push(
+      window.setTimeout(() => {
+        if (seq.start) music.play(seq.start);
+        next();
+      }, lead),
+    );
     return () => {
       for (const t of timers) clearTimeout(t);
       music.unduck();
     };
-  }, [ready, run, steps, seq, speed]);
+  }, [ready, run, steps, seq, speed, lead]);
 
   const step = steps[index];
+  // Dans un même plan, l'image précédente reste dessous : la suivante s'y fond (plus doux
+  // qu'une coupe sèche entre trois images d'un zoom).
+  const prev = index > 0 && step && !step.fadeIn && !step.card ? steps[index - 1] : undefined;
+  const xfade = step ? Math.min(90, Math.round(step.ms * 0.6)) : 0;
   return (
     <div class="judgement" aria-live="polite">
+      {prev?.frame && (
+        <img key={`f${index - 1}`} class="judgement__frame" src={urls[index - 1]} alt="" />
+      )}
       {step?.frame && (
         <img
           key={step.card ? 'card' : `f${index}`}
           class={step.card ? 'judgement__card' : 'judgement__frame'}
           src={urls[index]}
           alt={step.card ? label : ''}
-          style={step.fadeIn ? { animationDuration: `${step.fadeIn}ms` } : undefined}
+          style={
+            step.fadeIn
+              ? { animationDuration: `${step.fadeIn}ms` }
+              : prev
+                ? { animationDuration: `${xfade}ms` }
+                : undefined
+          }
           data-fade={step.fadeIn ? '' : undefined}
+          data-xfade={prev ? '' : undefined}
         />
       )}
     </div>
