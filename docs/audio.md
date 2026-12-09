@@ -93,6 +93,19 @@ Quelle variante joue à quel moment (prise ou pose) n'est pas établi pour chaqu
 ### Voix du jugement (`QuestionEndObject`)
 - `LoadStartSPSound` (pendant la délibération) : `SP_%03d` avec le numéro pris dans
   `[3, 4, 5, 6, 7, 8]`, à l'indice `rand() % 3 + (perso == 1 ? 3 : 0)`.
-- `LoadEndSPSound` (verdict) : même calcul dans `[9..14]` ou `[15..20]` selon un octet
-  d'état (`+6`). **Hypothèses** à confirmer à l'écoute : l'octet est « réponse juste »
-  (donc 9–14 = juste, 15–20 = faux) ; `perso == 1` est le même choix que `judge_l` / `judge_r`.
+- `LoadEndSPSound` (verdict) : même calcul dans `[9..14]` si l'octet d'état `+6` est non
+  nul, sinon dans `[15..20]`.
+- Identifié à l'écoute par l'utilisateur (09/12/2026), ce qui confirme les deux hypothèses
+  (`perso == 1` = Luke ; l'octet `+6` = réponse juste) :
+
+| Moment | Layton | Luke |
+|---|---|---|
+| délibération | SP_003 à SP_005 | SP_006 à SP_008 |
+| verdict juste | SP_009 à SP_011 | SP_012 à SP_014 |
+| verdict faux | SP_015 à SP_017 | SP_018 à SP_020 |
+
+### Langue des voix
+Une seule banque de voix dans l'APK : `data-EU/sound/sp.acb` (nom interne `sp_eu`), en
+anglais, chargée par `NNS_SndLoadFile` via `/sound/sp.acb` pour toutes les langues
+européennes. Les dossiers `data-fr`, `data-de`… n'ont pas de son, et les vidéos
+(`data-EU/video`) n'ont qu'une piste audio, étiquetée `eng`. Pas de voix française ici.
