@@ -141,6 +141,9 @@ UI: dict[str, str] = {
     "logo": "ani/title_logo.png",
     "backdrop": "bg/select_title.png",
     "poster": "bg/title_full.png",
+    # anneaux dorés affichés au toucher, plume animée de l'attente
+    "tapEffect": "ani/touch_icon.png",
+    "loading": "ani/cursor_wait.png",
 }
 
 
@@ -325,6 +328,11 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
     # Sans leur .spr : le découpage du bouton varie selon la langue (largeur du texte) ;
     # ses deux états sont empilés, le front prend la moitié voulue.
     all_files.update(ui.values())
+    # Le découpage n'est utile (et identique partout) que pour les sprites communs.
+    for logical in ui.values():
+        spr_name = logical.removesuffix(".png") + ".spr"
+        if apk.common(spr_name):
+            all_files.add(spr_name)
 
     copies: dict[str, str] = {}
     common_map: dict[str, dict[str, Any]] = {}

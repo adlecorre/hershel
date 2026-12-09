@@ -9,6 +9,10 @@
   --accent: #a4462a;
   --red: #c0281c;
   --ok: #2f6b3a;
+  /* Curseurs dessinés pour le site (pixel art 16×16 doublé) ; point chaud au bout. */
+  --cursor-arrow: url('./assets/cursor.png') 0 0, default;
+  --cursor-hand: url('./assets/cursor-hand.png') 11 0, pointer;
+  cursor: var(--cursor-arrow);
   font-family: Georgia, 'Times New Roman', serif;
   line-height: 1.45;
   color: var(--ink);
@@ -21,6 +25,12 @@ body {
 
 a {
   color: var(--accent);
+  cursor: var(--cursor-hand);
+}
+
+input:not([type='checkbox'], [type='radio'], [type='range']),
+textarea {
+  cursor: text;
 }
 
 [hidden] {
@@ -130,7 +140,7 @@ a {
   border-radius: 999px;
   background: var(--accent);
   color: var(--paper);
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   text-decoration: none;
 }
 
@@ -141,7 +151,7 @@ a {
 
 .button:disabled {
   opacity: 0.45;
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 .button:focus-visible,
@@ -338,7 +348,7 @@ a {
 }
 
 .hint summary {
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   font-weight: bold;
 }
 
@@ -384,7 +394,7 @@ a {
   border: 0;
   background-color: transparent;
   background-repeat: no-repeat;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
@@ -458,7 +468,7 @@ a {
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -725,16 +735,16 @@ a {
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   -webkit-tap-highlight-color: transparent;
 }
 
 .tile__slot {
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 .tile__slot--target {
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   outline: 3px dashed rgb(255 255 255 / 0.85);
   outline-offset: -3px;
 }
@@ -759,7 +769,7 @@ a {
   border: 0;
   background-color: transparent;
   background-repeat: no-repeat;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -768,7 +778,7 @@ a {
 }
 
 .queen__cell--fixed {
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 .queen__cell:focus-visible {
@@ -817,7 +827,7 @@ a {
   border: 0;
   background-color: transparent;
   background-repeat: no-repeat;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   transition: transform 0.25s ease-out;
   -webkit-tap-highlight-color: transparent;
 }
@@ -871,7 +881,7 @@ a {
   background-color: transparent;
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -954,7 +964,7 @@ a {
 }
 
 .scale__weigh {
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   border-radius: 6px;
 }
 
@@ -970,7 +980,7 @@ a {
 
 .scale__zone--target {
   pointer-events: auto;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.75);
 }
 
@@ -1059,7 +1069,7 @@ a {
 }
 
 .coin__spot {
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.25);
 }
 
@@ -1122,14 +1132,14 @@ a {
 
 .river__raft {
   z-index: 1;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
 }
 
 .river__item {
   padding: 0;
   border: 0;
   background-color: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
 }
 
 .river--play .river__item {
@@ -1137,7 +1147,7 @@ a {
 }
 
 .river__item:disabled {
-  cursor: default;
+  cursor: var(--cursor-arrow);
 }
 
 .river__item:focus-visible {

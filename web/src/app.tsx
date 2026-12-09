@@ -6,6 +6,7 @@ import { PlayableProgress } from './ui/playable-progress.tsx';
 import { PuzzleList } from './ui/puzzle-list.tsx';
 import { PuzzleScreen } from './ui/puzzle-screen.tsx';
 import { SoundToggle } from './ui/sound-toggle.tsx';
+import { TapEffect } from './ui/tap-effect.tsx';
 import { Curtains } from './ui/theatre/curtains.tsx';
 import { Logo } from './ui/theatre/logo.tsx';
 import { PixelBackdrop } from './ui/theatre/pixel-backdrop.tsx';
@@ -135,6 +136,7 @@ export function App() {
       </div>
       <div class="crt" aria-hidden="true" />
       <SoundToggle />
+      {catalog && <TapEffect catalog={catalog} />}
     </div>
   );
 }

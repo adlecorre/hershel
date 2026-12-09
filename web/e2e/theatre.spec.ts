@@ -48,4 +48,22 @@ test.describe('avec les animations', () => {
     await expect(frame).toHaveClass(/stage-frame--open/);
     await expect(page.getByRole('link', { name: /Paf le chien/ })).toBeVisible();
   });
+
+  test('un clic fait naître les anneaux du jeu, qui s’effacent seuls', async ({ page }) => {
+    await page.goto('/#/');
+    await expect(page.locator('.tap-layer')).toBeAttached();
+    // L'effet ne dure que quelques images : on note son apparition plutôt que de la guetter.
+    const seen = page.evaluate(
+      () =>
+        new Promise<boolean>((resolve) => {
+          const layer = document.querySelector('.tap-layer');
+          if (!layer) return resolve(false);
+          new MutationObserver(() => resolve(true)).observe(layer, { childList: true });
+          setTimeout(() => resolve(false), 3000);
+        }),
+    );
+    await page.mouse.click(300, 300);
+    expect(await seen).toBe(true);
+    await expect(page.locator('.tap-effect')).toHaveCount(0);
+  });
 });

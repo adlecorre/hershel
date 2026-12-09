@@ -593,7 +593,7 @@ a.game-card::after {
   background: rgb(40 16 8 / 0.8);
   border: 2px solid var(--gold);
   border-radius: 50%;
-  cursor: pointer;
+  cursor: var(--cursor-hand);
   box-shadow: 0 3px 8px rgb(0 0 0 / 0.5);
 }
 
@@ -651,4 +651,19 @@ a.game-card::after {
   .puppet-button {
     animation: none;
   }
+}
+
+/* Anneaux dorés du jeu au point touché (voir ui/tap-effect.tsx). */
+.tap-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tap-effect {
+  position: absolute;
+  translate: -50% -50%;
+  image-rendering: pixelated;
 }
