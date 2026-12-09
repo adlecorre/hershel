@@ -120,27 +120,10 @@
   text-shadow: 0 2px 0 #3a1d0c;
 }
 
-/* Plume du jeu pendant les changements de scène, rideau fermé (ui/theatre/quill.tsx).
-   Elle n'apparaît qu'après un instant : une attente brève ne la fait pas clignoter. */
-.stage-frame__quill {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  opacity: 0;
-  animation: quill-in 0.25s ease-out 0.3s forwards;
-}
-
+/* Plume du jeu (ui/theatre/quill.tsx), gardée pour plus tard. */
 .quill {
   display: block;
   image-rendering: pixelated;
-}
-
-@keyframes quill-in {
-  to {
-    opacity: 1;
-  }
 }
 
 /* --- Voile CRT : lignes de balayage, masque RVB, vignettage ------------------------- */
