@@ -12,3 +12,40 @@ test('pendant une énigme, glisser sur l’énoncé ne surligne pas le texte', a
   await page.mouse.up();
   expect(await page.evaluate(() => getSelection()?.toString() ?? '')).toBe('');
 });
+
+test('notes : on dessine par-dessus l’énigme sans la toucher, et on les retrouve', async ({
+  page,
+}) => {
+  await page.goto('/#/puzzle/1');
+  const inked = () =>
+    page.locator('canvas.memo').evaluate((c: HTMLCanvasElement) => {
+      const d = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data ?? [];
+      let n = 0;
+      for (let i = 3; i < d.length; i += 4) if ((d[i] ?? 0) > 0) n++;
+      return n;
+    });
+
+  await page.getByRole('button', { name: 'Notes' }).click();
+  const memo = page.locator('canvas.memo');
+  await expect(memo).toBeVisible();
+  const box = await memo.boundingBox();
+  if (!box) throw new Error('notes introuvables');
+  // Un trait en travers du plateau (et des allumettes).
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.55, { steps: 10 });
+  await page.mouse.up();
+  expect(await inked()).toBeGreaterThan(100);
+  await expect(page.getByText('Allumettes déplacées : 0 / 2')).toBeVisible();
+
+  // Fermées : les notes disparaissent ; rouvertes : elles sont toujours là.
+  await page.getByRole('button', { name: 'Fermer' }).click();
+  await expect(memo).toBeHidden();
+  await page.getByRole('button', { name: 'Notes' }).click();
+  expect(await inked()).toBeGreaterThan(100);
+
+  await page.getByRole('button', { name: 'Tout effacer' }).click();
+  expect(await inked()).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(memo).toBeHidden();
+});

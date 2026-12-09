@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { assetRef, findPuzzle, puzzleText, type Catalog } from '../core/data.ts';
 import { debugEnabled } from '../core/debug.ts';
 import { Picture, preloadImage } from '../core/picture.tsx';
@@ -7,6 +7,7 @@ import { hrefFor } from '../core/router.ts';
 import { loadMechanic } from '../mechanics/registry.ts';
 import type { Mechanic, MechanicInstance } from '../mechanics/types.ts';
 import { DebugPanel } from './debug-panel.tsx';
+import { Memo } from './memo.tsx';
 import { Widgets } from './widgets.tsx';
 
 type MechanicState =
@@ -49,9 +50,14 @@ export function PuzzleScreen({ catalog, id }: Props) {
   /** La mécanique montée sait-elle afficher sa bonne réponse (mode débug) ? */
   const [solvable, setSolvable] = useState(false);
 
+  // Notes (mémo) : ouvertes, elles recouvrent le plateau ; valider les referme.
+  const [memoOpen, setMemoOpen] = useState(false);
+  const closeMemo = useCallback(() => setMemoOpen(false), []);
+
   const submit = () => {
     const instance = instanceRef.current;
     if (!instance) return;
+    setMemoOpen(false);
     const result = instance.validate();
     setNeedAnswer(result === null);
     if (result !== null) setPhase(result ? 'correct' : 'fail');
@@ -177,6 +183,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
             <div class="stage__widgets" hidden={!showBoard} inert={phase !== 'play'}>
               <Widgets puzzle={puzzle} asset={(name) => assetRef(catalog, name)} />
             </div>
+            {phase === 'play' && <Memo id={puzzle.id} open={memoOpen} onClose={closeMemo} />}
           </div>
 
           <div class="puzzle__panel" ref={panelRef} hidden={phase !== 'play'} />
@@ -205,6 +212,14 @@ export function PuzzleScreen({ catalog, id }: Props) {
                   }}
                 >
                   Recommencer
+                </button>
+                <button
+                  type="button"
+                  class="button button--ghost"
+                  aria-pressed={memoOpen}
+                  onClick={() => setMemoOpen(!memoOpen)}
+                >
+                  Notes
                 </button>
                 <button type="button" class="button" onClick={submit}>
                   Valider

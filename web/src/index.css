@@ -149,6 +149,12 @@ textarea {
   color: var(--accent);
 }
 
+/* Bouton bascule enfoncé (ex. Notes ouvertes). */
+.button--ghost[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--paper);
+}
+
 .button:disabled {
   opacity: 0.45;
   cursor: var(--cursor-arrow);
@@ -1276,4 +1282,63 @@ textarea {
 .puzzle textarea {
   user-select: text;
   -webkit-user-select: text;
+}
+
+/* --- Notes (mémo) : calque de dessin sur le plateau (ui/memo.tsx) ------------------ */
+.memo {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* Ouvert : léger voile papier et cadre pointillé, pour signaler le mode notes. */
+.memo--open {
+  background: rgb(255 250 235 / 0.22);
+  outline: 3px dashed rgb(31 45 110 / 0.55);
+  outline-offset: -6px;
+}
+
+.memo__tools {
+  position: absolute;
+  z-index: 6;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  background: rgb(251 243 223 / 0.95);
+  border: 1px solid var(--paper-edge);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+}
+
+.memo__tool {
+  padding: 0.25rem 0.6rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 6px;
+  cursor: var(--cursor-hand);
+}
+
+.memo__tool[aria-pressed='true'] {
+  color: var(--paper);
+  background: #1f2d6e;
+  border-color: #1f2d6e;
+}
+
+.memo__tool:disabled {
+  opacity: 0.5;
+  cursor: var(--cursor-arrow);
+}
+
+.memo__tool--close {
+  font-weight: 700;
 }
