@@ -20,6 +20,11 @@ type MechanicState =
 type Phase = 'play' | 'correct' | 'fail';
 type Outcome = 'correct' | 'wrong';
 
+/** Après la carte, le temps de l'entendre (réplique comprise) avant l'écran de fin. */
+const RESULT_DELAY_MS = 2200;
+/** Fondu du voile noir vers l'écran de fin (même durée qu'en CSS). */
+const REVEAL_MS = 600;
+
 /** Animations réduites (réglage du système) : pas de séquence de jugement, qui clignote. */
 const reducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -72,7 +77,19 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const solver = puzzle?.solver ?? Object.keys(judgements)[0] ?? '';
   const judge = judgements[solver];
   const [judging, setJudging] = useState<Outcome | null>(null);
-  const closeJudging = useCallback(() => setJudging(null), []);
+  /** sequence : images ; card : la carte, le fond prend sa couleur ; reveal : fondu. */
+  const [judgeStage, setJudgeStage] = useState<'sequence' | 'card' | 'reveal'>('sequence');
+  const revealTimer = useRef(0);
+  const closeJudging = useCallback(() => {
+    clearTimeout(revealTimer.current);
+    setJudgeStage('reveal');
+    revealTimer.current = window.setTimeout(() => setJudging(null), REVEAL_MS);
+  }, []);
+  const onCard = useCallback(() => {
+    setJudgeStage('card');
+    revealTimer.current = window.setTimeout(closeJudging, RESULT_DELAY_MS);
+  }, [closeJudging]);
+  useEffect(() => () => clearTimeout(revealTimer.current), []);
 
   const submit = () => {
     const instance = instanceRef.current;
@@ -87,6 +104,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
     const seq = judgeRef.current?.[outcome];
     if (!seq) return;
     if (!reducedMotion()) {
+      setJudgeStage('sequence');
       setJudging(outcome);
       return;
     }
@@ -185,8 +203,16 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const playing = phase === 'play' && mech.status === 'ready';
   const hintCount = text.hints.length;
 
+  // Écran de fin aux couleurs de la carte du jeu (jaune CORRECT, bleu-vert INCORRECT).
+  const ended =
+    phase !== 'play' && judge ? ` puzzle--${phase === 'correct' ? 'correct' : 'wrong'}` : '';
+  const card =
+    phase !== 'play' && judge
+      ? assetRef(catalog, judge[phase === 'correct' ? 'correct' : 'wrong'].card)
+      : undefined;
+
   return (
-    <article class="puzzle">
+    <article class={`puzzle${ended}`}>
       <nav class="puzzle__nav" aria-label="Énigmes voisines">
         {prevId !== undefined && <a href={hrefFor.puzzle(prevId)}>‹ Précédente</a>}
         {nextId !== undefined && <a href={hrefFor.puzzle(nextId)}>Suivante ›</a>}
@@ -201,9 +227,18 @@ export function PuzzleScreen({ catalog, id }: Props) {
           </header>
 
           {phase === 'play' && <RichText text={text.question} />}
+          {card && phase !== 'play' && (
+            <img
+              class="result__card"
+              src={card.src}
+              alt=""
+              width={card.width}
+              height={card.height}
+            />
+          )}
           {phase === 'correct' && (
             <div class="result result--correct">
-              <strong>Correct !</strong>
+              <strong class={card ? 'result__title--card' : undefined}>Correct !</strong>
               <RichText text={text.correct} />
             </div>
           )}
@@ -346,7 +381,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
 
       {judging && judge && (
         <div
-          class="judgement-overlay"
+          class={`judgement-overlay judgement-overlay--${judging} judgement-overlay--${judgeStage}`}
           role="dialog"
           aria-modal="true"
           aria-label="Jugement de la réponse"
@@ -356,6 +391,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
             catalog={catalog}
             seq={judge[judging]}
             label={judging === 'correct' ? 'CORRECT' : 'INCORRECT'}
+            onCard={onCard}
           />
           {/* Le clic sur le fond suffit ; le bouton sert au clavier et le dit. */}
           <button type="button" class="judgement-overlay__continue" autoFocus>

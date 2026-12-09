@@ -71,8 +71,13 @@ plein écran par trame), ce qui donnerait un facteur proche de 0,4 à 0,5.
 - Après Valider : écran noir plein écran, séquence, carte ; la réplique suit.
 - Écran en largeur : les images (faites pour un téléphone en hauteur) ont leurs bords
   fondus dans le noir, sinon leurs bords nets trahissent le format. En hauteur : telles
-  quelles. Un clic,
-  « Continuer » ou Échap ferme, et la musique revient.
+  quelles.
+- Fin (idée de l'utilisateur, 10/12/2026) : à la carte, le noir autour prend sa couleur
+  (jaune vignetté pour CORRECT, bleu-vert sombre pour INCORRECT, relevés sur les cartes)
+  et la carte s'y fond. 2,2 s plus tard, le voile s'efface sur l'écran de fin aux mêmes
+  couleurs : image de fin (ou plateau figé), carte en tête du texte, texte du jeu, puis
+  les boutons (Quitter et Énigme suivante, ou Quitter et Réessayer), l'un après l'autre.
+  Un clic, « Continuer » ou Échap y passent tout de suite ; la musique revient.
 - Animations réduites (réglage du système) : pas de séquence (elle clignote), seulement
   le jingle de la pose et la réplique.
 - Images décodées et sons chargés à l'avance sur l'écran d'énigme.

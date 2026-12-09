@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { assetRef, type Catalog } from '../../core/data.ts';
 import { music } from '../../core/music.ts';
 import type { JudgementSequence } from '../../core/schema.gen.ts';
@@ -25,6 +25,8 @@ interface Props {
   speed?: number;
   /** Change pour rejouer (page de test). */
   run?: number;
+  /** Appelé quand la carte apparaît. */
+  onCard?: () => void;
 }
 
 /**
@@ -32,12 +34,22 @@ interface Props {
  * et une réplique du personnage. Sons et durées viennent des données (docs/judgement.md).
  * Une minuterie par image ; rien ne tourne une fois la carte affichée.
  */
-export function JudgementPlayer({ catalog, seq, label, speed = JUDGEMENT_SPEED, run = 0 }: Props) {
+export function JudgementPlayer({
+  catalog,
+  seq,
+  label,
+  speed = JUDGEMENT_SPEED,
+  run = 0,
+  onCard,
+}: Props) {
   const steps = useMemo(() => timeline(seq, speed), [seq, speed]);
   const urls = useMemo(
     () => steps.map((s) => (s.frame ? (assetRef(catalog, s.frame)?.src ?? '') : '')),
     [steps, catalog],
   );
+  // Lu au moment voulu : un nouveau rappel ne relance pas la séquence.
+  const cardRef = useRef(onCard);
+  cardRef.current = onCard;
   const [ready, setReady] = useState(false);
   const [index, setIndex] = useState(-1);
 
@@ -65,6 +77,7 @@ export function JudgementPlayer({ catalog, seq, label, speed = JUDGEMENT_SPEED, 
       if (!step) return;
       if (step.sound) music.play(step.sound);
       if (step.card) {
+        cardRef.current?.();
         const voices = seq.voices ?? [];
         const voice = voices[Math.floor(Math.random() * voices.length)];
         if (voice)

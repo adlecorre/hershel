@@ -1548,3 +1548,150 @@ textarea {
   font: inherit;
   cursor: inherit;
 }
+
+/* Fin du jugement : le fond prend la couleur de la carte, la carte s'y fond, puis le
+   voile s'efface sur l'écran de fin, aux mêmes couleurs. Couleurs relevées sur les
+   cartes du jeu (judge_l14 : jaune vignetté ; judge_l114 : bleu-vert sombre). */
+.puzzle--correct,
+.judgement-overlay--correct {
+  --end-bg: radial-gradient(
+    ellipse 80% 75% at 50% 45%,
+    rgb(250 231 139),
+    rgb(215 190 104) 55%,
+    rgb(150 120 52)
+  );
+}
+
+.puzzle--wrong,
+.judgement-overlay--wrong {
+  --end-bg: radial-gradient(
+    ellipse 80% 75% at 50% 45%,
+    rgb(46 66 54),
+    rgb(35 48 37) 60%,
+    rgb(22 31 24)
+  );
+}
+
+.judgement-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--end-bg);
+  opacity: 0;
+  transition: opacity 0.7s ease-out;
+}
+
+.judgement-overlay .judgement {
+  background: transparent;
+}
+
+.judgement-overlay--card::before,
+.judgement-overlay--reveal::before {
+  opacity: 1;
+}
+
+/* Les bords de la carte (vignettage, ville) se perdent dans le fond de même couleur. */
+.judgement-overlay .judgement__card,
+.result__card {
+  mask-image: radial-gradient(ellipse 68% 70% at 50% 50%, #000 45%, transparent 100%);
+}
+
+.judgement-overlay--reveal {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease-in;
+}
+
+.judgement-overlay--reveal .judgement-overlay__continue {
+  display: none;
+}
+
+/* Écran de fin aux couleurs de la carte. */
+.puzzle--correct::before,
+.puzzle--wrong::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--end-bg);
+}
+
+.puzzle--correct > .puzzle__nav,
+.puzzle--correct > .puzzle__layout,
+.puzzle--wrong > .puzzle__nav,
+.puzzle--wrong > .puzzle__layout {
+  position: relative;
+}
+
+.result__card {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  margin: -0.5rem auto 0.25rem;
+}
+
+/* « Correct ! » reste pour les lecteurs d'écran : la carte le dit déjà à l'œil. */
+.result__title--card {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.puzzle--correct .puzzle__text {
+  background: rgb(255 248 220 / 0.55);
+  border-color: rgb(140 50 20 / 0.3);
+  box-shadow: none;
+}
+
+.puzzle--correct .puzzle__nav a {
+  color: rgb(90 42 16);
+}
+
+.puzzle--wrong .puzzle__text {
+  background: rgb(8 18 12 / 0.45);
+  border-color: rgb(42 140 180 / 0.45);
+  box-shadow: none;
+  color: rgb(227 238 232);
+}
+
+.puzzle--wrong .result--fail {
+  color: inherit;
+}
+
+.puzzle--wrong .puzzle__text h2,
+.puzzle--wrong .puzzle__number,
+.puzzle--wrong .puzzle__category {
+  color: rgb(120 196 224);
+}
+
+/* Les éléments de l'écran de fin arrivent l'un après l'autre. */
+@media (prefers-reduced-motion: no-preference) {
+  .puzzle--correct .puzzle__board,
+  .puzzle--wrong .puzzle__board,
+  .puzzle--correct .puzzle__text,
+  .puzzle--wrong .puzzle__text,
+  .puzzle--correct .puzzle__commands,
+  .puzzle--wrong .puzzle__commands {
+    animation: end-in 0.5s ease-out both;
+  }
+
+  .puzzle--correct .puzzle__text,
+  .puzzle--wrong .puzzle__text {
+    animation-delay: 0.25s;
+  }
+
+  .puzzle--correct .puzzle__commands,
+  .puzzle--wrong .puzzle__commands {
+    animation-delay: 0.5s;
+  }
+}
+
+@keyframes end-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
