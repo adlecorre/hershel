@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { assetRef, type Catalog } from '../../core/data.ts';
 import { music } from '../../core/music.ts';
 import type { JudgementSequence } from '../../core/schema.gen.ts';
-import { timeline } from './timeline.ts';
+import { JUDGEMENT_SPEED, timeline } from './timeline.ts';
 
 /** Les images de la séquence, décodées une fois (partagé entre écrans). */
 const decoded = new Map<string, Promise<void>>();
@@ -32,7 +32,7 @@ interface Props {
  * et une réplique du personnage. Sons et durées viennent des données (docs/judgement.md).
  * Une minuterie par image ; rien ne tourne une fois la carte affichée.
  */
-export function JudgementPlayer({ catalog, seq, label, speed = 1, run = 0 }: Props) {
+export function JudgementPlayer({ catalog, seq, label, speed = JUDGEMENT_SPEED, run = 0 }: Props) {
   const steps = useMemo(() => timeline(seq, speed), [seq, speed]);
   const urls = useMemo(
     () => steps.map((s) => (s.frame ? (assetRef(catalog, s.frame)?.src ?? '') : '')),
@@ -56,7 +56,8 @@ export function JudgementPlayer({ catalog, seq, label, speed = 1, run = 0 }: Pro
     if (!ready) return;
     const timers: number[] = [];
     if (seq.start) music.play(seq.start);
-    music.duck(seq.musicFade ?? 0);
+    // Tout le temps du jeu suit la même vitesse : la musique s'éteint avec l'animation.
+    music.duck((seq.musicFade ?? 0) / speed);
     let i = 0;
     const next = () => {
       setIndex(i);
@@ -66,7 +67,8 @@ export function JudgementPlayer({ catalog, seq, label, speed = 1, run = 0 }: Pro
       if (step.card) {
         const voices = seq.voices ?? [];
         const voice = voices[Math.floor(Math.random() * voices.length)];
-        if (voice) timers.push(window.setTimeout(() => music.play(voice), seq.voiceDelay ?? 0));
+        if (voice)
+          timers.push(window.setTimeout(() => music.play(voice), (seq.voiceDelay ?? 0) / speed));
         return;
       }
       i += 1;
@@ -77,7 +79,7 @@ export function JudgementPlayer({ catalog, seq, label, speed = 1, run = 0 }: Pro
       for (const t of timers) clearTimeout(t);
       music.unduck();
     };
-  }, [ready, run, steps, seq]);
+  }, [ready, run, steps, seq, speed]);
 
   const step = steps[index];
   return (

@@ -15,8 +15,8 @@ test('jugement : énigme 2 jugée par Layton, séquence puis carte CORRECT, Cont
   await expect(overlay).toBeVisible();
   // Sans paramètre 102 (PuzzleSolverLuke) : Layton, images « l ».
   await expect(overlay.locator('img').first()).toHaveAttribute('src', /judge_l\d+_bg/);
-  // ≈ 1,65 s plus tard : la carte.
-  await expect(overlay.getByRole('img', { name: 'CORRECT' })).toBeVisible({ timeout: 5000 });
+  // ≈ 3,9 s plus tard (vitesse × 0,42) : la carte.
+  await expect(overlay.getByRole('img', { name: 'CORRECT' })).toBeVisible({ timeout: 10_000 });
   await overlay.getByRole('button', { name: 'Continuer' }).click();
   await expect(overlay).toHaveCount(0);
   await expect(page.getByText('Correct !')).toBeVisible();
@@ -35,7 +35,7 @@ test('jugement : mauvaise réponse à l’énigme 9 (Luke), carte INCORRECT, Éc
 
   const overlay = page.getByRole('dialog', { name: 'Jugement de la réponse' });
   await expect(overlay.locator('img').first()).toHaveAttribute('src', /judge_r\d+_bg/);
-  await expect(overlay.getByRole('img', { name: 'INCORRECT' })).toBeVisible({ timeout: 5000 });
+  await expect(overlay.getByRole('img', { name: 'INCORRECT' })).toBeVisible({ timeout: 10_000 });
   await page.keyboard.press('Escape');
   await expect(overlay).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Réessayer' })).toBeVisible();

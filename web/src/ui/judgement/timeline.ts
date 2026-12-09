@@ -16,6 +16,13 @@ export interface Step {
   card?: boolean;
 }
 
+/**
+ * Vitesse du portage, réglée par l'utilisateur sur la page de test (entre × 0,40 et
+ * × 0,45 des trames à 60/s). Le jeu HD n'avance sans doute pas à 60 trames par seconde
+ * ici (30/s, plus le chargement de chaque image) : hypothèse, docs/judgement.md.
+ */
+export const JUDGEMENT_SPEED = 0.42;
+
 /** Étapes à jouer, carte comprise ; `speed` > 1 accélère (page de test). */
 export function timeline(seq: JudgementSequence, speed = 1): Step[] {
   const t = (ms: number) => Math.round(ms / speed);

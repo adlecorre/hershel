@@ -1492,6 +1492,18 @@ textarea {
   object-fit: contain;
 }
 
+/* Écran en largeur : les images, faites pour un téléphone en hauteur, auraient des bords
+   nets (pose finale, halo) qui trahissent le format. Leurs bords se fondent dans le noir :
+   le personnage sort de l'ombre, comme sous un projecteur. */
+@media (orientation: landscape) {
+  .judgement__frame {
+    mask-image:
+      linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
+      linear-gradient(to bottom, transparent, #000 10%);
+    mask-composite: intersect;
+  }
+}
+
 /* Chaque plan surgit du noir (luminosité du jeu : -16 à 0 en quelques trames). */
 .judgement__frame[data-fade] {
   animation: judgement-from-black linear both;

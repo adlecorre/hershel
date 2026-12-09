@@ -59,12 +59,19 @@ version HD : pas de voix pendant la délibération.
 (opcode 102, présent dans les paramètres de 70 énigmes). 101 n'apparaît dans aucune :
 Layton par défaut (hypothèse).
 
-Les durées choisies à l'œil avant (× 0,6 : 4,5 s avant la carte) sont abandonnées :
-le rythme du jeu, avec ses sons, les remplace.
+**Vitesse du portage : × 0,42.** À 60 trames/s, l'utilisateur a jugé la séquence trop
+rapide (09/12/2026) et l'a réglée entre × 0,40 et × 0,45 sur la page de test : soit environ
+3,9 s avant la carte. Toutes les durées du jeu suivent ce facteur (images, baisse de la
+musique, délai de la réplique) ; les sons restent calés sur leurs images. Hypothèse : le
+jeu HD avance ici à 30 trames/s, plus le temps de chargement de chaque image (une image
+plein écran par trame), ce qui donnerait un facteur proche de 0,4 à 0,5.
 
 ## Dans le site
 
-- Après Valider : écran noir plein écran, séquence, carte ; la réplique suit. Un clic,
+- Après Valider : écran noir plein écran, séquence, carte ; la réplique suit.
+- Écran en largeur : les images (faites pour un téléphone en hauteur) ont leurs bords
+  fondus dans le noir, sinon leurs bords nets trahissent le format. En hauteur : telles
+  quelles. Un clic,
   « Continuer » ou Échap ferme, et la musique revient.
 - Animations réduites (réglage du système) : pas de séquence (elle clignote), seulement
   le jingle de la pose et la réplique.

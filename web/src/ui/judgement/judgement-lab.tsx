@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { Catalog } from '../../core/data.ts';
 import { JudgementPlayer } from './player.tsx';
-import { duration, timeline } from './timeline.ts';
+import { duration, JUDGEMENT_SPEED, timeline } from './timeline.ts';
 
 const NAMES: Record<string, string> = { layton: 'Layton', luke: 'Luke' };
 type Outcome = 'correct' | 'wrong';
@@ -15,7 +15,7 @@ export function JudgementLab({ catalog }: { catalog: Catalog }) {
   const characters = Object.keys(judgement);
   const [character, setCharacter] = useState(characters[0] ?? '');
   const [outcome, setOutcome] = useState<Outcome>('correct');
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(JUDGEMENT_SPEED);
   const [run, setRun] = useState(0);
 
   const seq = judgement[character]?.[outcome];

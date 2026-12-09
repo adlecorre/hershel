@@ -11,7 +11,7 @@ import { CommandButton } from './command-button.tsx';
 import { DebugPanel } from './debug-panel.tsx';
 import { Hints } from './hints.tsx';
 import { decodeImage, JudgementPlayer } from './judgement/player.tsx';
-import { framesOf, soundsOf } from './judgement/timeline.ts';
+import { framesOf, JUDGEMENT_SPEED, soundsOf } from './judgement/timeline.ts';
 import { Memo } from './memo.tsx';
 import { Widgets } from './widgets.tsx';
 
@@ -94,7 +94,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
     const pose = seq.steps.find((s) => s.sound)?.sound;
     if (pose) music.play(pose);
     const voice = seq.voices?.[Math.floor(Math.random() * seq.voices.length)];
-    if (voice) setTimeout(() => music.play(voice), seq.voiceDelay ?? 0);
+    if (voice) setTimeout(() => music.play(voice), (seq.voiceDelay ?? 0) / JUDGEMENT_SPEED);
   };
   // submit est capturé au montage du plugin : il lit le jugement par une ref.
   const judgeRef = useRef(judge);
