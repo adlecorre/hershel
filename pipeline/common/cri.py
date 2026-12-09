@@ -189,8 +189,9 @@ def _commands(b: bytes | None) -> list[tuple[int, bytes]]:
     return out
 
 
-def acb_tracks(acb: bytes, awb: bytes) -> dict[str, Track]:
-    """Pistes d'un .acb (avec leur .awb) par nom de cue.
+def acb_tracks(acb: bytes, awb: bytes | None = None) -> dict[str, Track]:
+    """Pistes d'un .acb par nom de cue. Sans `awb`, l'archive est celle intégrée à l'acb
+    (colonne AwbFile) : c'est le cas des bruitages et des voix, courts et chargés en mémoire.
 
     Chaîne : CueName -> Sequence -> Track -> TrackEvent (commande 0x07D0 « synthé ») ->
     Synth.ReferenceItems (type 1 = forme d'onde) -> Waveform -> flux de l'AWB. Une cue
@@ -208,7 +209,9 @@ def acb_tracks(acb: bytes, awb: bytes) -> dict[str, Track]:
         table("WaveformTable"),
         table("WaveformExtensionDataTable"),
     )
-    files = read_afs2(awb).files
+    embedded = head.get("AwbFile")
+    source = awb if awb is not None else embedded if isinstance(embedded, bytes) else b""
+    files = read_afs2(source).files if source else {}
     out: dict[str, Track] = {}
     for row in table("CueNameTable"):
         waveforms: list[int] = []

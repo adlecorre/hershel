@@ -55,3 +55,11 @@ def test_musique_du_jeu(apk: zipfile.ZipFile) -> None:
     assert hca_info(puzzle.stream).loop_blocks == (189, 2439)
     menu = tracks["BGM_009"]
     assert menu.loop is None and menu.delay == 128 and menu.samples == 6230735
+
+
+def test_bruitages_awb_integre(apk: zipfile.ZipFile) -> None:
+    # se.acb n'a pas de .awb à côté : l'archive est dans la colonne AwbFile.
+    se = acb_tracks(apk.read("assets/data/sound/se.acb"))
+    assert len(se) >= 140 and all(t.rate == 48000 for t in se.values())
+    voices = acb_tracks(apk.read("assets/data-EU/sound/sp.acb"))
+    assert "SP_000" in voices
