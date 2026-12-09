@@ -20,9 +20,15 @@ describe('rideaux en pixel art', () => {
     const buf = new Uint32Array(L.w * L.h);
     const time = (openness: number) => {
       for (let i = 0; i < 20; i++) draw(buf, L, i / 15, openness);
-      const t = performance.now();
-      for (let i = 0; i < 200; i++) draw(buf, L, i / 15, openness);
-      return (performance.now() - t) / 200;
+      // Meilleure de 5 séries : le minimum mesure le dessin, pas la charge de la machine
+      // (les tests tournent en parallèle).
+      let best = Infinity;
+      for (let run = 0; run < 5; run++) {
+        const t = performance.now();
+        for (let i = 0; i < 40; i++) draw(buf, L, i / 15, openness);
+        best = Math.min(best, (performance.now() - t) / 40);
+      }
+      return best;
     };
     // Mesuré (456×256) : ouvert 1,3 ms, fermé 7,3 ms. Budget d'une image à 60 i/s : 16 ms.
     expect(time(1)).toBeLessThan(8);

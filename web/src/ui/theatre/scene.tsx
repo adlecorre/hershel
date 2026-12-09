@@ -58,7 +58,7 @@ function Hanging({
   );
 }
 
-/** Bouton monté sur une tige, comme une marionnette tenue par en dessous. */
+/** Planche de bois qui flotte doucement, comme le logo. */
 function PuppetButton({
   href,
   children,
@@ -73,7 +73,6 @@ function PuppetButton({
   return (
     <a class="puppet-button" href={href} onClick={onClick} style={{ '--sway-seed': sway }}>
       <span class="puppet-button__plank">{children}</span>
-      <span class="puppet-button__rod" aria-hidden="true" />
     </a>
   );
 }
