@@ -4,7 +4,7 @@
  * Les images du jeu se lisent ainsi : chaque plan (personnage petit, moyen, grand)
  * fait 3 images, floue → intermédiaire → nette, comme un zoom brusque ; la pose finale
  * en fait 4 ; la dernière image est la carte CORRECT / INCORRECT. Aucun fichier du jeu
- * ne donne les durées : elles sont choisies à l'œil et réglables.
+ * ne donne les durées : elles sont réglées à l'œil sur la page de test.
  */
 export interface Step {
   /** Nom logique de l'image. */
@@ -14,11 +14,13 @@ export interface Step {
   card?: boolean;
 }
 
+// Réglé par l'utilisateur sur la page de test : vitesse × 0,6 des premières valeurs
+// (60 / 60 / 420 / 900 ms), arrondies.
 export const TIMING = {
-  blur: 60,
-  between: 60,
-  hold: 420,
-  finalHold: 900,
+  blur: 100,
+  between: 100,
+  hold: 700,
+  finalHold: 1500,
 } as const;
 
 const FINAL_POSE = 4;

@@ -33,11 +33,14 @@ est dans le code compilé). L'ordre est déduit des images :
 
 Réussite : 3 plans + pose + carte. Échec : 1 plan + pose + carte.
 
-Durées choisies à l'œil, réglables dans `web/src/ui/judgement/timeline.ts` :
-floue 60 ms, intermédiaire 60 ms, nette 420 ms, pose 3 × 60 ms puis 900 ms.
-Soit 2,70 s avant la carte en réussite, 1,68 s en échec.
+Durées réglées à l'œil sur la page de test (`web/src/ui/judgement/timeline.ts`).
+Première proposition : floue 60 ms, intermédiaire 60 ms, nette 420 ms, pose
+3 × 60 ms puis 900 ms. L'utilisateur l'a jugée trop rapide ; vitesse retenue
+× 0,6 (2026-12-10) : floue 100 ms, intermédiaire 100 ms, nette 700 ms, pose
+3 × 100 ms puis 1 500 ms. Soit 4,50 s avant la carte en réussite, 2,70 s en échec.
 
-À vérifier contre une capture du jeu ; à régler sur la page de test.
+À confirmer avec le son : le jugement est accompagné d'un jingle et de la voix de
+Layton ou de Luke, à retrouver dans l'APK (`se.acb` ou voix) avant de le brancher.
 
 ## Page de test
 
@@ -48,5 +51,5 @@ lecture ; une minuterie par image, rien ne tourne une fois la carte affichée.
 ## Reste à faire
 
 - Brancher la séquence sur la validation des énigmes.
-- Couper la musique à la validation et jouer le jingle du jeu (`se.acb` ?), comme dans
-  l'original.
+- Couper la musique à la validation, jouer le jingle et la voix du personnage, comme
+  dans l'original : le rythme définitif se règle avec le son.

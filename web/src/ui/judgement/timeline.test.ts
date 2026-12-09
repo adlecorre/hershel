@@ -23,11 +23,12 @@ describe.skipIf(!judgement)('séquence de jugement (données réelles)', () => {
     expect(holds).toBe(3);
     const wrong = timeline(judgement?.layton?.wrong ?? []);
     expect(wrong.filter((s) => s.ms === TIMING.hold).length).toBe(1);
-    // ~2,7 s jusqu'à la carte en réussite, ~1,7 s en échec.
+    // 4,5 s jusqu'à la carte en réussite, 2,7 s en échec.
     expect(duration(correct)).toBe(
       3 * (TIMING.blur + TIMING.between + TIMING.hold) + 3 * TIMING.blur + TIMING.finalHold,
     );
-    expect(duration(wrong)).toBeLessThan(duration(correct));
+    expect(duration(correct)).toBe(4500);
+    expect(duration(wrong)).toBe(2700);
   });
 });
 
