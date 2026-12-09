@@ -47,7 +47,12 @@ export function TapEffect({ catalog }: { catalog: Catalog }) {
       step();
     };
     addEventListener('pointerdown', onDown, { passive: true });
-    return () => removeEventListener('pointerdown', onDown);
+    // Signal « à l'écoute » : l'effet s'installe après l'affichage (utile aux tests).
+    root.dataset.ready = '';
+    return () => {
+      removeEventListener('pointerdown', onDown);
+      delete root.dataset.ready;
+    };
   }, [sheet?.src, sprites]);
 
   if (!sheet || !sprites) return null;

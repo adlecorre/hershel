@@ -68,7 +68,8 @@ test.describe('avec les animations', () => {
 
   test('un clic fait naître les anneaux du jeu, qui s’effacent seuls', async ({ page }) => {
     await page.goto('/#/');
-    await expect(page.locator('.tap-layer')).toBeAttached();
+    // Le calque est prêt quand son écouteur est posé (après l'affichage).
+    await expect(page.locator('.tap-layer[data-ready]')).toBeAttached();
     // L'effet ne dure que quelques images : on note son apparition plutôt que de la guetter.
     const seen = page.evaluate(
       () =>

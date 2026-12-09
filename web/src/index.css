@@ -1257,3 +1257,23 @@ textarea {
     transform: scale(0.9);
   }
 }
+
+/* Pendant une énigme : on manipule, on ne sélectionne pas. Pas de surlignage du texte
+   en glissant, pas d'image « fantôme » au glisser, pas de halo gris au toucher. Les
+   champs de saisie restent sélectionnables. */
+.puzzle {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.puzzle img {
+  -webkit-user-drag: none;
+}
+
+.puzzle input,
+.puzzle textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
