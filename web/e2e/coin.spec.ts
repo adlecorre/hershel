@@ -27,7 +27,15 @@ test('Coin : énigme 9, retourner le triangle en déplaçant ses trois sommets',
   // Sommets (pièces 1, 2, 3) vers les places vides de la figure (y du paramètre − 17).
   await dragCoin(page, 1, 364, 359);
   await dragCoin(page, 2, 274, 209);
-  await dragCoin(page, 3, 454, 209);
+  // La 3e au toucher : choisir la pièce, puis l'endroit. Aucune place n'est suggérée.
+  await page.getByRole('button', { name: 'Pièce 3', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Place/ })).toHaveCount(0);
+  const stage = await page.locator('.stage').boundingBox();
+  if (!stage) throw new Error('scène absente');
+  await page.mouse.click(
+    stage.x + ((454 + 22.5 + 9) / 768) * stage.width,
+    stage.y + ((209 + 22.5 - 7) / 568) * stage.height,
+  );
   await expect(count).toHaveText('Pièces déplacées : 3 / 3');
 
   // Une 4e pièce ne peut plus bouger.

@@ -24,8 +24,12 @@ d'exemple en haut), inutilisable pour caler les positions.
   pièces encore déplaçables reprend les chiffres `ani/matchnum`, au même endroit.
 
 ## Choix du portage
-- Glisser une pièce ; au dépôt, elle s'aimante (30 px) à une place libre : sa place de
-  départ ou une place de la figure. Ailleurs, elle reste où on la lâche.
-- Toucher une pièce la choisit et montre les places libres : toucher une place l'y pose
-  (clavier, écran tactile).
+- Comme pour Match, **rien n'indique la figure** : une aide qui attire vers les bonnes
+  places donnerait la réponse (décidé avec l'utilisateur, 09/12/2026).
+- Glisser une pièce : elle reste où on la lâche. Lâchée à moins de 25 px de sa place de
+  départ, elle y revient (annuler un déplacement sans viser au pixel).
+- Toucher une pièce la choisit, puis toucher la scène l'y pose (écran tactile). Au
+  clavier : les flèches déplacent la pièce de 5 px (1 px avec Maj), Échap la relâche.
+- Jugement : chaque place de la figure a une pièce à moins de 20 px. Les places voisines
+  sont à 45 px : une pièce n'en couvre jamais deux.
 - Au-delà de 3 pièces déplacées, une pièce encore à sa place ne bouge plus (message).

@@ -1197,8 +1197,16 @@ textarea {
 }
 
 /* Coin : pièces à déplacer */
-.coin__piece,
-.coin__spot {
+.coin {
+  position: absolute;
+  inset: 0;
+}
+
+.coin--placing {
+  cursor: var(--cursor-hand);
+}
+
+.coin__piece {
   position: absolute;
   padding: 0;
   border: 0;
@@ -1227,13 +1235,7 @@ textarea {
   box-shadow: 0 0 0 3px var(--accent);
 }
 
-.coin__spot {
-  cursor: var(--cursor-hand);
-  box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.25);
-}
-
-.coin__piece:focus-visible,
-.coin__spot:focus-visible {
+.coin__piece:focus-visible {
   outline: 3px dashed var(--ink);
   outline-offset: 2px;
 }

@@ -22,6 +22,16 @@ const SIZE = 45;
 const COUNTER = { x: 168, y: 420, size: 50 };
 const CLICK_SLOP = 5;
 const SAME = 0.5;
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+const clamp = (x: number, y: number): Point => ({
+  x: Math.min(Math.max(x, 0), STAGE_WIDTH - SIZE),
+  y: Math.min(Math.max(y, 0), STAGE_HEIGHT - SIZE),
+});
 
 type Art = { sheet: AssetRef | undefined; sprites: SpriteSheet | undefined };
 
@@ -42,23 +52,21 @@ interface ViewProps {
   onDown: (i: number, e: PointerEvent) => void;
   onMove: (e: PointerEvent) => void;
   onUp: () => void;
-  onSpot: (p: Point) => void;
+  onBoard: (e: PointerEvent) => void;
+  onKey: (i: number, e: KeyboardEvent) => void;
 }
 
 function CoinView({ def, pos, selected, drag, coins, digits, ...on }: ViewProps) {
   const remaining = Math.max(0, def.moves - movedCount(def, pos));
-  const own = selected === null ? undefined : def.start[selected];
-  // Places proposées à la pièce choisie : sa place de départ et celles de la figure, libres.
-  const spots =
-    selected === null
-      ? []
-      : [...(own ? [own] : []), ...def.targets].filter(
-          (s, k, all) =>
-            all.findIndex((o) => o.x === s.x && o.y === s.y) === k &&
-            !pos.some((q, j) => j !== selected && Math.hypot(q.x - s.x, q.y - s.y) <= SAME),
-        );
   return (
-    <div class="coin" role="group" aria-label="Pièces">
+    <div
+      class={`coin${selected === null ? '' : ' coin--placing'}`}
+      role="group"
+      aria-label="Pièces : toucher une pièce puis l’endroit où la poser, ou la déplacer avec les flèches"
+      onPointerDown={(e) => {
+        if (e.target === e.currentTarget) on.onBoard(e);
+      }}
+    >
       <div
         class="coin__counter"
         aria-hidden="true"
@@ -67,16 +75,6 @@ function CoinView({ def, pos, selected, drag, coins, digits, ...on }: ViewProps)
           ...style(digits, String(remaining)),
         }}
       />
-      {spots.map((s, k) => (
-        <button
-          key={`spot-${s.x}-${s.y}`}
-          type="button"
-          class="coin__spot"
-          aria-label={`Place ${k + 1}`}
-          style={percentBox(s.x, s.y, SIZE, SIZE)}
-          onClick={() => on.onSpot(s)}
-        />
-      ))}
       {pos.map((p, i) => {
         const at = drag?.coin === i ? drag : p;
         const start = def.start[i];
@@ -98,6 +96,7 @@ function CoinView({ def, pos, selected, drag, coins, digits, ...on }: ViewProps)
             }}
             onPointerUp={on.onUp}
             onPointerCancel={on.onUp}
+            onKeyDown={(e) => on.onKey(i, e)}
           />
         );
       })}
@@ -184,8 +183,7 @@ export const mechanic: Mechanic = {
             if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) < CLICK_SLOP) return;
             drag = {
               ...drag,
-              x: Math.min(Math.max(x, 0), STAGE_WIDTH - SIZE),
-              y: Math.min(Math.max(y, 0), STAGE_HEIGHT - SIZE),
+              ...clamp(x, y),
               moved: true,
             };
             draw();
@@ -196,15 +194,36 @@ export const mechanic: Mechanic = {
             drag = null;
             if (!d.moved) selected = selected === d.coin ? null : d.coin;
             else {
-              setPos(d.coin, snap(def, pos, d.coin, d));
+              setPos(d.coin, snap(def, d.coin, d));
               selected = null;
             }
             draw();
           }}
-          onSpot={(p) => {
+          onBoard={(e) => {
             if (selected === null) return;
-            setPos(selected, { ...p });
+            const p = toStage(e);
+            setPos(selected, snap(def, selected, clamp(p.x - SIZE / 2, p.y - SIZE / 2)));
             selected = null;
+            draw();
+          }}
+          onKey={(i, e) => {
+            const step = e.shiftKey ? 1 : 5;
+            const d = ARROWS[e.key];
+            if (e.key === 'Escape' && selected !== null) {
+              selected = null;
+              draw();
+              return;
+            }
+            if (!d) return;
+            e.preventDefault();
+            const at = pos[i];
+            if (!at || !mayTouch(i)) {
+              draw();
+              return;
+            }
+            message = '';
+            selected = i;
+            setPos(i, clamp(at.x + d[0] * step, at.y + d[1] * step));
             draw();
           }}
         />,

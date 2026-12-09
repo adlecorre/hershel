@@ -24,8 +24,17 @@ export interface CoinDef {
 
 export type Positions = readonly Point[];
 
-/** Aimantation au dépôt vers une place libre (départ ou figure), et tolérance du jugement. */
-export const SNAP = 30;
+/**
+ * Retour aimanté à la place de départ de la pièce (annuler un déplacement sans viser au
+ * pixel). Aucune aimantation vers la figure : elle donnerait la réponse.
+ */
+export const SNAP_HOME = 25;
+/**
+ * Tolérance du jugement : distance maximale entre une pièce et une place de la figure.
+ * 20 px pour des pièces de 45 px : assez pour un placement à la main, et moins que la
+ * demi-distance entre deux places voisines (≈ 22 px) : une pièce n'en couvre qu'une.
+ */
+export const TOLERANCE = 20;
 const SAME = 0.5;
 
 const num = (v: unknown): number => (typeof v === 'number' ? v : 0);
@@ -51,16 +60,10 @@ export function movedCount(def: CoinDef, pos: Positions): number {
   }).length;
 }
 
-/** Place la plus proche, libre, parmi le départ de la pièce et les places de la figure. */
-export function snap(def: CoinDef, pos: Positions, i: number, p: Point): Point {
+/** Lâchée près de sa place de départ, la pièce y revient ; ailleurs, elle reste où on la pose. */
+export function snap(def: CoinDef, i: number, p: Point): Point {
   const own = def.start[i];
-  const spots = own ? [own, ...def.targets] : def.targets;
-  const free = spots.filter((s) => !pos.some((q, j) => j !== i && dist(q, s) <= SAME));
-  const best = free.reduce<Point | null>(
-    (b, s) => (dist(p, s) <= SNAP && (!b || dist(p, s) < dist(p, b)) ? s : b),
-    null,
-  );
-  return best ? { ...best } : p;
+  return own && dist(p, own) <= SNAP_HOME ? { ...own } : p;
 }
 
 /** Juste : chaque place de la figure porte une pièce. Rien bougé : pas de réponse. */
@@ -68,7 +71,7 @@ export function checkCoin(def: CoinDef, pos: Positions): boolean | null {
   const moved = movedCount(def, pos);
   if (moved === 0) return null;
   if (moved > def.moves) return false;
-  return def.targets.every((t) => pos.some((p) => dist(p, t) <= SNAP / 2));
+  return def.targets.every((t) => pos.some((p) => dist(p, t) <= TOLERANCE));
 }
 
 /** Mode débug : les pièces hors de la figure vont aux places restées vides. */
