@@ -13,8 +13,8 @@
 }
 
 :root {
-  --curtain-w: clamp(22px, 7vw, 120px);
-  --valance-h: clamp(34px, 9vh, 96px);
+  --curtain-w: clamp(26px, 8.5vw, 140px);
+  --valance-h: clamp(40px, 12vh, 120px);
   /* Marge du bas de la scène (le plancher a été retiré). */
   --stage-bottom: clamp(24px, 8vh, 72px);
   --velvet-dark: #4d0812;

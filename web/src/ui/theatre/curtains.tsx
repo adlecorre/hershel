@@ -6,8 +6,13 @@ import { useEffect, useRef } from 'preact/hooks';
  * L'image est calculée en basse résolution (1 pixel pour ~4 pixels d'écran), puis agrandie
  * sans lissage. Chaque pixel de tissu reçoit une teinte d'une petite palette, choisie par
  * l'éclairage des plis et un tramage ordonné (matrice de Bayer) : le rendu « pixel art »
- * vient de là. Les plis ondulent, le bord intérieur flotte, d'autant plus qu'on descend
- * (le tissu est tenu en haut), et un souffle lent module le tout.
+ * vient de là.
+ *
+ * Trois couches, du fond vers l'avant : un second rideau droit dans l'ombre ; les rideaux
+ * de devant, noués par une embrasse dorée (silhouette en sablier, plis qui se resserrent
+ * au nœud et s'ouvrent en éventail dessous) ; un lambrequin de deux rangées de festons
+ * en U, frangés d'or, avec une rosette à chaque attache. Fermés, les rideaux se dénouent
+ * et tombent droit. Le bas flotte, et un souffle lent module le tout.
  *
  * Coût : 15 images/s au repos (le rythme du pixel art animé), 60 pendant l'ouverture ou la
  * fermeture ; arrêt quand l'onglet est caché ; image fixe si l'utilisateur réduit les
@@ -48,9 +53,11 @@ interface Layout {
   px: number;
   w: number;
   h: number;
-  /** Largeur d'un rideau ouvert, hauteur du lambrequin (pixels du canvas). */
+  /** Emprise d'un rideau ouvert (bas évasé), hauteur du lambrequin (pixels du canvas). */
   open: number;
   valance: number;
+  /** Hauteur de l'embrasse qui retient le rideau ouvert. */
+  tie: number;
 }
 
 export function layoutFor(width: number, height: number): Layout {
@@ -59,47 +66,86 @@ export function layoutFor(width: number, height: number): Layout {
   const w = Math.ceil(width / px);
   const h = Math.ceil(height / px);
   // Mêmes bornes que --curtain-w et --valance-h (theatre.css).
-  const open = clamp(width * 0.07, 22, 120) / px;
-  const valance = clamp(height * 0.09, 34, 96) / px;
-  return { px, w, h, open, valance };
+  const open = clamp(width * 0.085, 26, 140) / px;
+  const valance = clamp(height * 0.12, 40, 120) / px;
+  return { px, w, h, open, valance, tie: h * 0.6 };
+}
+
+/**
+ * Largeur d'un rideau à la hauteur y. Ouvert, il est noué par l'embrasse : large en
+ * haut, pincé au nœud, évasé vers le bas (silhouette en sablier). Fermé, il tombe droit.
+ */
+export function drapeWidth(L: Layout, y: number, openness: number): number {
+  const closed = L.w / 2 + 2;
+  const top = L.valance * 0.4;
+  const waist = L.open * 0.42;
+  let open: number;
+  if (y < L.tie) {
+    const s = clamp((y - top) / (L.tie - top), 0, 1);
+    open = waist + (L.open * 1.5 - waist) * (1 - s) ** 1.5;
+  } else {
+    const s = clamp((y - L.tie) / (L.h - L.tie), 0, 1);
+    open = waist + (L.open * 1.2 - waist) * (1 - (1 - s) ** 2);
+  }
+  return closed + (open - closed) * openness;
 }
 
 export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
-  const { w, h } = L;
+  const { w, h, tie } = L;
   buf.fill(0);
   const gust = 0.65 + 0.35 * Math.sin(t * 0.23) * Math.sin(t * 0.071 + 1);
-  const width = L.open + (w / 2 + 2 - L.open) * (1 - openness);
-  // Largeur d'un pli (pixels du canvas) : 16 rideau fermé, 7 rideau tiré (le tissu se
-  // resserre, mais un pli reste assez large pour se lire).
-  const foldWidth = 9 + 12 * (1 - openness);
+  const top = Math.floor(L.valance * 0.4);
+  // Nombre de plis d'un rideau : peu et larges une fois noué, plus nombreux déplié.
+  const folds = 4 + 5 * (1 - openness);
+  // L'embrasse ne se noue qu'une fois le rideau presque ouvert.
+  const tied = clamp((openness - 0.88) / 0.12, 0, 1);
 
-  for (let y = Math.floor(L.valance * 0.6); y < h; y++) {
+  // 1. Fond : second rideau, droit et dans l'ombre, visible sous la taille du rideau noué.
+  const back = L.open * 0.75 * openness;
+  for (let y = top; y < h; y++) {
+    for (const side of [0, 1] as const) {
+      for (let i = 0; i < back; i++) {
+        const fold = 0.5 + 0.5 * Math.cos((2 * Math.PI * i) / 11 + side);
+        const x = side === 0 ? i : w - 1 - i;
+        buf[y * w + x] = pick(VELVET_PX, 0.02 + 0.24 * fold * (1 - 0.3 * (y / h)), x, y);
+      }
+    }
+  }
+
+  // 2. Rideaux de devant : les plis suivent la silhouette (coordonnée relative u),
+  // ils se resserrent au nœud et s'ouvrent en éventail dessous.
+  for (let y = top; y < h; y++) {
     const v = y / h;
-    const free = v ** 1.4; // le bas flotte, le haut est tenu
+    const below = clamp((y - tie) / (h - tie), 0, 1);
+    // Le bas flotte ; noué, seul ce qui pend sous l'embrasse bouge vraiment.
+    const free = openness * (0.15 + below) + (1 - openness) * v ** 1.4;
+    // Pincement : ombre autour du nœud.
+    const pinch = 1 - 0.4 * tied * Math.exp(-(((y - tie) / (h * 0.05)) ** 2));
+    const under = 1 - 0.4 * Math.max(0, 1 - (y - L.valance) / (h * 0.12));
+    const shade = pinch * under * (1 - 0.25 * v * v);
     for (const side of [0, 1] as const) {
       const ph = side * 2.1;
       const wave =
         gust *
-        (1 + 3.2 * free) *
+        (0.6 + 3 * free) *
         (Math.sin(2 * Math.PI * (t * 0.31 + v * 1.25) + ph) +
           0.45 * Math.sin(2 * Math.PI * (t * 0.17 - v * 2.6) + ph * 1.7));
-      // Ouvert, le rideau est retenu : son bord s'évase légèrement vers le bas.
-      const edge = Math.round(width + wave + openness * 2.5 * Math.sin(Math.PI * v));
+      const width = drapeWidth(L, y, openness) + wave;
+      const edge = Math.round(width);
+      const sway = free * 0.25 * Math.sin(2 * Math.PI * (t * 0.27 + v * 1.1) + ph);
       for (let i = 0; i < edge && i < w; i++) {
-        // Les plis partent du bord extérieur (fixe) : ils glissent avec le bord intérieur.
-        const sway = (0.35 + free) * 1.3 * Math.sin(2 * Math.PI * (t * 0.27 + v * 1.1) + ph);
-        const fold = 0.5 + 0.5 * Math.cos(2 * Math.PI * (i / foldWidth) + sway);
-        // Ombre sous le lambrequin, en bas, et le long du bord intérieur.
-        const shade = 1 - 0.35 * Math.max(0, 1 - (y - L.valance) / (h * 0.12)) - 0.25 * v * v;
+        const u = i / width;
+        const fold = 0.5 + 0.5 * Math.cos(2 * Math.PI * (u * folds + sway));
+        // Arêtes plus franches que les creux : le velours accroche la lumière.
+        const light = (0.08 + 0.85 * fold ** 1.4) * shade;
         const rim = 1 - 0.3 * clamp(1 - (edge - i) / 3, 0, 1);
         const x = side === 0 ? i : w - 1 - i;
         let c: number;
         if (i === edge - 1) c = OUTLINE_PX;
-        else if (i === edge - 2) c = pick(GOLD_PX, 0.55 + 0.4 * fold, x, y);
-        else c = pick(VELVET_PX, fold * 0.85 * shade * rim + 0.08, x, y);
+        else if (i === edge - 2) c = pick(GOLD_PX, 0.5 + 0.4 * fold, x, y);
+        else c = pick(VELVET_PX, light * rim + 0.06, x, y);
         buf[y * w + x] = c;
       }
-      // Ombre portée du rideau sur la scène.
       for (let k = 0; k < 2; k++) {
         const i = edge + k;
         if (i >= w / 2) break;
@@ -109,26 +155,95 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
     }
   }
 
-  // Lambrequin : festons qui ondulent à peine, liseré doré.
-  const scallop = 18;
-  const depth = 4;
-  for (let x = 0; x < w; x++) {
-    const s = ((x % scallop) + 0.5) / scallop - 0.5;
-    const bottom =
-      L.valance +
-      depth * Math.sqrt(Math.max(0, 1 - 4 * s * s)) +
-      0.6 * Math.sin(2 * Math.PI * (t * 0.4 + x / 90));
-    const fold = 0.5 + 0.5 * Math.cos(2 * Math.PI * s);
-    for (let y = 0; y < bottom && y < h; y++) {
-      const v = y / Math.max(bottom, 1);
-      let c: number;
-      if (y >= bottom - 1) c = OUTLINE_PX;
-      else if (Math.abs(y - (L.valance - 2.5)) < 1) c = pick(GOLD_PX, 0.6 + 0.35 * fold, x, y);
-      else c = pick(VELVET_PX, (0.25 + 0.6 * fold) * (0.55 + 0.45 * v), x, y);
-      buf[y * w + x] = c;
+  // 3. Embrasses : cordon doré torsadé autour de la taille, gland qui pend.
+  if (tied > 0) {
+    const tassel = Math.max(9, Math.round(h * 0.075));
+    for (const side of [0, 1] as const) {
+      const span = Math.round(drapeWidth(L, tie, openness));
+      const sway = Math.round(0.8 * Math.sin(t * 1.3 + side));
+      for (let dy = -3; dy <= 1; dy++) {
+        const y = Math.round(tie) + dy;
+        for (let i = 0; i <= span + 1 && i < w; i++) {
+          const x = side === 0 ? i : w - 1 - i;
+          const twist = ((i + dy * 2 + 8) % 4) / 3;
+          buf[y * w + x] =
+            dy === -3 || dy === 1 ? OUTLINE_PX : pick(GOLD_PX, 0.35 + 0.6 * twist * tied, x, y);
+        }
+      }
+      for (let k = 0; k < tassel; k++) {
+        const y = Math.round(tie) + 2 + k;
+        // Gland : nœud rond puis franges qui s'élargissent.
+        const half = k < 3 ? 1 + (k === 1 ? 1 : 0) : Math.min(4, 1 + Math.floor((k - 3) / 2));
+        for (let d = -half - 1; d <= half + 1; d++) {
+          const i = span + d + (k > 2 ? sway : 0);
+          if (i < 0 || i >= w / 2 || y >= h) continue;
+          const x = side === 0 ? i : w - 1 - i;
+          const edgePx = Math.abs(d) === half + 1;
+          buf[y * w + x] = edgePx
+            ? OUTLINE_PX
+            : pick(GOLD_PX, k < 3 ? 0.95 - 0.2 * k : 0.3 + 0.55 * ((d + 8) & 1), x, y);
+        }
+      }
     }
-    for (let y = Math.ceil(bottom); y < bottom + 2 && y < h; y++) {
-      if (buf[y * w + x] === 0) buf[y * w + x] = SHADOW_PX;
+  }
+
+  // 4. Lambrequin : deux rangées de festons en U qui se chevauchent ; les plis suivent
+  // la courbe, le tissu est froncé (sombre) aux attaches. Frange et rosettes dorées.
+  const V = L.valance;
+  const S = w / Math.max(2, Math.round(w / 220));
+  const rows = [
+    { offset: S / 2, junction: 0.45 * V, dip: 0.55 * V, dark: 0.6, front: false },
+    { offset: 0, junction: 0.28 * V, dip: 0.7 * V, dark: 1, front: true },
+  ];
+  for (const row of rows) {
+    for (let x = 0; x < w; x++) {
+      const p = (x - row.offset) / S;
+      const s = p - Math.floor(p);
+      const arc = Math.sin(Math.PI * s);
+      const bottom =
+        row.junction + row.dip * arc + 0.5 * Math.sin(2 * Math.PI * (t * 0.4 + x / 90));
+      const gather = 0.4 + 0.6 * arc ** 0.6;
+      for (let y = 0; y < bottom && y < h; y++) {
+        const vv = y / bottom;
+        const band = 0.5 + 0.5 * Math.cos(2 * Math.PI * (vv * 2.6 - 0.1));
+        let c: number;
+        if (y >= bottom - 1) c = OUTLINE_PX;
+        else if (row.front && y >= bottom - 3) c = pick(GOLD_PX, 0.45 + 0.45 * band, x, y);
+        else
+          c = pick(
+            VELVET_PX,
+            (0.1 + 0.8 * band ** 1.3) * gather * row.dark * (0.6 + 0.4 * vv) + 0.05,
+            x,
+            y,
+          );
+        buf[y * w + x] = c;
+      }
+      const end = Math.ceil(bottom);
+      if (row.front) {
+        // Frange : un fil doré sur deux, ombre portée dessous.
+        for (let y = end; y < end + 3 && y < h; y++) {
+          buf[y * w + x] = (x & 1) === 0 ? pick(GOLD_PX, 0.75 - 0.2 * (y - end), x, y) : SHADOW_PX;
+        }
+        for (let y = end + 3; y < end + 5 && y < h; y++) {
+          if (buf[y * w + x] === 0) buf[y * w + x] = SHADOW_PX;
+        }
+      }
+    }
+  }
+  // Rosettes aux attaches des festons de devant.
+  const r = Math.max(2, Math.round(V * 0.09));
+  for (let cx = 0; cx <= w + S; cx += S) {
+    const cy = Math.round(0.28 * V);
+    for (let dy = -r - 1; dy <= r + 1; dy++) {
+      for (let dx = -r - 1; dx <= r + 1; dx++) {
+        const x = Math.round(cx) + dx;
+        const y = cy + dy;
+        if (x < 0 || x >= w || y < 0 || y >= h) continue;
+        const d = Math.hypot(dx, dy);
+        if (d > r + 0.8) continue;
+        buf[y * w + x] =
+          d > r - 0.2 ? OUTLINE_PX : pick(GOLD_PX, 0.95 - 0.6 * ((dx + dy + r) / (2 * r)), x, y);
+      }
     }
   }
 }
