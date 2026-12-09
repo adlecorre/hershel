@@ -89,6 +89,7 @@ export function JudgementLab({ catalog }: { catalog: Catalog }) {
             catalog={catalog}
             seq={seq}
             label={outcome === 'correct' ? 'CORRECT' : 'INCORRECT'}
+            outcome={outcome}
             speed={speed}
             run={run}
           />

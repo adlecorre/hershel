@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { assetRef, type Catalog } from '../../core/data.ts';
 import { music } from '../../core/music.ts';
 import type { JudgementSequence } from '../../core/schema.gen.ts';
-import { JUDGEMENT_SPEED, timeline } from './timeline.ts';
+import { EndScene } from './end-scene.tsx';
+import { framesOf, JUDGEMENT_SPEED, timeline } from './timeline.ts';
 
 /** Les images de la séquence, décodées une fois (partagé entre écrans). */
 const decoded = new Map<string, Promise<void>>();
@@ -22,6 +23,7 @@ interface Props {
   seq: JudgementSequence;
   /** Texte de la carte pour les lecteurs d'écran (CORRECT / INCORRECT). */
   label: string;
+  outcome: 'correct' | 'wrong';
   speed?: number;
   /** Change pour rejouer (page de test). */
   run?: number;
@@ -40,6 +42,7 @@ export function JudgementPlayer({
   catalog,
   seq,
   label,
+  outcome,
   speed = JUDGEMENT_SPEED,
   run = 0,
   lead = 0,
@@ -49,6 +52,11 @@ export function JudgementPlayer({
   const urls = useMemo(
     () => steps.map((s) => (s.frame ? (assetRef(catalog, s.frame)?.src ?? '') : '')),
     [steps, catalog],
+  );
+  // À décoder avant de jouer : les images et la carte (découpée ou entière).
+  const all = useMemo(
+    () => framesOf(seq).map((name) => assetRef(catalog, name)?.src ?? ''),
+    [seq, catalog],
   );
   // Lu au moment voulu : un nouveau rappel ne relance pas la séquence.
   const cardRef = useRef(onCard);
@@ -61,11 +69,11 @@ export function JudgementPlayer({
     let alive = true;
     setReady(false);
     setIndex(-1);
-    Promise.all(urls.filter(Boolean).map(decodeImage)).then(() => alive && setReady(true));
+    Promise.all(all.filter(Boolean).map(decodeImage)).then(() => alive && setReady(true));
     return () => {
       alive = false;
     };
-  }, [urls]);
+  }, [all]);
 
   useEffect(() => {
     if (!ready) return;
@@ -111,12 +119,13 @@ export function JudgementPlayer({
       {prev?.frame && (
         <img key={`f${index - 1}`} class="judgement__frame" src={urls[index - 1]} alt="" />
       )}
-      {step?.frame && (
+      {step?.card && <EndScene catalog={catalog} seq={seq} label={label} outcome={outcome} />}
+      {step?.frame && !step.card && (
         <img
-          key={step.card ? 'card' : `f${index}`}
-          class={step.card ? 'judgement__card' : 'judgement__frame'}
+          key={`f${index}`}
+          class="judgement__frame"
           src={urls[index]}
-          alt={step.card ? label : ''}
+          alt=""
           style={
             step.fadeIn
               ? { animationDuration: `${step.fadeIn}ms` }

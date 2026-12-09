@@ -25,10 +25,10 @@ test('On Off : énigme 26, une valve de trop est fausse, les bonnes seules sont 
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.locator('.result--fail')).toBeVisible();
 
-  // « Réessayer » garde la tentative : il suffit de refermer la valve de trop.
+  // « Réessayer » recommence l'énigme à zéro : on n'ouvre que les bonnes valves.
   await retry(page);
-  await valve(extra).click();
   await expect(valve(extra)).toHaveAttribute('aria-pressed', 'false');
+  for (const n of good) await valve(n).click();
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.getByText('Correct !')).toBeVisible();
 });

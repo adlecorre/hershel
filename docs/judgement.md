@@ -68,15 +68,25 @@ plein écran par trame), ce qui donnerait un facteur proche de 0,4 à 0,5.
 
 ## Dans le site
 
-- Après Valider : écran noir plein écran, séquence, carte ; la réplique suit.
+- Après Valider : bruitage, fondu au noir (0,5 s), puis séquence et carte ; la réplique suit.
 - Écran en largeur : les images (faites pour un téléphone en hauteur) ont leurs bords
   fondus dans le noir, sinon leurs bords nets trahissent le format. En hauteur : telles
-  quelles.
-- Fin (idée de l'utilisateur, 10/12/2026) : à la carte, le noir autour prend sa couleur
-  (jaune vignetté pour CORRECT, bleu-vert sombre pour INCORRECT, relevés sur les cartes)
-  et la carte s'y fond. 2,2 s plus tard, le voile s'efface sur l'écran de fin aux mêmes
-  couleurs : image de fin (ou plateau figé), carte en tête du texte, texte du jeu, puis
-  les boutons (Quitter et Énigme suivante, ou Quitter et Réessayer), l'un après l'autre.
+  quelles. Les images se suivent en fondu bref (90 ms au plus).
+- Carte plein écran (10/12/2026) : la carte n'est pas affichée comme une image au milieu.
+  Le pipeline (`pipeline/games/curious_village/card.py`) la découpe en trois parties :
+  - le mot, détouré : l'alpha vient de la projection de chaque pixel entre la couleur du
+    fond et celle du mot ;
+  - la silhouette du village, doublée de son miroir pour se répéter sans couture ;
+  - les deux couleurs du fond (centre et bord).
+  Le site recompose la scène à la taille de l'écran : dégradé, village en bas, mot au
+  centre. La carte est la même pour Layton et Luke et dans toutes les langues.
+- Fin : 2,2 s après la carte, le voile disparaît d'un coup sur la page, qui montre la même
+  scène, donc sans saut visible. Le mot monte en tête, puis le contenu arrive en cascade :
+  - CORRECT : image de fin (ou plateau figé), texte de la solution, Quitter et Énigme
+    suivante ;
+  - INCORRECT : texte et boutons seulement (Quitter et Réessayer). L'énigme n'est montrée
+    que si le jeu a une image d'échec, que certains textes désignent par « ci-dessus ».
+  - Réessayer recommence l'énigme à zéro, comme une première ouverture.
   Un clic, « Continuer » ou Échap y passent tout de suite ; la musique revient.
 - Animations réduites (réglage du système) : pas de séquence (elle clignote), seulement
   le jingle de la pose et la réplique.

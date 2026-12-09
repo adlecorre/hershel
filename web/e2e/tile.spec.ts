@@ -35,8 +35,16 @@ test('Tile : énigme 99, glisser et poser au toucher, puis valider', async ({ pa
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.locator('.result--fail')).toBeVisible();
 
+  // « Réessayer » recommence l'énigme à zéro : on repose les quatre tuiles.
   await retry(page);
-  await dragTo(page, tile(3), slot(2)); // nouvel échange : retour à la bonne position
+  await expect(tile(1)).not.toHaveAccessibleName(/emplacement/);
+  for (const [t, at] of [
+    [1, 1],
+    [2, 3],
+    [3, 2],
+    [4, 4],
+  ] as const)
+    await dragTo(page, tile(t), slot(at));
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.getByText('Correct !')).toBeVisible();
 });

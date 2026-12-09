@@ -10,6 +10,7 @@ import type { Mechanic, MechanicInstance } from '../mechanics/types.ts';
 import { CommandButton } from './command-button.tsx';
 import { DebugPanel } from './debug-panel.tsx';
 import { Hints } from './hints.tsx';
+import { EndScene } from './judgement/end-scene.tsx';
 import { decodeImage, JudgementPlayer } from './judgement/player.tsx';
 import { framesOf, JUDGEMENT_SPEED, soundsOf } from './judgement/timeline.ts';
 import { Memo } from './memo.tsx';
@@ -24,8 +25,6 @@ type Outcome = 'correct' | 'wrong';
 const RESULT_DELAY_MS = 2200;
 /** Valider : fondu au noir avant la séquence (même durée qu'en CSS). */
 const LEAD_MS = 500;
-/** Fondu du voile noir vers l'écran de fin (même durée qu'en CSS). */
-const REVEAL_MS = 600;
 
 /** Animations réduites (réglage du système) : pas de séquence de jugement, qui clignote. */
 const reducedMotion = () =>
@@ -78,17 +77,20 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const judgements = catalog.game.judgement ?? {};
   const solver = puzzle?.solver ?? Object.keys(judgements)[0] ?? '';
   const judge = judgements[solver];
+  /** Séquence en cours (voile plein écran par-dessus la page). */
   const [judging, setJudging] = useState<Outcome | null>(null);
-  /** sequence : images ; card : la carte, le fond prend sa couleur ; reveal : fondu. */
-  const [judgeStage, setJudgeStage] = useState<'sequence' | 'card' | 'reveal'>('sequence');
+  /**
+   * Écran de fin installé : le mot quitte le centre, le contenu arrive. Avant, la page
+   * montre la carte seule, à l'identique du voile : le voile s'en va sans raccord visible.
+   */
+  const [settled, setSettled] = useState(false);
   const revealTimer = useRef(0);
   const closeJudging = useCallback(() => {
     clearTimeout(revealTimer.current);
-    setJudgeStage('reveal');
-    revealTimer.current = window.setTimeout(() => setJudging(null), REVEAL_MS);
+    setJudging(null);
+    setSettled(true);
   }, []);
   const onCard = useCallback(() => {
-    setJudgeStage('card');
     revealTimer.current = window.setTimeout(closeJudging, RESULT_DELAY_MS);
   }, [closeJudging]);
   useEffect(() => () => clearTimeout(revealTimer.current), []);
@@ -105,13 +107,14 @@ export function PuzzleScreen({ catalog, id }: Props) {
     const outcome: Outcome = result ? 'correct' : 'wrong';
     const seq = judgeRef.current?.[outcome];
     if (seq && !reducedMotion()) {
-      setJudgeStage('sequence');
+      setSettled(false);
       setJudging(outcome);
       // L'écran de fin se prépare derrière le voile, une fois l'écran noir.
       window.setTimeout(() => setPhase(ending), LEAD_MS);
       return;
     }
     setPhase(ending);
+    setSettled(true);
     if (!seq) return;
     // Sans animation : le jingle de la pose et la réplique seulement.
     const pose = seq.steps.find((s) => s.sound)?.sound;
@@ -205,19 +208,37 @@ export function PuzzleScreen({ catalog, id }: Props) {
     instanceRef.current?.reset();
     setNeedAnswer(false);
   };
+  /** Réessayer : l'énigme repart de zéro, comme à la première ouverture. */
+  const restart = () => {
+    reset();
+    setSettled(false);
+    setPhase('play');
+  };
   const playing = phase === 'play' && mech.status === 'ready';
   const hintCount = text.hints.length;
 
-  // Écran de fin aux couleurs de la carte du jeu (jaune CORRECT, bleu-vert INCORRECT).
-  const ended =
-    phase !== 'play' && judge ? ` puzzle--${phase === 'correct' ? 'correct' : 'wrong'}` : '';
-  const card =
-    phase !== 'play' && judge
-      ? assetRef(catalog, judge[phase === 'correct' ? 'correct' : 'wrong'].card)
-      : undefined;
+  // Écran de fin : la carte du jeu étendue à la page, puis l'image de fin, le texte et les
+  // boutons. En cas d'échec, pas d'image (sauf si le texte renvoie à l'image d'échec).
+  const outcome: Outcome = phase === 'correct' ? 'correct' : 'wrong';
+  const endSeq = phase !== 'play' ? judge?.[outcome] : undefined;
+  const hideBoard = endSeq && phase === 'fail' && !failure;
+  const endClass = endSeq
+    ? ` puzzle--end puzzle--end-${outcome}${settled ? ' puzzle--settled' : ''}${hideBoard ? ' puzzle--no-board' : ''}`
+    : '';
 
   return (
-    <article class={`puzzle${ended}`}>
+    <article class={`puzzle${endClass}`}>
+      {endSeq && (
+        <EndScene
+          catalog={catalog}
+          seq={endSeq}
+          label={outcome === 'correct' ? 'CORRECT' : 'INCORRECT'}
+          outcome={outcome}
+          settled={settled}
+          top={!hideBoard}
+          page
+        />
+      )}
       <nav class="puzzle__nav" aria-label="Énigmes voisines">
         {prevId !== undefined && <a href={hrefFor.puzzle(prevId)}>‹ Précédente</a>}
         {nextId !== undefined && <a href={hrefFor.puzzle(nextId)}>Suivante ›</a>}
@@ -232,18 +253,9 @@ export function PuzzleScreen({ catalog, id }: Props) {
           </header>
 
           {phase === 'play' && <RichText text={text.question} />}
-          {card && phase !== 'play' && (
-            <img
-              class="result__card"
-              src={card.src}
-              alt=""
-              width={card.width}
-              height={card.height}
-            />
-          )}
           {phase === 'correct' && (
             <div class="result result--correct">
-              <strong class={card ? 'result__title--card' : undefined}>Correct !</strong>
+              <strong class={endSeq ? 'result__title--card' : undefined}>Correct !</strong>
               <RichText text={text.correct} />
             </div>
           )}
@@ -373,7 +385,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
               sound="retry"
               label="Réessayer"
               class="command--submit"
-              onClick={() => setPhase('play')}
+              onClick={restart}
             />
           )}
           {phase === 'correct' && nextId !== undefined && (
@@ -386,7 +398,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
 
       {judging && judge && (
         <div
-          class={`judgement-overlay judgement-overlay--${judging} judgement-overlay--${judgeStage}`}
+          class="judgement-overlay"
           role="dialog"
           aria-modal="true"
           aria-label="Jugement de la réponse"
@@ -396,6 +408,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
             catalog={catalog}
             seq={judge[judging]}
             label={judging === 'correct' ? 'CORRECT' : 'INCORRECT'}
+            outcome={judging}
             lead={LEAD_MS}
             onCard={onCard}
           />

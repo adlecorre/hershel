@@ -12,7 +12,8 @@ describe.skipIf(!judgement)('séquence de jugement (données réelles, rythme du
         if (!seq) throw new Error(`${character} ${outcome} absent`);
         const steps = timeline(seq);
         expect(steps.at(-1)).toMatchObject({ frame: seq.card, card: true });
-        expect(framesOf(seq)).toHaveLength(14);
+        // 13 images, puis le mot et la ville de la carte découpée.
+        expect(framesOf(seq)).toHaveLength(15);
         // Jingle au début, jingle de la pose, trois répliques possibles.
         expect(soundsOf(seq)).toHaveLength(5);
       }

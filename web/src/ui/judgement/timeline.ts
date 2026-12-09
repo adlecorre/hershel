@@ -43,7 +43,7 @@ export const duration = (steps: readonly Step[]) => steps.reduce((sum, s) => sum
 /** Images à décoder avant de jouer. */
 export const framesOf = (seq: JudgementSequence) => [
   ...seq.steps.flatMap((s) => (s.frame ? [s.frame] : [])),
-  seq.card,
+  ...(seq.cardParts ? [seq.cardParts.word, seq.cardParts.skyline] : [seq.card]),
 ];
 
 /** Sons de la séquence (pour les précharger). */

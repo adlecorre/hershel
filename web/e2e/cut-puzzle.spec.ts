@@ -61,10 +61,8 @@ test('Cut Puzzle : énigme 97, mauvais coup de couteau puis le bon', async ({ pa
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.locator('.result--fail')).toBeVisible();
 
-  // Réessayer garde la tentative ; on annule le trait, puis la bonne coupe se fait en deux appuis.
+  // Réessayer recommence l'énigme à zéro ; la bonne coupe se fait ensuite en deux appuis.
   await retry(page);
-  await expect(page.getByText('Traits : 1 / 1')).toBeVisible();
-  await page.getByRole('button', { name: 'Annuler le dernier trait' }).click();
   await expect(page.getByText('Traits : 0 / 1')).toBeVisible();
   // La page a pu défiler (« Valider » plus bas) : coordonnées à l'écran recalculées.
   const again = await gridToPage(page, 97);

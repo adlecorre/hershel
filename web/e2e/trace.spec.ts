@@ -39,9 +39,9 @@ test('Trace : énigme 22, un contour trop large est faux, un contour juste est a
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.locator('.result--fail')).toBeVisible();
 
+  // « Réessayer » recommence l'énigme à zéro : le contour est effacé.
   await retry(page);
-  await page.getByRole('button', { name: 'Effacer' }).click();
-  await expect(page.getByRole('img', { name: /Zone de dessin/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Contour tracé' })).toHaveCount(0);
   await drawCircle(page, c.x, c.y, 75);
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.getByText('Correct !')).toBeVisible();
