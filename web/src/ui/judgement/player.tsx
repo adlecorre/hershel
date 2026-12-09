@@ -119,7 +119,7 @@ export function JudgementPlayer({
       {prev?.frame && (
         <img key={`f${index - 1}`} class="judgement__frame" src={urls[index - 1]} alt="" />
       )}
-      {step?.card && <EndScene catalog={catalog} seq={seq} label={label} outcome={outcome} />}
+      {step?.card && <EndScene catalog={catalog} seq={seq} label={label} outcome={outcome} enter />}
       {step?.frame && !step.card && (
         <img
           key={`f${index}`}

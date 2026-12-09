@@ -57,45 +57,6 @@ textarea {
   font-size: 1.6rem;
 }
 
-/* Barre d'avancement du portage */
-.progress {
-  flex: 1 1 280px;
-  max-width: 520px;
-}
-
-.progress__label {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-}
-
-.progress__bar {
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 0.7rem;
-  border: 2px solid var(--paper-edge);
-  border-radius: 999px;
-  background: var(--paper);
-  overflow: hidden;
-}
-
-.progress__bar::-webkit-progress-bar {
-  background: var(--paper);
-}
-
-.progress__bar::-webkit-progress-value {
-  background: var(--accent);
-  border-radius: 999px;
-  transition: width 0.4s ease;
-}
-
-.progress__bar::-moz-progress-bar {
-  background: var(--accent);
-  border-radius: 999px;
-}
-
 .app__title a {
   color: var(--ink);
   text-decoration: none;
@@ -174,72 +135,161 @@ textarea {
   vertical-align: -0.125em;
 }
 
-/* Filtres de la liste */
+/* --- Liste des énigmes : une galerie de vignettes encadrées, posée sur la scène ------- */
+.index__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0.25rem 0 0.4rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgb(217 164 65 / 0.45);
+}
+
+.index__title {
+  margin: 0;
+  font: 400 clamp(1.6rem, 3vw, 2.2rem) var(--font-title, Georgia, serif);
+  color: var(--gold, #d9a441);
+  text-shadow:
+    0 2px 0 var(--wood-dark, #2b170c),
+    0 0 18px rgb(0 0 0 / 0.6);
+}
+
+.index__count {
+  margin: 0;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--cream, #fff4d6);
+  opacity: 0.8;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* Filtres : du texte en petites capitales, sans cadre ; le filtre choisi est souligné d'or. */
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 1rem;
+  gap: 0.1rem 1.1rem;
+  margin: 0 0 1.25rem;
+  font-size: 0.85rem;
+  font-variant: small-caps;
+  letter-spacing: 0.03em;
 }
 
 .filter {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.75rem;
-  border: 2px solid var(--paper-edge);
-  border-radius: 999px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 0.9rem;
+  gap: 0.35rem;
+  padding: 0.35rem 0 0.25rem;
+  border-bottom: 2px solid transparent;
+  color: var(--cream, #fff4d6);
+  opacity: 0.68;
   text-decoration: none;
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.filter .icon {
+  font-size: 0.8em;
+  opacity: 0.8;
 }
 
 .filter:hover {
-  border-color: var(--accent);
+  opacity: 1;
 }
 
 .filter[aria-current='page'] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--paper);
+  opacity: 1;
+  color: var(--gold, #d9a441);
+  border-bottom-color: var(--gold, #d9a441);
 }
 
 .filter__count {
-  font-size: 0.75rem;
-  opacity: 0.75;
+  font-size: 0.75em;
+  font-variant: normal;
+  opacity: 0.65;
 }
 
 .filter:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
+  outline: 2px dashed var(--cream, #fff4d6);
+  outline-offset: 3px;
 }
 
-/* Liste des énigmes */
+/* Téléphone : les filtres tiennent sur une ligne qui défile, fondue sur les bords. */
+@media (max-width: 640px) {
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 0.6rem,
+      #000 calc(100% - 1.5rem),
+      transparent
+    );
+  }
+
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .list {
   list-style: none;
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 1.1rem;
 }
 
+@media (max-width: 640px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+}
+
+/* Vignette encadrée : l'illustration en haut, numéro en médaillon, titre et façon de jouer. */
 .card {
-  display: grid;
-  grid-template-columns: 6.5rem 1fr;
-  grid-template-rows: auto auto 1fr auto;
-  gap: 0.1rem 0.75rem;
-  padding: 0.5rem;
-  background: var(--paper);
-  border: 2px solid var(--paper-edge);
-  border-radius: 8px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  background: linear-gradient(var(--paper), #f3e4c0);
+  border: 1px solid rgb(217 164 65 / 0.55);
+  border-radius: 6px;
+  overflow: hidden;
   color: var(--ink);
   text-decoration: none;
+  box-shadow:
+    0 6px 16px rgb(0 0 0 / 0.45),
+    inset 0 0 0 3px rgb(255 255 255 / 0.25);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
-.card:hover {
-  border-color: var(--accent);
+.card:hover,
+.card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--gold, #d9a441);
+  box-shadow:
+    0 12px 24px rgb(0 0 0 / 0.55),
+    0 0 0 2px rgb(217 164 65 / 0.55);
+}
+
+.card:focus-visible {
+  outline: none;
 }
 
 .card--soon {
@@ -248,16 +298,14 @@ textarea {
 
 /* Vignette 240×181 (illustration de l'index du jeu), réservée d'avance : pas de saut. */
 .card__thumb {
-  grid-row: 1 / -1;
   display: grid;
   place-items: center;
   aspect-ratio: 240 / 181;
-  align-self: start;
-  border-radius: 4px;
   overflow: hidden;
   background: var(--paper-edge);
+  border-bottom: 1px solid rgb(138 93 26 / 0.35);
   color: var(--paper);
-  font-size: 2rem;
+  font-size: 2.5rem;
 }
 
 .card__thumb img {
@@ -265,44 +313,84 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.4s ease;
 }
 
+.card:hover .card__thumb img {
+  transform: scale(1.04);
+}
+
+/* Numéro en médaillon, à cheval sur l'image et le texte. */
 .card__number {
-  font-weight: bold;
-  color: var(--accent);
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  padding: 0.05rem 0.45rem 0.1rem;
+  border: 1px solid rgb(217 164 65 / 0.8);
+  border-radius: 4px;
+  background: rgb(30 12 6 / 0.82);
+  color: var(--gold, #d9a441);
+  font: 400 0.95rem var(--font-title, Georgia, serif);
+  letter-spacing: 0.04em;
+}
+
+.card__title {
+  padding: 0.5rem 0.7rem 0.15rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 .card__category {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  margin-top: auto;
+  padding: 0.2rem 0.7rem 0.55rem;
   font-size: 0.8rem;
   color: var(--ink-soft);
 }
 
 .card__badge {
-  grid-column: 2;
-  justify-self: start;
-  align-self: end;
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.6);
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--ink-soft);
+  color: var(--cream, #fff4d6);
+}
+
+@media (max-width: 640px) {
+  .card__title {
+    font-size: 0.95rem;
+    padding: 0.4rem 0.55rem 0.1rem;
+  }
+
+  .card__category {
+    padding: 0.15rem 0.55rem 0.45rem;
+    font-size: 0.72rem;
+  }
+
+  .card__number {
+    font-size: 0.8rem;
+  }
 }
 
 /* Écran d'énigme (comme l'écran du jeu, adapté à l'ordinateur et au téléphone) :
    énoncé | plateau | colonne de commandes ; une seule colonne sur petit écran. */
 .puzzle {
-  --board-w: min(1100px, calc((100dvh - 9rem) * 768 / 568));
+  /* Le plateau prend la hauteur de l'écran, mais laisse à l'énoncé de quoi se lire
+     (environ 380 px, 40 à 45 signes par ligne). */
+  --board-w: min(
+    1100px,
+    calc((100dvh - 7.5rem) * 768 / 568),
+    calc(100vw - var(--cmd-w) - 380px - 4rem)
+  );
   --cmd-w: clamp(84px, 7.5vw, 118px);
-}
-
-.puzzle__nav {
-  display: flex;
-  justify-content: flex-start;
-  gap: 1.25rem;
-  margin-bottom: 0.5rem;
-  font-size: 0.95rem;
 }
 
 /* Sans rideaux, le panneau de la mécanique (compteurs, boutons) repose sur du papier. */
@@ -313,42 +401,121 @@ textarea {
   border-radius: 10px;
 }
 
-.theatre--bare .puzzle__nav a {
-  color: var(--cream, #fff4d6);
-}
-
 .puzzle__layout {
   display: grid;
   gap: 1rem;
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Grand écran : un énoncé plus grand, à la mesure du plateau. */
-@media (min-width: 1600px) {
-  .puzzle__text {
-    font-size: 1.15rem;
+@media (min-width: 900px) {
+  .puzzle__layout {
+    grid-template-columns: minmax(300px, 1fr) minmax(0, var(--board-w)) var(--cmd-w);
+    align-items: start;
+  }
+
+  /* Le bouton du son est fixé en haut à droite : les commandes commencent dessous. */
+  .theatre--bare .puzzle:not(.puzzle--end) .puzzle__commands {
+    padding-top: 2.9rem;
   }
 }
 
-@media (min-width: 900px) {
-  .puzzle__layout {
-    grid-template-columns: minmax(270px, 1fr) minmax(0, var(--board-w)) var(--cmd-w);
-    align-items: start;
-  }
+/* Énoncé : une feuille de papier à lire, en tête de l'énigme. Numéro et titre centrés sous
+   un filet d'or, texte plus grand et plus aéré, lettrine à l'encre rouge. */
+.puzzle__text {
+  position: relative;
+  padding: 1.25rem 1.5rem 1.4rem;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.55), transparent 65%),
+    linear-gradient(var(--paper), #f4e6c4);
+  border: 1px solid rgb(176 128 52 / 0.65);
+  border-radius: 6px;
+  box-shadow:
+    0 10px 28px rgb(0 0 0 / 0.5),
+    inset 0 0 0 4px rgb(255 250 235 / 0.7),
+    inset 0 0 0 5px rgb(176 128 52 / 0.35);
 }
 
 .puzzle__text header {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.9rem;
+  text-align: center;
+}
+
+.puzzle__number {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+/* Filets de part et d'autre du numéro. */
+.puzzle__number::before,
+.puzzle__number::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to var(--side, right), transparent, rgb(176 128 52 / 0.7));
+}
+
+.puzzle__number::after {
+  --side: left;
 }
 
 .puzzle__text h2 {
-  margin: 0.1rem 0;
+  margin: 0.2rem 0 0.1rem;
+  font-size: 1.65rem;
+  line-height: 1.15;
+  color: var(--ink);
 }
 
-.puzzle__number,
 .puzzle__category {
+  display: block;
   font-size: 0.85rem;
+  font-style: italic;
   color: var(--ink-soft);
+}
+
+.puzzle__question {
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+
+.puzzle__question::first-letter {
+  float: left;
+  margin: 0.08em 0.1em 0 0;
+  font-size: 3.1em;
+  font-weight: 700;
+  line-height: 0.85;
+  color: var(--accent);
+}
+
+/* Grand écran : un énoncé plus grand, à la mesure du plateau. */
+@media (min-width: 1600px) {
+  .puzzle__question {
+    font-size: 1.25rem;
+  }
+}
+
+/* Petit écran : l'énoncé reste en tête, un peu plus compact. */
+@media (max-width: 899px) {
+  .puzzle__text {
+    padding: 1rem 1.1rem 1.1rem;
+  }
+
+  /* Le bouton du son, fixé en haut à droite, ne recouvre pas l'énoncé. */
+  .theatre--bare .puzzle:not(.puzzle--end) {
+    padding-top: 2.6rem;
+  }
+
+  .puzzle__text h2 {
+    font-size: 1.4rem;
+  }
+
+  .puzzle__question {
+    font-size: 1.05rem;
+  }
 }
 
 .result strong {
@@ -519,9 +686,9 @@ textarea {
     z-index: 8;
     flex-direction: row;
     justify-content: center;
-    padding: 0.5rem;
-    background: rgb(20 8 4 / 0.85);
-    border-radius: 10px 10px 0 0;
+    /* Pas de bandeau plein : un dégradé vers l'ombre de la scène, sans bord net. */
+    padding: 1.4rem 0.5rem 0.5rem;
+    background: linear-gradient(transparent, rgb(18 6 3 / 0.78) 45%);
   }
 
   .puzzle__commands > * {
@@ -1535,8 +1702,8 @@ textarea {
   z-index: 50;
   background: #000;
   cursor: var(--cursor-hand, pointer);
-  /* Valider : l'énigme s'éteint dans le noir avant la séquence (durée : LEAD_MS). */
-  animation: judgement-overlay-in 0.5s ease-in backwards;
+  /* Valider : l'énigme s'éteint dans le noir, puis un temps de noir (LEAD_MS en tout). */
+  animation: judgement-overlay-in 0.8s ease-in-out backwards;
 }
 
 @keyframes judgement-overlay-in {
@@ -1596,8 +1763,44 @@ textarea {
   height: auto;
   translate: -50% -50%;
   transition:
-    top 0.8s cubic-bezier(0.3, 0.7, 0.2, 1),
-    width 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
+    top 1.1s cubic-bezier(0.45, 0, 0.2, 1),
+    width 1.1s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* Arrivée de la carte : la scène sort du noir, la ville monte, le mot se pose. */
+@media (prefers-reduced-motion: no-preference) {
+  .end-scene--enter {
+    animation: end-scene-in 0.9s ease-out both;
+  }
+
+  .end-scene--enter .end-scene__sky {
+    animation: end-sky-in 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+  }
+
+  .end-scene--enter .end-scene__word {
+    animation: end-word-in 0.9s cubic-bezier(0.2, 0.8, 0.3, 1.1) 0.35s both;
+  }
+}
+
+@keyframes end-scene-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes end-sky-in {
+  from {
+    opacity: 0;
+    transform: translateY(35%);
+  }
+}
+
+@keyframes end-word-in {
+  from {
+    opacity: 0;
+    scale: 1.3;
+    filter: blur(8px);
+  }
 }
 
 .end-scene__card {
@@ -1622,10 +1825,6 @@ textarea {
 }
 
 /* La page, posée sur la scène. */
-.puzzle--end > .puzzle__nav {
-  display: none;
-}
-
 .puzzle--end > .puzzle__layout {
   position: relative;
   /* Avant l'installation, la page ne montre que la carte (comme le voile). */
@@ -1739,6 +1938,13 @@ textarea {
   .puzzle--end {
     --end-word-top: min(60cqw, 340px);
   }
+
+  /* Pas de bandeau sombre sur l'écran de fin : les boutons reposent sur la scène. */
+  .puzzle--end .puzzle__commands {
+    position: static;
+    padding: 0.25rem 0 1.5rem;
+    background: none;
+  }
 }
 
 /* Les éléments arrivent l'un après l'autre, une fois le mot en place. */
@@ -1746,16 +1952,37 @@ textarea {
   .puzzle--settled .puzzle__board,
   .puzzle--settled .puzzle__text,
   .puzzle--settled .puzzle__commands {
-    animation: end-in 0.55s ease-out both;
-    animation-delay: 0.45s;
-  }
-
-  .puzzle--settled .puzzle__text {
+    animation: end-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: 0.65s;
   }
 
-  .puzzle--settled .puzzle__commands {
+  .puzzle--settled .puzzle__text {
     animation-delay: 0.85s;
+  }
+
+  .puzzle--settled .puzzle__commands {
+    animation-delay: 1.05s;
+  }
+
+  /* Réessayer : l'écran de fin s'efface (LEAVE_MS), puis l'énigme revient en fondu. */
+  .puzzle--leaving > .end-scene,
+  .puzzle--leaving > .puzzle__layout {
+    transition: opacity 0.45s ease-in;
+    opacity: 0;
+  }
+
+  .puzzle > .puzzle__layout {
+    animation: puzzle-in 0.6s ease-out both;
+  }
+
+  .puzzle--end > .puzzle__layout {
+    animation: none;
+  }
+}
+
+@keyframes puzzle-in {
+  from {
+    opacity: 0;
   }
 }
 

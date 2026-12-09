@@ -17,7 +17,15 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
   const shown = active ? puzzles.filter((p) => kindOf(p.mechanic).id === active.id) : puzzles;
 
   return (
-    <section>
+    <section class="index">
+      <header class="index__head">
+        <h1 class="index__title">Les énigmes</h1>
+        <p class="index__count">
+          {shown.length} énigme{shown.length > 1 ? 's' : ''}
+          {active && ` · ${active.label}`}
+        </p>
+      </header>
+      {/* Filtres discrets : du texte, une ligne qui défile sur téléphone. */}
       <nav class="filters" aria-label="Filtrer par façon de jouer">
         <a class="filter" href={hrefFor.list()} aria-current={active ? undefined : 'page'}>
           Toutes <span class="filter__count">{puzzles.length}</span>

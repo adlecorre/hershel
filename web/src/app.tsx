@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { assetRef, loadCatalog, type Catalog } from './core/data.ts';
 import { music } from './core/music.ts';
 import { hrefFor, isScene, stageOf, useRoute, type Route } from './core/router.ts';
-import { PlayableProgress } from './ui/playable-progress.tsx';
 import { PuzzleList } from './ui/puzzle-list.tsx';
 import { PuzzleScreen } from './ui/puzzle-screen.tsx';
 import { SoundToggle } from './ui/sound-toggle.tsx';
@@ -121,7 +120,6 @@ export function App() {
             <a class="app__home" href={hrefFor.home()} aria-label="Hershel : accueil">
               <Logo class="logo--small" subtitle={false} />
             </a>
-            {catalog && <PlayableProgress game={catalog.game} />}
           </header>
           {!catalog ? (
             loading ? (

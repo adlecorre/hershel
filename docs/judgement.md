@@ -68,7 +68,8 @@ plein écran par trame), ce qui donnerait un facteur proche de 0,4 à 0,5.
 
 ## Dans le site
 
-- Après Valider : bruitage, fondu au noir (0,5 s), puis séquence et carte ; la réplique suit.
+- Après Valider : bruitage, fondu au noir (0,8 s), un temps de noir (0,6 s), puis séquence et
+  carte ; la réplique suit.
 - Écran en largeur : les images (faites pour un téléphone en hauteur) ont leurs bords
   fondus dans le noir, sinon leurs bords nets trahissent le format. En hauteur : telles
   quelles. Les images se suivent en fondu bref (90 ms au plus).
@@ -79,14 +80,16 @@ plein écran par trame), ce qui donnerait un facteur proche de 0,4 à 0,5.
   - la silhouette du village, doublée de son miroir pour se répéter sans couture ;
   - les deux couleurs du fond (centre et bord).
   Le site recompose la scène à la taille de l'écran : dégradé, village en bas, mot au
-  centre. La carte est la même pour Layton et Luke et dans toutes les langues.
-- Fin : 2,2 s après la carte, le voile disparaît d'un coup sur la page, qui montre la même
+  centre. La carte est la même pour Layton et Luke et dans toutes les langues. Elle arrive
+  en douceur : la scène sort du noir, la ville monte, le mot se pose (flou puis net).
+- Fin : 3 s après la carte, le voile disparaît d'un coup sur la page, qui montre la même
   scène, donc sans saut visible. Le mot monte en tête, puis le contenu arrive en cascade :
   - CORRECT : image de fin (ou plateau figé), texte de la solution, Quitter et Énigme
     suivante ;
   - INCORRECT : texte et boutons seulement (Quitter et Réessayer). L'énigme n'est montrée
     que si le jeu a une image d'échec, que certains textes désignent par « ci-dessus ».
-  - Réessayer recommence l'énigme à zéro, comme une première ouverture.
+  - Réessayer : l'écran de fin s'efface (0,45 s) et l'énigme revient en fondu, à zéro,
+    comme à la première ouverture.
   Un clic, « Continuer » ou Échap y passent tout de suite ; la musique revient.
 - Animations réduites (réglage du système) : pas de séquence (elle clignote), seulement
   le jingle de la pose et la réplique.

@@ -13,6 +13,8 @@ interface Props {
   top?: boolean;
   /** Fixée à la fenêtre (écran de fin) plutôt qu'à son conteneur (séquence, page de test). */
   page?: boolean;
+  /** Arrivée de la carte dans la séquence : sortie du noir, ville qui monte, mot qui se pose. */
+  enter?: boolean;
 }
 
 /**
@@ -28,12 +30,13 @@ export function EndScene({
   settled = false,
   top = false,
   page = false,
+  enter = false,
 }: Props) {
   const parts = seq.cardParts;
   const word = parts && assetRef(catalog, parts.word);
   const sky = parts && assetRef(catalog, parts.skyline);
   const card = assetRef(catalog, seq.card);
-  const cls = `end-scene end-scene--${outcome}${settled ? ' end-scene--settled' : ''}${top ? ' end-scene--top' : ''}${page ? ' end-scene--page' : ''}`;
+  const cls = `end-scene end-scene--${outcome}${settled ? ' end-scene--settled' : ''}${top ? ' end-scene--top' : ''}${page ? ' end-scene--page' : ''}${enter ? ' end-scene--enter' : ''}`;
   if (!parts || !word || !sky) {
     return (
       <div class={cls}>{card && <img class="end-scene__card" src={card.src} alt={label} />}</div>

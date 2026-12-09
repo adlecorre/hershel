@@ -21,10 +21,12 @@ type MechanicState =
 type Phase = 'play' | 'correct' | 'fail';
 type Outcome = 'correct' | 'wrong';
 
-/** Après la carte, le temps de l'entendre (réplique comprise) avant l'écran de fin. */
-const RESULT_DELAY_MS = 2200;
-/** Valider : fondu au noir avant la séquence (même durée qu'en CSS). */
-const LEAD_MS = 500;
+/** Après la carte, le temps de la voir arriver et d'entendre la réplique avant la fin. */
+const RESULT_DELAY_MS = 3000;
+/** Valider : fondu au noir (0,8 s, en CSS) puis un temps de noir avant la séquence. */
+const LEAD_MS = 1400;
+/** Réessayer : l'écran de fin s'efface avant que l'énigme ne revienne (même durée en CSS). */
+const LEAVE_MS = 450;
 
 /** Animations réduites (réglage du système) : pas de séquence de jugement, qui clignote. */
 const reducedMotion = () =>
@@ -47,7 +49,6 @@ export function PuzzleScreen({ catalog, id }: Props) {
 
   const ids = catalog.game.puzzles.map((p) => p.id);
   const index = ids.indexOf(id);
-  const prevId = index > 0 ? ids[index - 1] : undefined;
   const nextId = index >= 0 && index < ids.length - 1 ? ids[index + 1] : undefined;
 
   // Chargement du plugin de la mécanique.
@@ -84,6 +85,8 @@ export function PuzzleScreen({ catalog, id }: Props) {
    * montre la carte seule, à l'identique du voile : le voile s'en va sans raccord visible.
    */
   const [settled, setSettled] = useState(false);
+  /** Réessayer : l'écran de fin s'efface. */
+  const [leaving, setLeaving] = useState(false);
   const revealTimer = useRef(0);
   const closeJudging = useCallback(() => {
     clearTimeout(revealTimer.current);
@@ -212,7 +215,13 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const restart = () => {
     reset();
     setSettled(false);
+    setLeaving(false);
     setPhase('play');
+  };
+  const retry = () => {
+    if (reducedMotion()) return restart();
+    setLeaving(true);
+    window.setTimeout(restart, LEAVE_MS);
   };
   const playing = phase === 'play' && mech.status === 'ready';
   const hintCount = text.hints.length;
@@ -223,7 +232,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const endSeq = phase !== 'play' ? judge?.[outcome] : undefined;
   const hideBoard = endSeq && phase === 'fail' && !failure;
   const endClass = endSeq
-    ? ` puzzle--end puzzle--end-${outcome}${settled ? ' puzzle--settled' : ''}${hideBoard ? ' puzzle--no-board' : ''}`
+    ? ` puzzle--end puzzle--end-${outcome}${settled ? ' puzzle--settled' : ''}${hideBoard ? ' puzzle--no-board' : ''}${leaving ? ' puzzle--leaving' : ''}`
     : '';
 
   return (
@@ -239,11 +248,6 @@ export function PuzzleScreen({ catalog, id }: Props) {
           page
         />
       )}
-      <nav class="puzzle__nav" aria-label="Énigmes voisines">
-        {prevId !== undefined && <a href={hrefFor.puzzle(prevId)}>‹ Précédente</a>}
-        {nextId !== undefined && <a href={hrefFor.puzzle(nextId)}>Suivante ›</a>}
-      </nav>
-
       <div class="puzzle__layout">
         <section class="paper puzzle__text">
           <header>
@@ -252,7 +256,11 @@ export function PuzzleScreen({ catalog, id }: Props) {
             {text.category && <span class="puzzle__category">{text.category}</span>}
           </header>
 
-          {phase === 'play' && <RichText text={text.question} />}
+          {phase === 'play' && (
+            <div class="puzzle__question">
+              <RichText text={text.question} />
+            </div>
+          )}
           {phase === 'correct' && (
             <div class="result result--correct">
               <strong class={endSeq ? 'result__title--card' : undefined}>Correct !</strong>
@@ -385,7 +393,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
               sound="retry"
               label="Réessayer"
               class="command--submit"
-              onClick={restart}
+              onClick={retry}
             />
           )}
           {phase === 'correct' && nextId !== undefined && (
