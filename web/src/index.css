@@ -1,4 +1,4 @@
-/* Ambiance provisoire : papier et sépia. La police du jeu viendra plus tard. */
+/* Ambiance : papier et sépia ; texte courant en Alegreya (titres : police du théâtre). */
 :root {
   color-scheme: light;
   --ink: #3b2a1a;
@@ -13,7 +13,7 @@
   --cursor-arrow: url('./assets/cursor.png') 0 0, default;
   --cursor-hand: url('./assets/cursor-hand.png') 11 0, pointer;
   cursor: var(--cursor-arrow);
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: Alegreya, Georgia, 'Times New Roman', serif;
   line-height: 1.45;
   color: var(--ink);
   background: var(--bg);

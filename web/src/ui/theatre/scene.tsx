@@ -187,6 +187,11 @@ export function Scene({
                 <a href={licenseUrl}>licence</a>, <a href={readmeUrl}>notice</a>).
               </p>
               <p>
+                Texte courant : <a href="https://github.com/huertatipografica/Alegreya">Alegreya</a>{' '}
+                de Juan Pablo del Peral (Huerta Tipográfica), sous licence{' '}
+                <a href="https://openfontlicense.org/">SIL Open Font License 1.1</a>.
+              </p>
+              <p>
                 Icônes : <a href="https://fontawesome.com/">Font Awesome Free</a> (CC BY 4.0).
               </p>
               <p>
