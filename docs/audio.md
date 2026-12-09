@@ -8,8 +8,8 @@ sinon la musique est ignorée et le site reste jouable). Tests : `pipeline/commo
 |---|---|
 | `data/sound/bgm.acb` | index de la musique : table @UTF (cues, séquences, synthés, formes d'onde, boucles) |
 | `data/sound/bgm.awb` | 55 Mo, archive AFS2 de 19 flux HCA (48 kHz, stéréo, **non chiffrés** : bloc `ciph` de type 0) |
-| `data/sound/se.acb` | bruitages (flux intégrés à l'index) — non traité |
-| `data-EU/sound/sp.acb` | voix — non traité |
+| `data/sound/se.acb` | 150 bruitages `SE_xxx` ; archive AFS2 **intégrée** (colonne `AwbFile` de l'en-tête) |
+| `data-EU/sound/sp.acb` | 63 sons `SP_xxx` (voix du jugement, voix de l'intro `SP_V_OP_*`) ; archive intégrée |
 | `data/sound/LL1.acf` | réglages globaux du moteur audio — non traité |
 
 ## Du nom à la piste
@@ -44,3 +44,55 @@ audio est suspendu quand l'onglet est caché ou la musique coupée.
 Mesuré dans Chromium : BGM_003 décodé en 2 496 230 échantillons (24 de moins que la
 source, rognés par Opus en fin de flux, 0,5 ms) ; la fin de boucle déclarée dépasse donc
 la piste de 0,5 ms, et le navigateur la ramène à la fin : inaudible.
+
+## Bruitages : qui joue quoi
+Les noms `SE_xxx` ne disent rien. La bibliothèque native `lib/arm64-v8a/libll1.so` a gardé
+ses noms de fonctions (portage du code DS) : on désassemble (capstone, hors du dépôt) les
+appels à `SoundObject::PlaySound(int)` et l'octet `+0x36` des `oButtonObject` (son joué au
+clic par `oButtonObject::Clicked`, 0 = aucun). **Le nombre est le numéro de la cue** :
+`PlaySound(152)` joue `SE_152`. Établi : chaque numéro appelé existe dans `se.acb`.
+
+### Écran d'énigme (`qBaseObject`, `oHintScreenObject`, `oMemoObject`)
+| Bouton (sprite) | Son |
+|---|---|
+| Indices (`nazo_command` `hint_0`) | SE_008 |
+| Quitter (`after`) | SE_003 |
+| Notes (`memo`) | SE_017 |
+| Réessayer (`retry`) | SE_010 |
+| Valider (`judge_0`) | SE_011 |
+| onglets Indice 1/2/3 (`buttons` `hint1..3`) | SE_017 |
+| Retour (`buttons` `modoru`) | SE_009 |
+| boîte oui/non (`common_buttons_0` / `_2`) | SE_018 / SE_004 |
+| Notes : fermer / annuler / refaire / outil | SE_004 / SE_205 / SE_205 / SE_010 ou SE_003 |
+| Notes : trait de crayon | SE_205 |
+| Tutoriel (`tuto_on`) | SE_020 |
+
+Le jeu n'a pas de bouton « Annuler » sur l'écran d'énigme HD ; le portage prend `modosu`
+(sprite) et lui donne SE_009, le son de Retour (choix du portage).
+
+### Mécaniques
+| Objet du jeu | Sons |
+|---|---|
+| `oMatchObject` / `oMatchManagerObject` (allumettes) | prise SE_150, pose SE_152 |
+| `oCoinManagerObject` (pièces) | SE_151, SE_153 |
+| `oDragManagerObject` (glisser) | SE_153, SE_175, SE_176 |
+| `oQueenObject` (reines) | SE_175, SE_176 ; `qQueenObject` SE_215 |
+| `oCupObject` (récipients) | SE_165, SE_166, SE_003 |
+| `oScaleObject` (balance) | SE_156 à SE_159 |
+| `oRiverCrosser*` (rivière) | SE_170 à SE_173 |
+| `oSlidePieceObject` (taquin) | boucle SE_180 pendant le glissement ; SE_181, SE_187 |
+| `oGridManagerObject` (tracé) | SE_190 (boucle), SE_200, SE_201, SE_227 |
+| `oTileObject` (tuiles) | SE_210 (pose), SE_211, rotation SE_177 |
+| `oConnectGridObject` | SE_162 |
+| `qDrawInput2Object` (saisie) | SE_011 |
+| `QuestionEndObject::Do` | SE_031 ; boucle SE_019 (`DoShowStatus`) |
+
+Quelle variante joue à quel moment (prise ou pose) n'est pas établi pour chaque objet :
+**hypothèse** à confirmer à l'écoute.
+
+### Voix du jugement (`QuestionEndObject`)
+- `LoadStartSPSound` (pendant la délibération) : `SP_%03d` avec le numéro pris dans
+  `[3, 4, 5, 6, 7, 8]`, à l'indice `rand() % 3 + (perso == 1 ? 3 : 0)`.
+- `LoadEndSPSound` (verdict) : même calcul dans `[9..14]` ou `[15..20]` selon un octet
+  d'état (`+6`). **Hypothèses** à confirmer à l'écoute : l'octet est « réponse juste »
+  (donc 9–14 = juste, 15–20 = faux) ; `perso == 1` est le même choix que `judge_l` / `judge_r`.
