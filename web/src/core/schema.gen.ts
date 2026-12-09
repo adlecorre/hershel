@@ -37,6 +37,12 @@ export interface GameData {
   music?: {
     [k: string]: MusicTrack;
   };
+  /**
+   * Assets d'interface par rôle (startButton, logo, backdrop, poster…) : noms logiques, résolus comme les autres fichiers (langue d'abord).
+   */
+  ui?: {
+    [k: string]: string;
+  };
 }
 /**
  * This interface was referenced by `PuzzleSchema`'s JSON-Schema

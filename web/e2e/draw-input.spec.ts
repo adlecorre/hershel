@@ -2,7 +2,7 @@ import { expect, retry, test } from './fixtures.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 test('résoudre l’énigme 2 après une erreur', async ({ page }) => {
-  await page.goto('/#/');
+  await page.goto('/#/enigmes');
   await page.getByRole('link', { name: /Dans le Petri/ }).click();
 
   await expect(page.getByRole('heading', { name: 'Dans le Petri' })).toBeVisible();

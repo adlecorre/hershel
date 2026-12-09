@@ -50,6 +50,13 @@
           "additionalProperties": {
             "$ref": "#/$defs/MusicTrack"
           }
+        },
+        "ui": {
+          "description": "Assets d'interface par rôle (startButton, logo, backdrop, poster…) : noms logiques, résolus comme les autres fichiers (langue d'abord).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     },

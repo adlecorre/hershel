@@ -10,7 +10,7 @@ describe('App', () => {
   it('affiche le titre et le chargement', () => {
     vi.stubGlobal('fetch', () => new Promise(() => {}));
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Énigmes Layton');
+    expect(screen.getByRole('heading', { name: 'Hershel' })).toBeTruthy();
     expect(screen.getByText('Chargement…')).toBeTruthy();
   });
 

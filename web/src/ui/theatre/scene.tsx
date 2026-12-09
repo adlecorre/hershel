@@ -1,0 +1,202 @@
+import type { ComponentChildren } from 'preact';
+import { assetRef, type AssetRef, type Catalog } from '../../core/data.ts';
+import { hrefFor, type Route } from '../../core/router.ts';
+import { music } from '../../core/music.ts';
+import { Logo } from './logo.tsx';
+import licenseUrl from '../../assets/fonts/professor-layton/license.txt?url';
+import readmeUrl from '../../assets/fonts/professor-layton/readme.txt?url';
+
+/** Plans de la scène : position de la caméra (en largeurs / hauteurs d'écran). */
+const SHOTS = { home: [0, 0], games: [1, 0], credits: [0, -1] } as const;
+type Shot = keyof typeof SHOTS;
+
+/**
+ * Icône découpée dans un bouton du jeu (deux états empilés : on garde celui du haut).
+ * Le chapeau occupe les colonnes 12 à 44 dans toutes les langues ; le parchemin, 5 à 35
+ * en français (mesuré).
+ */
+const ICONS = {
+  hat: { role: 'startButton', x: 12, w: 33 },
+  scroll: { role: 'continueButton', x: 5, w: 31 },
+} as const;
+
+function GameIcon({ catalog, icon }: { catalog: Catalog; icon: keyof typeof ICONS }) {
+  const { role, x, w } = ICONS[icon];
+  const ref: AssetRef | undefined = assetRef(catalog, catalog.game.ui?.[role]);
+  if (!ref?.width || !ref.height) return null;
+  const h = ref.height / 2;
+  return (
+    <span
+      class="puppet-button__icon"
+      aria-hidden="true"
+      style={{
+        aspectRatio: `${w} / ${h}`,
+        backgroundImage: `url(${ref.src})`,
+        backgroundSize: `${(ref.width / w) * 100}% ${(ref.height / h) * 100}%`,
+        backgroundPosition: `${(x / (ref.width - w)) * 100}% 0%`,
+      }}
+    />
+  );
+}
+
+/** Élément suspendu par deux fils (logo, affiches) : il tangue doucement. */
+function Hanging({
+  children,
+  class: className,
+  sway = 0,
+}: {
+  children: ComponentChildren;
+  class?: string;
+  sway?: number;
+}) {
+  return (
+    <div class={`hang${className ? ` ${className}` : ''}`} style={{ '--sway-seed': sway }}>
+      <span class="hang__string hang__string--left" aria-hidden="true" />
+      <span class="hang__string hang__string--right" aria-hidden="true" />
+      {children}
+    </div>
+  );
+}
+
+/** Bouton monté sur une tige, comme une marionnette tenue par en dessous. */
+function PuppetButton({
+  href,
+  children,
+  onClick,
+  sway = 0,
+}: {
+  href: string;
+  children: ComponentChildren;
+  onClick?: () => void;
+  sway?: number;
+}) {
+  return (
+    <a class="puppet-button" href={href} onClick={onClick} style={{ '--sway-seed': sway }}>
+      <span class="puppet-button__plank">{children}</span>
+      <span class="puppet-button__rod" aria-hidden="true" />
+    </a>
+  );
+}
+
+const GAMES = [
+  { id: 'curious-village', title: 'Professeur Layton et l’Étrange Village', playable: true },
+  { id: 'diabolical-box', title: 'Professeur Layton et la Boîte de Pandore', playable: false },
+  { id: 'unwound-future', title: 'Professeur Layton et le Destin perdu', playable: false },
+] as const;
+
+export function Scene({
+  catalog,
+  route,
+  onHover,
+}: {
+  catalog: Catalog | undefined;
+  route: Route;
+  onHover: (game: string | null) => void;
+}) {
+  const shot: Shot = route.name === 'games' || route.name === 'credits' ? route.name : 'home';
+  const [cx, cy] = SHOTS[shot];
+  const logo = catalog && assetRef(catalog, catalog.game.ui?.logo);
+  const set = (name: Shot) => ({
+    class: `set set--${name}`,
+    style: { left: `${SHOTS[name][0] * 100}%`, top: `${SHOTS[name][1] * 100}%` },
+    inert: shot !== name,
+    'aria-hidden': shot !== name,
+  });
+
+  return (
+    <div class="scene">
+      <div class="world" style={{ transform: `translate(${-cx * 100}%, ${-cy * 100}%)` }}>
+        <section {...set('home')} aria-label="Accueil">
+          <Hanging class="hang--logo" sway={0}>
+            <h1 class="home__title">
+              <Logo />
+            </h1>
+          </Hanging>
+          <nav class="home__menu" aria-label="Menu principal">
+            <PuppetButton href={hrefFor.games()} onClick={() => music.unlock()} sway={1}>
+              {catalog && <GameIcon catalog={catalog} icon="hat" />}
+              Jouer
+            </PuppetButton>
+            <PuppetButton href={hrefFor.credits()} onClick={() => music.unlock()} sway={2}>
+              {catalog && <GameIcon catalog={catalog} icon="scroll" />}
+              Crédits
+            </PuppetButton>
+          </nav>
+        </section>
+
+        <section {...set('games')} aria-label="Choix du jeu">
+          <h2 class="set__title">Choisissez une aventure</h2>
+          <ul class="games">
+            {GAMES.map((g, i) => (
+              <li key={g.id}>
+                <Hanging class="hang--card" sway={i + 3}>
+                  {g.playable ? (
+                    <a
+                      class="game-card"
+                      href={hrefFor.list()}
+                      onMouseEnter={() => onHover(g.id)}
+                      onMouseLeave={() => onHover(null)}
+                      onFocus={() => onHover(g.id)}
+                      onBlur={() => onHover(null)}
+                    >
+                      {logo ? (
+                        <img class="game-card__logo" src={logo.src} alt={g.title} />
+                      ) : (
+                        <span class="game-card__name">{g.title}</span>
+                      )}
+                      <span class="game-card__meta">
+                        {catalog?.game.puzzles.length ?? ''} énigmes
+                      </span>
+                    </a>
+                  ) : (
+                    <div class="game-card game-card--soon" aria-disabled="true">
+                      <span class="game-card__name">{g.title}</span>
+                      <span class="game-card__tape">En travaux</span>
+                    </div>
+                  )}
+                </Hanging>
+              </li>
+            ))}
+          </ul>
+          <div class="set__back">
+            <PuppetButton href={hrefFor.home()} sway={6}>
+              ← Retour
+            </PuppetButton>
+          </div>
+        </section>
+
+        <section {...set('credits')} aria-label="Crédits">
+          <Hanging class="hang--scroll" sway={7}>
+            <div class="scroll-panel">
+              <h2>Crédits</h2>
+              <p>
+                <strong>Hershel</strong> : projet personnel et éducatif, sans but commercial.
+              </p>
+              <p>
+                Énigmes, images et musique : <em>Professeur Layton et l’Étrange Village</em> ©
+                Level-5. Musique composée par Tomohito Nishiura.
+              </p>
+              <p>
+                Police « Professor Layton » par innards333, d’après « Prof. Layton » d’ocheung, sous
+                licence <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> (
+                <a href={licenseUrl}>licence</a>, <a href={readmeUrl}>notice</a>).
+              </p>
+              <p>
+                Icônes : <a href="https://fontawesome.com/">Font Awesome Free</a> (CC BY 4.0).
+              </p>
+              <p>
+                Code :{' '}
+                <a href="https://github.com/adlecorre/hershel">github.com/adlecorre/hershel</a>
+              </p>
+            </div>
+          </Hanging>
+          <div class="set__back">
+            <PuppetButton href={hrefFor.home()} sway={8}>
+              ← Retour
+            </PuppetButton>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

@@ -132,6 +132,17 @@ def engine_background(mechanic: str, commands: list[Command]) -> str | None:
 MUSIC_ACB, MUSIC_AWB = "sound/bgm.acb", "sound/bgm.awb"
 MUSIC: dict[str, str] = {"menu": "BGM_009", "puzzle": "BGM_003"}
 
+# Assets d'interface par rôle (écran titre du jeu) : boutons « Débuter » et « Continuer »
+# (2 états empilés, traduits), logo du jeu (traduit), ruelle du village (fond du choix
+# de jeu), affiche Layton et Luke.
+UI: dict[str, str] = {
+    "startButton": "ani/startbutton.png",
+    "continueButton": "ani/continuebutton.png",
+    "logo": "ani/title_logo.png",
+    "backdrop": "bg/select_title.png",
+    "poster": "bg/title_full.png",
+}
+
 
 def music_source(z: zipfile.ZipFile) -> str:
     """Chemin de l'archive audio dans l'APK (pour la clé de cache)."""
@@ -176,6 +187,10 @@ class Apk:
     def localized(self, logical: str, lang: str) -> str | None:
         path = f"assets/data-{lang}/{logical}"
         return path if path in self.names else None
+
+    def exists_any(self, logical: str) -> bool:
+        """Présent en commun ou dans au moins une langue."""
+        return self.common(logical) is not None or any(self.localized(logical, lg) for lg in LANGS)
 
 
 def params_of(apk: Apk, pid: int) -> list[Command]:
@@ -306,6 +321,11 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
             }
         )
 
+    ui = {role: logical for role, logical in UI.items() if apk.exists_any(logical)}
+    # Sans leur .spr : le découpage du bouton varie selon la langue (largeur du texte) ;
+    # ses deux états sont empilés, le front prend la moitié voulue.
+    all_files.update(ui.values())
+
     copies: dict[str, str] = {}
     common_map: dict[str, dict[str, Any]] = {}
     for logical in sorted(all_files):
@@ -353,6 +373,7 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         "sprites": sprites,
         "puzzles": puzzles,
         **({"music": music} if music else {}),
+        **({"ui": ui} if ui else {}),
     }
     return Extraction(game=game, langs=langs, copies=copies, music=music_files)
 

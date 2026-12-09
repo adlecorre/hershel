@@ -1,0 +1,178 @@
+import type { MusicTrack } from './schema.gen.ts';
+
+/**
+ * Musique de fond (Web Audio API).
+ *
+ * Pourquoi pas une balise <audio> : sa boucle laisse un petit blanc, et elle ne sait pas
+ * boucler sur un point au milieu du morceau. Ici, la piste entière est décodée une fois,
+ * puis jouée avec loopStart / loopEnd à l'échantillon près, et deux pistes se croisent
+ * en fondu. Le navigateur n'autorise le son qu'après un geste du visiteur : rien ne
+ * démarre avant `unlock()`.
+ */
+
+const MUTED_KEY = 'hershel.muted';
+const VOLUME = 0.55;
+const FADE_S = 0.8;
+
+export type Role = string;
+
+interface Playing {
+  role: Role;
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+}
+
+type Listener = () => void;
+
+export function readMuted(store: Pick<Storage, 'getItem'> | null): boolean {
+  try {
+    return store?.getItem(MUTED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function storage(): Storage | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export class Music {
+  private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
+  private tracks = new Map<Role, MusicTrack & { url: string }>();
+  private buffers = new Map<string, Promise<AudioBuffer>>();
+  private playing: Playing | null = null;
+  private wanted: Role | null = null;
+  private listeners = new Set<Listener>();
+  unlocked = false;
+  muted = readMuted(storage());
+
+  /** Le navigateur sait-il jouer de la musique ? (sinon tout est sans effet) */
+  readonly supported = typeof window !== 'undefined' && 'AudioContext' in window;
+
+  setTracks(tracks: Record<Role, MusicTrack> | undefined, base: string) {
+    this.tracks.clear();
+    for (const [role, t] of Object.entries(tracks ?? {})) {
+      this.tracks.set(role, { ...t, url: base + t.src });
+    }
+    void this.sync();
+  }
+
+  /** Piste souhaitée pour l'écran courant (null : silence). */
+  want(role: Role | null) {
+    this.wanted = role;
+    void this.sync();
+  }
+
+  /** Premier geste du visiteur : le son devient possible. */
+  unlock() {
+    if (this.unlocked || !this.supported) return;
+    this.unlocked = true;
+    this.ctx = new AudioContext();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = this.muted ? 0 : VOLUME;
+    this.master.connect(this.ctx.destination);
+    document.addEventListener('visibilitychange', this.onVisibility);
+    void this.sync();
+    this.emit();
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    try {
+      storage()?.setItem(MUTED_KEY, this.muted ? '1' : '0');
+    } catch {
+      // stockage refusé : le choix vaut pour la visite
+    }
+    if (this.ctx && this.master) {
+      const now = this.ctx.currentTime;
+      this.master.gain.cancelScheduledValues(now);
+      this.master.gain.setTargetAtTime(this.muted ? 0 : VOLUME, now, 0.08);
+      // Muet : le contexte s'arrête (plus aucun calcul audio) ; sinon il reprend.
+      if (this.muted) setTimeout(() => this.muted && void this.ctx?.suspend(), 400);
+      else void this.ctx.resume();
+    }
+    this.emit();
+  }
+
+  subscribe(fn: Listener): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  private emit() {
+    for (const fn of this.listeners) fn();
+  }
+
+  private onVisibility = () => {
+    if (!this.ctx) return;
+    if (document.hidden) void this.ctx.suspend();
+    else if (!this.muted) void this.ctx.resume();
+  };
+
+  private load(url: string): Promise<AudioBuffer> {
+    let p = this.buffers.get(url);
+    if (!p) {
+      const ctx = this.ctx;
+      if (!ctx) return Promise.reject(new Error('audio verrouillé'));
+      p = fetch(url)
+        .then((r) => {
+          if (!r.ok) throw new Error(`${r.status} ${url}`);
+          return r.arrayBuffer();
+        })
+        .then((data) => ctx.decodeAudioData(data));
+      this.buffers.set(url, p);
+      p.catch(() => this.buffers.delete(url));
+    }
+    return p;
+  }
+
+  private async sync() {
+    const ctx = this.ctx;
+    const master = this.master;
+    if (!ctx || !master) return;
+    const role = this.wanted;
+    if (this.playing?.role === role) return;
+    const track = role === null ? undefined : this.tracks.get(role);
+    this.fadeOut();
+    if (!track || role === null) return;
+    let buffer: AudioBuffer;
+    try {
+      buffer = await this.load(track.url);
+    } catch {
+      return; // musique absente : le site reste jouable
+    }
+    // Le visiteur a pu changer d'écran pendant le chargement.
+    if (this.wanted !== role || this.playing?.role === role) return;
+    if (!this.muted && ctx.state === 'suspended' && !document.hidden) await ctx.resume();
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.loopStart = track.loopStart ?? 0;
+    source.loopEnd = track.loopEnd ?? buffer.duration;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(1, ctx.currentTime + FADE_S);
+    source.connect(gain).connect(master);
+    source.start();
+    this.playing = { role, source, gain };
+  }
+
+  private fadeOut() {
+    const old = this.playing;
+    const ctx = this.ctx;
+    if (!old || !ctx) return;
+    this.playing = null;
+    const now = ctx.currentTime;
+    old.gain.gain.cancelScheduledValues(now);
+    old.gain.gain.setValueAtTime(old.gain.gain.value, now);
+    old.gain.gain.linearRampToValueAtTime(0, now + FADE_S);
+    old.source.stop(now + FADE_S + 0.05);
+  }
+}
+
+export const music = new Music();

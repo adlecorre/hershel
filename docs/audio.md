@@ -35,3 +35,12 @@ Chaque cue de musique joue exactement une forme d'onde.
 ## Encodage
 Opus 96 kbit/s VBR dans un conteneur WebM. Mesures : BGM_003 905 Ko, BGM_009 1,87 Mo
 (sources HCA : 2,1 Mo et 5,2 Mo environ).
+
+## Lecture dans le site
+`web/src/core/music.ts` : Web Audio API (piste décodée une fois, `loopStart` / `loopEnd` à
+l'échantillon près, fondu enchaîné de 0,8 s). Rien ne joue avant un geste du visiteur
+(règle des navigateurs) ; le choix « muet » est retenu (`localStorage`), et le contexte
+audio est suspendu quand l'onglet est caché ou la musique coupée.
+Mesuré dans Chromium : BGM_003 décodé en 2 496 230 échantillons (24 de moins que la
+source, rognés par Opus en fin de flux, 0,5 ms) ; la fin de boucle déclarée dépasse donc
+la piste de 0,5 ms, et le navigateur la ramène à la fin : inaudible.

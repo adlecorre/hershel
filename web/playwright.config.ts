@@ -8,6 +8,10 @@ import { defineConfig } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './e2e',
+  // Le décor bouge sans arrêt (balancements) : Playwright attend qu'un élément soit immobile
+  // pour cliquer. « Réduire les animations » coupe ces mouvements, comme pour un visiteur
+  // qui l'a choisi ; un test du rideau les remet.
+  use: { reducedMotion: 'reduce' },
   projects: [
     { name: 'dev', use: { baseURL: 'http://localhost:5173' } },
     { name: 'prod', use: { baseURL: 'http://localhost:4173' } },

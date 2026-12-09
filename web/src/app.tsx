@@ -1,15 +1,33 @@
 import { useEffect, useState } from 'preact/hooks';
-import { loadCatalog, type Catalog } from './core/data.ts';
-import { useRoute } from './core/router.ts';
-import { PuzzleList } from './ui/puzzle-list.tsx';
+import { assetRef, loadCatalog, type Catalog } from './core/data.ts';
+import { music } from './core/music.ts';
+import { hrefFor, isScene, useRoute, type Route } from './core/router.ts';
 import { PlayableProgress } from './ui/playable-progress.tsx';
+import { PuzzleList } from './ui/puzzle-list.tsx';
 import { PuzzleScreen } from './ui/puzzle-screen.tsx';
+import { SoundToggle } from './ui/sound-toggle.tsx';
+import { Logo } from './ui/theatre/logo.tsx';
+import { PixelBackdrop } from './ui/theatre/pixel-backdrop.tsx';
+import { Scene } from './ui/theatre/scene.tsx';
 
 type State = { status: 'loading' } | { status: 'error'; message: string } | Catalog;
+
+/** Rideau : fermeture, puis réouverture sur le nouvel écran (durées du CSS). */
+const CURTAIN_CLOSE_MS = 650;
+const CURTAIN_HOLD_MS = 120;
+
+const reducedMotion = () =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function App() {
   const route = useRoute();
   const [state, setState] = useState<State>({ status: 'loading' });
+  // Écran affiché : il suit la route, avec un temps de retard quand le rideau doit tomber.
+  const [shown, setShown] = useState<Route>(route);
+  const [curtain, setCurtain] = useState<'open' | 'closed'>('closed');
+  const [hovered, setHovered] = useState<string | null>(null);
+  const catalog = 'status' in state ? undefined : state;
+  const loading = 'status' in state && state.status === 'loading';
 
   useEffect(() => {
     loadCatalog().then(setState, (error: unknown) =>
@@ -17,31 +35,108 @@ export function App() {
     );
   }, []);
 
+  // Lever de rideau au premier affichage, une fois les données là.
+  useEffect(() => {
+    if (!loading) {
+      const t = setTimeout(() => setCurtain('open'), 200);
+      return () => clearTimeout(t);
+    }
+  }, [loading]);
+
+  // Entre la scène (caméra) et les pages d'énigmes, le rideau tombe puis se relève.
+  useEffect(() => {
+    if (isScene(route) === isScene(shown) || reducedMotion()) {
+      setShown(route);
+      if (!loading) setCurtain('open');
+      return;
+    }
+    setCurtain('closed');
+    const t = setTimeout(() => {
+      setShown(route);
+      setCurtain('open');
+      scrollTo(0, 0);
+    }, CURTAIN_CLOSE_MS + CURTAIN_HOLD_MS);
+    return () => clearTimeout(t);
+    // Dépend de `route` seulement : `shown` la rattrape ici même.
+  }, [route]);
+
+  // Musique : thème des énigmes pendant une énigme, thème principal ailleurs.
+  useEffect(() => {
+    if (catalog) music.setTracks(catalog.game.music, catalog.base);
+  }, [catalog]);
+  useEffect(() => {
+    music.want(shown.name === 'puzzle' ? 'puzzle' : 'menu');
+  }, [shown]);
+  // Le premier geste du visiteur, où qu'il soit, autorise le son.
+  useEffect(() => {
+    const unlock = () => music.unlock();
+    addEventListener('pointerdown', unlock, { once: true });
+    addEventListener('keydown', unlock, { once: true });
+    return () => {
+      removeEventListener('pointerdown', unlock);
+      removeEventListener('keydown', unlock);
+    };
+  }, []);
+
+  const ui = catalog?.game.ui;
+  const backdrop = catalog && assetRef(catalog, ui?.backdrop);
+  const poster = catalog && assetRef(catalog, ui?.poster);
+  const posterOn = shown.name === 'games' && hovered === 'curious-village';
+  // Sans données, l'explication s'affiche quel que soit l'écran demandé.
+  const failed = 'status' in state && state.status === 'error';
+  const scene = isScene(shown) && !failed;
+
   return (
-    <main class="app">
-      <header class="app__header">
-        <h1 class="app__title">
-          <a href="#/">Énigmes Layton</a>
-        </h1>
-        {!('status' in state) && <PlayableProgress game={state.game} />}
-      </header>
-      {'status' in state ? (
-        state.status === 'loading' ? (
-          <p>Chargement…</p>
-        ) : (
-          <div class="notice">
-            <p>Impossible de charger les données du jeu.</p>
-            <p>
-              Lancez d'abord le pipeline : <code>.venv\Scripts\python pipeline\build.py</code>
-            </p>
-            <pre>{state.message}</pre>
-          </div>
-        )
-      ) : route.name === 'puzzle' ? (
-        <PuzzleScreen key={route.id} catalog={state} id={route.id} />
+    <div class={`theatre${scene ? ' theatre--scene' : ' theatre--page'}`}>
+      <div class="backdrop" aria-hidden="true">
+        {backdrop && <PixelBackdrop src={backdrop.src} active={!posterOn} />}
+        {poster && <PixelBackdrop src={poster.src} active={posterOn} position="center 35%" />}
+        <div class="backdrop__shade" />
+      </div>
+
+      {scene ? (
+        <Scene catalog={catalog} route={shown} onHover={setHovered} />
       ) : (
-        <PuzzleList catalog={state} kind={route.kind} />
+        <main class="app">
+          <header class="app__header">
+            <a class="app__home" href={hrefFor.home()} aria-label="Hershel : accueil">
+              <Logo class="logo--small" subtitle={false} />
+            </a>
+            {catalog && <PlayableProgress game={catalog.game} />}
+          </header>
+          {!catalog ? (
+            loading ? (
+              <p>Chargement…</p>
+            ) : (
+              <div class="notice">
+                <p>Impossible de charger les données du jeu.</p>
+                <p>
+                  Lancez d'abord le pipeline : <code>.venv\Scripts\python pipeline\build.py</code>
+                </p>
+                <pre>{'message' in state ? state.message : ''}</pre>
+              </div>
+            )
+          ) : shown.name === 'puzzle' ? (
+            <PuzzleScreen key={shown.id} catalog={catalog} id={shown.id} />
+          ) : shown.name === 'list' ? (
+            <PuzzleList catalog={catalog} kind={shown.kind} />
+          ) : null}
+        </main>
       )}
-    </main>
+
+      <div class={`stage-frame stage-frame--${curtain}`}>
+        <div class="curtain curtain--left" aria-hidden="true" />
+        <div class="curtain curtain--right" aria-hidden="true" />
+        <div class="valance" aria-hidden="true" />
+        {scene && <div class="floor" aria-hidden="true" />}
+        {loading && (
+          <p class="stage-frame__loading" role="status">
+            Chargement…
+          </p>
+        )}
+      </div>
+      <div class="crt" aria-hidden="true" />
+      <SoundToggle />
+    </div>
   );
 }

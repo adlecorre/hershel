@@ -3,7 +3,7 @@ import { expect, test } from './fixtures.ts';
 // Nécessite les données réelles (pipeline/build.py).
 
 test('liste : une vignette par énigme, une icône à défaut', async ({ page }) => {
-  await page.goto('/#/');
+  await page.goto('/#/enigmes');
   const thumb = (id: number) => page.locator(`.card[href="#/puzzle/${id}"] .card__thumb`);
   await expect(thumb(2).locator('img')).toHaveAttribute('loading', 'lazy');
   await expect(thumb(2).locator('img')).toHaveJSProperty('complete', true);
@@ -18,12 +18,12 @@ test('liste : une vignette par énigme, une icône à défaut', async ({ page })
 });
 
 test('liste : filtrer par façon de jouer, puis revenir à toutes', async ({ page }) => {
-  await page.goto('/#/');
+  await page.goto('/#/enigmes');
   const cards = page.locator('.list .card');
   await expect(cards).toHaveCount(163);
 
   await page.getByRole('link', { name: /^Faire glisser/ }).click();
-  await expect(page).toHaveURL(/#\/\?type=glisser$/);
+  await expect(page).toHaveURL(/#\/enigmes\?type=glisser$/);
   await expect(cards).toHaveCount(13);
   await expect(page.getByRole('link', { name: /^Faire glisser/ })).toHaveAttribute(
     'aria-current',

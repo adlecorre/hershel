@@ -66,9 +66,11 @@ test('Cut Puzzle : énigme 97, mauvais coup de couteau puis le bon', async ({ pa
   await expect(page.getByText('Traits : 1 / 1')).toBeVisible();
   await page.getByRole('button', { name: 'Annuler le dernier trait' }).click();
   await expect(page.getByText('Traits : 0 / 1')).toBeVisible();
-  const [x1, y1, x2, y2] = all(161)[2] ?? [];
-  const a = toPage(x1 ?? 0, y1 ?? 0);
-  const b = toPage(x2 ?? 0, y2 ?? 0);
+  // La page a pu défiler (« Valider » plus bas) : coordonnées à l'écran recalculées.
+  const again = await gridToPage(page, 97);
+  const [x1, y1, x2, y2] = again.all(161)[2] ?? [];
+  const a = again.toPage(x1 ?? 0, y1 ?? 0);
+  const b = again.toPage(x2 ?? 0, y2 ?? 0);
   await page.mouse.click(a.x, a.y);
   await expect(page.locator('.cut-puzzle__start')).toBeVisible();
   await page.mouse.click(b.x, b.y);
