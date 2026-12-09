@@ -90,9 +90,19 @@ export function drapeWidth(L: Layout, y: number, openness: number): number {
   return closed + (open - closed) * openness;
 }
 
-export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
+/**
+ * Dessine une image. `openness` : 0 fermé, 1 ouvert (noué) ; `away` : 0 en place, 1 retiré
+ * (rideaux sortis par les côtés, lambrequin remonté).
+ */
+export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, away = 0) {
   const { w, h, tie } = L;
   buf.fill(0);
+  if (away >= 1) return;
+  // Décalages du retrait : les rideaux sortent par les côtés, le lambrequin remonte.
+  const sx = Math.round(away * (L.open * 1.6 + 8));
+  const sy = Math.round(away * (L.valance * 1.1 + 8));
+  const col = (side: 0 | 1, i: number) => (side === 0 ? i - sx : w - 1 - i + sx);
+  const inside = (x: number) => x >= 0 && x < w;
   const gust = 0.65 + 0.35 * Math.sin(t * 0.23) * Math.sin(t * 0.071 + 1);
   const top = Math.floor(L.valance * 0.4);
   // Nombre de plis d'un rideau : peu et larges une fois noué, plus nombreux déplié.
@@ -106,7 +116,8 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
     for (const side of [0, 1] as const) {
       for (let i = 0; i < back; i++) {
         const fold = 0.5 + 0.5 * Math.cos((2 * Math.PI * i) / 11 + side);
-        const x = side === 0 ? i : w - 1 - i;
+        const x = col(side, i);
+        if (!inside(x)) continue;
         buf[y * w + x] = pick(VELVET_PX, 0.02 + 0.24 * fold * (1 - 0.3 * (y / h)), x, y);
       }
     }
@@ -139,7 +150,8 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
         // Arêtes plus franches que les creux : le velours accroche la lumière.
         const light = (0.08 + 0.85 * fold ** 1.4) * shade;
         const rim = 1 - 0.3 * clamp(1 - (edge - i) / 3, 0, 1);
-        const x = side === 0 ? i : w - 1 - i;
+        const x = col(side, i);
+        if (!inside(x)) continue;
         let c: number;
         if (i === edge - 1) c = OUTLINE_PX;
         else if (i === edge - 2) c = pick(GOLD_PX, 0.5 + 0.4 * fold, x, y);
@@ -149,8 +161,8 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
       for (let k = 0; k < 2; k++) {
         const i = edge + k;
         if (i >= w / 2) break;
-        const x = side === 0 ? i : w - 1 - i;
-        if (buf[y * w + x] === 0) buf[y * w + x] = SHADOW_PX;
+        const x = col(side, i);
+        if (inside(x) && buf[y * w + x] === 0) buf[y * w + x] = SHADOW_PX;
       }
     }
   }
@@ -164,7 +176,8 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
       for (let dy = -3; dy <= 1; dy++) {
         const y = Math.round(tie) + dy;
         for (let i = 0; i <= span + 1 && i < w; i++) {
-          const x = side === 0 ? i : w - 1 - i;
+          const x = col(side, i);
+          if (!inside(x)) continue;
           const twist = ((i + dy * 2 + 8) % 4) / 3;
           buf[y * w + x] =
             dy === -3 || dy === 1 ? OUTLINE_PX : pick(GOLD_PX, 0.35 + 0.6 * twist * tied, x, y);
@@ -177,7 +190,8 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
         for (let d = -half - 1; d <= half + 1; d++) {
           const i = span + d + (k > 2 ? sway : 0);
           if (i < 0 || i >= w / 2 || y >= h) continue;
-          const x = side === 0 ? i : w - 1 - i;
+          const x = col(side, i);
+          if (!inside(x)) continue;
           const edgePx = Math.abs(d) === half + 1;
           buf[y * w + x] = edgePx
             ? OUTLINE_PX
@@ -200,11 +214,11 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
       const p = (x - row.offset) / S;
       const s = p - Math.floor(p);
       const arc = Math.sin(Math.PI * s);
-      const bottom =
-        row.junction + row.dip * arc + 0.5 * Math.sin(2 * Math.PI * (t * 0.4 + x / 90));
+      const full = row.junction + row.dip * arc + 0.5 * Math.sin(2 * Math.PI * (t * 0.4 + x / 90));
+      const bottom = full - sy;
       const gather = 0.4 + 0.6 * arc ** 0.6;
       for (let y = 0; y < bottom && y < h; y++) {
-        const vv = y / bottom;
+        const vv = (y + sy) / full;
         const band = 0.5 + 0.5 * Math.cos(2 * Math.PI * (vv * 2.6 - 0.1));
         let c: number;
         if (y >= bottom - 1) c = OUTLINE_PX;
@@ -221,10 +235,10 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
       const end = Math.ceil(bottom);
       if (row.front) {
         // Frange : un fil doré sur deux, ombre portée dessous.
-        for (let y = end; y < end + 3 && y < h; y++) {
+        for (let y = Math.max(0, end); y < end + 3 && y < h; y++) {
           buf[y * w + x] = (x & 1) === 0 ? pick(GOLD_PX, 0.75 - 0.2 * (y - end), x, y) : SHADOW_PX;
         }
-        for (let y = end + 3; y < end + 5 && y < h; y++) {
+        for (let y = Math.max(0, end + 3); y < end + 5 && y < h; y++) {
           if (buf[y * w + x] === 0) buf[y * w + x] = SHADOW_PX;
         }
       }
@@ -233,7 +247,7 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
   // Rosettes aux attaches des festons de devant.
   const r = Math.max(2, Math.round(V * 0.09));
   for (let cx = 0; cx <= w + S; cx += S) {
-    const cy = Math.round(0.28 * V);
+    const cy = Math.round(0.28 * V) - sy;
     for (let dy = -r - 1; dy <= r + 1; dy++) {
       for (let dx = -r - 1; dx <= r + 1; dx++) {
         const x = Math.round(cx) + dx;
@@ -248,15 +262,20 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number) {
   }
 }
 
-export function Curtains({ open }: { open: boolean }) {
+/** Fermé, ouvert (noué de part et d'autre de la scène), ou retiré hors de l'écran. */
+export type CurtainState = 'closed' | 'open' | 'away';
+/** Position du rideau sur un seul axe : 0 fermé, 1 ouvert, 2 retiré. */
+const POSITION: Record<CurtainState, number> = { closed: 0, open: 1, away: 2 };
+
+export function Curtains({ state }: { state: CurtainState }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const target = useRef(open ? 1 : 0);
+  const target = useRef(POSITION[state]);
   const kick = useRef<() => void>(() => {});
 
   useEffect(() => {
-    target.current = open ? 1 : 0;
+    target.current = POSITION[state];
     kick.current();
-  }, [open]);
+  }, [state]);
 
   useEffect(() => {
     const c = canvas.current;
@@ -266,8 +285,9 @@ export function Curtains({ open }: { open: boolean }) {
     let L = layoutFor(innerWidth, innerHeight);
     let image = g.createImageData(L.w, L.h);
     let buf = new Uint32Array(image.data.buffer);
-    let openness = target.current;
-    let from = openness;
+    let pos = target.current;
+    let from = pos;
+    let to = pos;
     let moveStart = -1;
     let last = -Infinity;
     let raf = 0;
@@ -284,26 +304,32 @@ export function Curtains({ open }: { open: boolean }) {
     };
     const frame = (now: number) => {
       raf = 0;
-      const moving = openness !== target.current;
+      const moving = pos !== target.current;
       if (moving) {
-        if (moveStart < 0) {
+        // Nouveau mouvement, ou cible changée en route : on repart d'ici.
+        if (moveStart < 0 || to !== target.current) {
           moveStart = now;
-          from = openness;
+          from = pos;
+          to = target.current;
         }
-        const k = reduced.matches ? 1 : clamp((now - moveStart) / MOVE_MS, 0, 1);
-        openness = from + (target.current - from) * easeInOut(k);
+        // Fermé -> retiré traverse les deux étapes : un peu plus long.
+        const span = MOVE_MS * (Math.abs(to - from) > 1 ? 1.4 : 1);
+        const k = reduced.matches ? 1 : clamp((now - moveStart) / span, 0, 1);
+        pos = from + (to - from) * easeInOut(k);
         if (k >= 1) {
-          openness = target.current;
+          pos = to;
           moveStart = -1;
         }
       }
       if (moving || now - last >= 1000 / IDLE_FPS) {
         last = now;
         const t = reduced.matches ? 0 : (now - t0) / 1000;
-        draw(buf, L, t, openness);
+        draw(buf, L, t, Math.min(1, pos), Math.max(0, pos - 1));
         g.putImageData(image, 0, 0);
       }
-      if (!reduced.matches || openness !== target.current) schedule();
+      // Rien ne bouge une fois le rideau retiré (ou figé) : la boucle s'arrête.
+      const still = reduced.matches || pos >= POSITION.away;
+      if (pos !== target.current || !still) schedule();
     };
     function schedule() {
       if (!raf && !document.hidden) raf = requestAnimationFrame(frame);

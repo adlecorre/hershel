@@ -38,6 +38,15 @@ export const hrefFor = {
 export const isScene = (r: Route) =>
   r.name === 'home' || r.name === 'games' || r.name === 'credits';
 
+/**
+ * Décor d'un écran : la scène (caméra), une page entre les rideaux noués, ou l'énigme
+ * seule, rideaux retirés pour lui laisser toute la place. Changer de décor fait tomber
+ * le rideau.
+ */
+export type Stage = 'scene' | 'page' | 'bare';
+export const stageOf = (r: Route): Stage =>
+  isScene(r) ? 'scene' : r.name === 'puzzle' ? 'bare' : 'page';
+
 export function useRoute(): Route {
   const [route, setRoute] = useState(() => parseHash(location.hash));
   useEffect(() => {

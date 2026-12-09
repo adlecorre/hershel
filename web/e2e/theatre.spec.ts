@@ -49,6 +49,23 @@ test.describe('avec les animations', () => {
     await expect(page.getByRole('link', { name: /Paf le chien/ })).toBeVisible();
   });
 
+  test('vers une énigme, le rideau tombe puis se retire ; il revient pour la liste', async ({
+    page,
+  }) => {
+    await page.goto('/#/enigmes');
+    const frame = page.locator('.stage-frame');
+    await expect(frame).toHaveClass(/stage-frame--open/);
+    await page.getByRole('link', { name: /Paf le chien/ }).click();
+    await expect(frame).toHaveClass(/stage-frame--closed/);
+    await expect(frame).toHaveClass(/stage-frame--away/);
+    await expect(page.locator('.theatre')).toHaveClass(/theatre--bare/);
+    // Pas d'anneaux au clic pendant une énigme.
+    await expect(page.locator('.tap-layer')).toHaveCount(0);
+    await page.getByRole('link', { name: /Liste/ }).click();
+    await expect(frame).toHaveClass(/stage-frame--open/);
+    await expect(page.locator('.theatre')).not.toHaveClass(/theatre--bare/);
+  });
+
   test('un clic fait naître les anneaux du jeu, qui s’effacent seuls', async ({ page }) => {
     await page.goto('/#/');
     await expect(page.locator('.tap-layer')).toBeAttached();

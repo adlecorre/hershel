@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hrefFor, isScene, parseHash } from './router.ts';
+import { hrefFor, isScene, parseHash, stageOf } from './router.ts';
 
 describe('parseHash', () => {
   it('accueil par défaut', () => {
@@ -24,6 +24,12 @@ describe('parseHash', () => {
 
   it('énigme', () => {
     expect(parseHash('#/puzzle/12')).toEqual({ name: 'puzzle', id: 12 });
+  });
+
+  it('décor : scène, page entre les rideaux, énigme seule', () => {
+    expect(stageOf({ name: 'credits' })).toBe('scene');
+    expect(stageOf({ name: 'list' })).toBe('page');
+    expect(stageOf({ name: 'puzzle', id: 3 })).toBe('bare');
   });
 
   it('page de test du jugement, hors de la scène', () => {

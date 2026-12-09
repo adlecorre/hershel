@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { assetRef, loadCatalog, type Catalog } from './core/data.ts';
 import { music } from './core/music.ts';
-import { hrefFor, isScene, useRoute, type Route } from './core/router.ts';
+import { hrefFor, isScene, stageOf, useRoute, type Route } from './core/router.ts';
 import { PlayableProgress } from './ui/playable-progress.tsx';
 import { PuzzleList } from './ui/puzzle-list.tsx';
 import { PuzzleScreen } from './ui/puzzle-screen.tsx';
 import { SoundToggle } from './ui/sound-toggle.tsx';
 import { TapEffect } from './ui/tap-effect.tsx';
 import { JudgementLab } from './ui/judgement/judgement-lab.tsx';
-import { Curtains } from './ui/theatre/curtains.tsx';
+import { Curtains, type CurtainState } from './ui/theatre/curtains.tsx';
 import { Logo } from './ui/theatre/logo.tsx';
 import { PixelBackdrop } from './ui/theatre/pixel-backdrop.tsx';
 import { Scene } from './ui/theatre/scene.tsx';
@@ -20,6 +20,9 @@ type State = { status: 'loading' } | { status: 'error'; message: string } | Cata
 const CURTAIN_CLOSE_MS = 650;
 const CURTAIN_HOLD_MS = 120;
 
+/** Rideau levé : noué sur la scène et les pages, retiré pour une énigme. */
+const raised = (r: Route): CurtainState => (stageOf(r) === 'bare' ? 'away' : 'open');
+
 const reducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -28,7 +31,7 @@ export function App() {
   const [state, setState] = useState<State>({ status: 'loading' });
   // Écran affiché : il suit la route, avec un temps de retard quand le rideau doit tomber.
   const [shown, setShown] = useState<Route>(route);
-  const [curtain, setCurtain] = useState<'open' | 'closed'>('closed');
+  const [curtain, setCurtain] = useState<CurtainState>('closed');
   const [hovered, setHovered] = useState<string | null>(null);
   const catalog = 'status' in state ? undefined : state;
   const loading = 'status' in state && state.status === 'loading';
@@ -42,22 +45,22 @@ export function App() {
   // Lever de rideau au premier affichage, une fois les données là.
   useEffect(() => {
     if (!loading) {
-      const t = setTimeout(() => setCurtain('open'), 200);
+      const t = setTimeout(() => setCurtain(raised(shown)), 200);
       return () => clearTimeout(t);
     }
   }, [loading]);
 
-  // Entre la scène (caméra) et les pages d'énigmes, le rideau tombe puis se relève.
+  // Quand le décor change (scène, page, énigme seule), le rideau tombe puis se relève.
   useEffect(() => {
-    if (isScene(route) === isScene(shown) || reducedMotion()) {
+    if (stageOf(route) === stageOf(shown) || reducedMotion()) {
       setShown(route);
-      if (!loading) setCurtain('open');
+      if (!loading) setCurtain(raised(route));
       return;
     }
     setCurtain('closed');
     const t = setTimeout(() => {
       setShown(route);
-      setCurtain('open');
+      setCurtain(raised(route));
       scrollTo(0, 0);
     }, CURTAIN_CLOSE_MS + CURTAIN_HOLD_MS);
     return () => clearTimeout(t);
@@ -94,7 +97,11 @@ export function App() {
   const scene = isScene(shown) && !failed;
 
   return (
-    <div class={`theatre${scene ? ' theatre--scene' : ' theatre--page'}`}>
+    <div
+      class={`theatre${scene ? ' theatre--scene' : ' theatre--page'}${
+        !failed && stageOf(shown) === 'bare' ? ' theatre--bare' : ''
+      }`}
+    >
       <div class="backdrop" aria-hidden="true">
         {backdrop && <PixelBackdrop src={backdrop.src} active={!posterOn} />}
         {poster && <PixelBackdrop src={poster.src} active={posterOn} position="center 35%" />}
@@ -134,7 +141,7 @@ export function App() {
       )}
 
       <div class={`stage-frame stage-frame--${curtain}`}>
-        <Curtains open={curtain === 'open'} />
+        <Curtains state={curtain} />
         {loading && (
           <p class="stage-frame__loading" role="status">
             Chargement…
@@ -143,7 +150,8 @@ export function App() {
       </div>
       <div class="crt" aria-hidden="true" />
       <SoundToggle />
-      {catalog && <TapEffect catalog={catalog} />}
+      {/* Pas d'anneaux pendant une énigme : ils gênent le jeu. */}
+      {catalog && shown.name !== 'puzzle' && <TapEffect catalog={catalog} />}
     </div>
   );
 }

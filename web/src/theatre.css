@@ -93,6 +93,12 @@
   background-color: rgb(12 4 2 / 0.55);
 }
 
+/* Énigme seule : rideaux retirés, la page reprend toute la place. */
+.theatre--bare {
+  --curtain-w: 0px;
+  --valance-h: 0px;
+}
+
 /* --- Cadre de scène : rideaux et lambrequin (canvas en pixel art, curtains.tsx) ----- */
 .stage-frame {
   position: fixed;
