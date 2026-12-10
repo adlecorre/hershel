@@ -4,7 +4,6 @@ import { music } from '../../core/music.ts';
 import type { JudgementSequence } from '../../core/schema.gen.ts';
 import { EndScene } from './end-scene.tsx';
 import {
-  cameraZoom,
   fitFrame,
   framing,
   FULL,
@@ -12,7 +11,6 @@ import {
   placeStrip,
   schedule,
   stepAt,
-  zoomed,
   type Framing,
   type Timed,
 } from './stage.ts';
@@ -277,10 +275,9 @@ export function JudgementPlayer({
       const bmp = image(i);
       if (!bmp) return;
       const f = frames[i] ?? FULL;
-      const base = wide
+      const box = wide
         ? placeStrip(c.width, c.height, ratio, f)
         : fitFrame(c.width, c.height, ratio, 1);
-      const box = zoomed(base, cameraZoom(t, at));
       // Dans un même plan, l'image précédente reste dessous : la suivante s'y fond.
       const prev = i > 0 && step.fadeIn === undefined ? image(i - 1) : undefined;
       const xfade = Math.min(XFADE_MS, step.ms * 0.6);

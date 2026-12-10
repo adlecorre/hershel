@@ -97,8 +97,9 @@ plein écran par trame), ce qui donnerait un facteur proche de 0,4 à 0,5.
   Essai écarté le même jour : les rideaux du théâtre autour de l'image entière. Ils
   cachaient les bords coupés, mais l'animation paraissait petite.
 - Écran en hauteur (téléphone) : l'image entière, posée en bas.
-- Caméra : léger travelling avant sur chaque plan (+3,5 %), un peu plus sur la pose finale
-  (+6 %). Fondu de 90 ms au plus entre deux images d'un même plan.
+- Plans fixes, sans mouvement de caméra : un léger zoom avant par plan a été essayé puis
+  retiré (11/12/2026, il rendait mal). Fondu de 90 ms au plus entre deux images d'un même
+  plan.
 - Carte plein écran (10/12/2026) : la carte n'est pas affichée comme une image au milieu.
   Le pipeline (`pipeline/games/curious_village/card.py`) la découpe en trois parties :
   - le mot, détouré : l'alpha vient de la projection de chaque pixel entre la couleur du
