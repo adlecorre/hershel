@@ -89,7 +89,8 @@ plein écran par trame), ce qui donnerait un facteur proche de 0,4 à 0,5.
   - l'image floue qui ouvre la pose finale remplit tout le cadre : elle ne compte pas ;
   - la bande fait au plus 83 % de l'image depuis le haut : sur la pose finale, le bas du
     manteau sort du cadre, le visage et la main tendue restent grands.
-  Les côtés de l'image se fondent dans le noir (8 % de sa largeur). Le fondu est une petite
+  Les côtés de l'image se fondent dans le noir (8 % de sa largeur), et le bas aussi (18 % de
+  sa hauteur) : la pose finale du jeu est coupée par le bas de l'image. Le fondu est une petite
   image, pas un dégradé de canvas : la carte graphique compile un shader au premier
   dégradé, un saut de ~130 ms mesuré en 1920 × 1080. Les plans agrandis sont dessinés en
   qualité « medium » : en « high », l'agrandissement passe par un filtre bicubique, avec 3

@@ -87,27 +87,31 @@ async function bitmapOf(
 }
 
 /**
- * Fondu du bord gauche (noir vers transparent) et du bord droit, en petites images : un
+ * Fondus des bords (noir vers transparent), en petites images : gauche, droite et bas. Un
  * dégradé de canvas coûte à la carte graphique la compilation d'un shader à son premier
  * dessin (~130 ms mesurés en 1920 × 1080, un saut visible au début de la séquence).
  */
-function edgeImages(): [HTMLCanvasElement, HTMLCanvasElement] {
-  const make = (left: boolean) => {
+function edgeImages() {
+  const make = (side: 'left' | 'right' | 'bottom') => {
+    const n = 32;
+    const across = side === 'bottom';
     const c = document.createElement('canvas');
-    c.width = 32;
-    c.height = 1;
+    c.width = across ? 1 : n;
+    c.height = across ? n : 1;
     const g = c.getContext('2d');
     if (g) {
-      const d = g.createImageData(32, 1);
-      for (let x = 0; x < 32; x++) {
-        const k = (left ? x : 31 - x) / 31;
-        d.data[x * 4 + 3] = Math.round(255 * (1 - k) ** 1.5);
+      const d = g.createImageData(c.width, c.height);
+      for (let i = 0; i < n; i++) {
+        // k : 0 au bord de l'image (noir), 1 vers l'intérieur (transparent).
+        const k = (side === 'left' ? i : n - 1 - i) / (n - 1);
+        // Côtés : noir serré contre le bord ; bas : fondu plus régulier, qui efface la coupure.
+        d.data[i * 4 + 3] = Math.round(255 * (1 - k) ** (across ? 0.9 : 1.5));
       }
       g.putImageData(d, 0, 0);
     }
     return c;
   };
-  return [make(true), make(false)];
+  return { left: make('left'), right: make('right'), bottom: make('bottom') };
 }
 
 const keyOf = (src: string, f: Framing) => `${src}|${f.top}|${f.height}`;
@@ -129,8 +133,9 @@ interface Props {
 
 /** Fondu enchaîné entre deux images d'un même plan (ms au plus). */
 const XFADE_MS = 90;
-/** Bords de l'image fondus dans le noir (part de sa largeur) : ses côtés coupés ne se voient pas. */
-const EDGE_FADE = 0.08;
+/** Bords de l'image fondus dans le noir : ses côtés et son bas coupés ne se voient pas. */
+const EDGE_FADE = 0.08; // part de la largeur
+const BOTTOM_FADE = 0.18; // part de la hauteur
 
 /**
  * Séquence de jugement du jeu : plans qui sortent du noir, pose finale, puis la carte
@@ -256,13 +261,19 @@ export function JudgementPlayer({
       const src = refs[i]?.src;
       return src ? bitmaps.current.get(keyOf(src, frames[i] ?? FULL)) : undefined;
     };
-    const [edgeL, edgeR] = edgeImages();
-    /** Côtés de l'image fondus dans le noir, quand elle ne touche pas les bords de l'écran. */
+    const edge = edgeImages();
+    /**
+     * Bords de l'image fondus dans le noir : les côtés quand elle ne touche pas ceux de
+     * l'écran ; le bas toujours (la pose finale du jeu est coupée par le bas de l'image).
+     */
     const fadeEdges = (b: { x: number; y: number; w: number; h: number }) => {
-      if (b.x <= 0) return;
-      const e = b.w * EDGE_FADE;
-      g.drawImage(edgeL, b.x - 1, b.y, e + 1, b.h);
-      g.drawImage(edgeR, b.x + b.w - e, b.y, e + 1, b.h);
+      if (b.x > 0) {
+        const e = b.w * EDGE_FADE;
+        g.drawImage(edge.left, b.x - 1, b.y, e + 1, b.h);
+        g.drawImage(edge.right, b.x + b.w - e, b.y, e + 1, b.h);
+      }
+      const e = b.h * BOTTOM_FADE;
+      g.drawImage(edge.bottom, b.x - 1, b.y + b.h - e, b.w + 2, e + 1);
     };
     const black = () => {
       g.fillStyle = '#000';
