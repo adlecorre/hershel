@@ -416,7 +416,14 @@
               "frame": { "type": "string", "description": "Nom logique de l'image" },
               "ms": { "type": "number", "description": "Durée d'affichage" },
               "fadeIn": { "type": "number", "description": "Apparition depuis le noir (ms)" },
-              "sound": { "type": "string", "description": "Bruitage (rôle de `sounds`) lancé avec l'image" }
+              "sound": { "type": "string", "description": "Bruitage (rôle de `sounds`) lancé avec l'image" },
+              "box": {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 4,
+                "maxItems": 4,
+                "description": "Zone du personnage sur l'image : [x, y, largeur, hauteur], en fractions (cadrage en largeur)"
+              }
             }
           }
         },

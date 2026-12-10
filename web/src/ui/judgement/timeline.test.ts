@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { realGame } from '../../test/real-data.ts';
-import { duration, framesOf, soundsOf, timeline } from './timeline.ts';
+import { duration, soundsOf, timeline } from './timeline.ts';
 
 const judgement = realGame?.judgement;
 
@@ -12,8 +12,9 @@ describe.skipIf(!judgement)('séquence de jugement (données réelles, rythme du
         if (!seq) throw new Error(`${character} ${outcome} absent`);
         const steps = timeline(seq);
         expect(steps.at(-1)).toMatchObject({ frame: seq.card, card: true });
-        // 13 images, puis le mot et la ville de la carte découpée.
-        expect(framesOf(seq)).toHaveLength(15);
+        // 13 images avant la carte, découpée en mot et ville.
+        expect(steps.filter((s) => s.frame && !s.card)).toHaveLength(13);
+        expect(seq.cardParts).toBeDefined();
         // Jingle au début, jingle de la pose, trois répliques possibles.
         expect(soundsOf(seq)).toHaveLength(5);
       }

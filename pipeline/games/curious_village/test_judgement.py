@@ -1,3 +1,5 @@
+import zipfile
+
 from pipeline.games.curious_village import judgement as judge
 
 
@@ -29,3 +31,13 @@ def test_echec_de_luke_reprend_deux_plans_de_la_reussite() -> None:
 def test_juge_selon_le_parametre() -> None:
     assert judge.solver({28, 102}) == "luke"
     assert judge.solver({28}) is None
+
+
+def test_zone_du_personnage(apk: zipfile.ZipFile) -> None:
+    # Plan 1 : le personnage au milieu, du noir tout autour.
+    x, y, w, h = judge.content_box(apk.read("assets/data/bg/judge_l1_bg.png"))
+    assert x > 0 and x + w < 1 and y > 0 and w < 0.9
+    # Pose finale : l'image 10 est un flou qui remplit tout ; la 13, nette, est coupée en bas.
+    assert judge.content_box(apk.read("assets/data/bg/judge_l10_bg.png")) == [0, 0, 1, 1]
+    _, y, _, h = judge.content_box(apk.read("assets/data/bg/judge_l13_bg.png"))
+    assert y < 0.1 and y + h > 0.99

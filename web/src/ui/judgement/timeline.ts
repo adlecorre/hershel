@@ -13,6 +13,8 @@ export interface Step {
   fadeIn?: number | undefined;
   /** Bruitage lancé avec l'image (rôle de `sounds`). */
   sound?: string | undefined;
+  /** Zone du personnage sur l'image, en fractions (cadrage en largeur). */
+  box?: readonly number[] | undefined;
   card?: boolean;
 }
 
@@ -32,6 +34,7 @@ export function timeline(seq: JudgementSequence, speed = 1): Step[] {
       ms: t(s.ms),
       fadeIn: s.fadeIn === undefined ? undefined : t(s.fadeIn),
       sound: s.sound,
+      box: s.box,
     })),
     { frame: seq.card, ms: 0, card: true },
   ];
@@ -39,12 +42,6 @@ export function timeline(seq: JudgementSequence, speed = 1): Step[] {
 
 /** Durée jusqu'à l'apparition de la carte. */
 export const duration = (steps: readonly Step[]) => steps.reduce((sum, s) => sum + s.ms, 0);
-
-/** Images à décoder avant de jouer. */
-export const framesOf = (seq: JudgementSequence) => [
-  ...seq.steps.flatMap((s) => (s.frame ? [s.frame] : [])),
-  ...(seq.cardParts ? [seq.cardParts.word, seq.cardParts.skyline] : [seq.card]),
-];
 
 /** Sons de la séquence (pour les précharger). */
 export const soundsOf = (seq: JudgementSequence) => [
