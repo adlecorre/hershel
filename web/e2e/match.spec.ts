@@ -80,3 +80,34 @@ test('Match : comme dans le jeu, le centre déplace et le bout fait tourner', as
   await expect(tail).toHaveAccessibleName(/90°/);
   await expect(page.locator('.match__handle')).toHaveCount(0);
 });
+
+test.describe('Match au doigt (téléphone)', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('glisser une allumette vers le haut la déplace, sans faire défiler la page', async ({
+    page,
+  }) => {
+    await page.goto('/#/puzzle/114');
+    await expect(page.getByText('Allumettes déplacées : 0 / 1')).toBeVisible();
+    const stage = page.locator('.stage');
+    await stage.scrollIntoViewIfNeeded();
+    const box = await stage.boundingBox();
+    if (!box) throw new Error('scène absente');
+    const scroll = await page.evaluate(() => scrollY);
+    // Allumette de réserve (155, 295 en px de scène), glissée de 150 px de scène vers le haut.
+    const x = box.x + (155 / 768) * box.width;
+    const y0 = box.y + (295 / 568) * box.height;
+    const y1 = box.y + (145 / 568) * box.height;
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: string, y: number) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
+      });
+    await touch('touchStart', y0);
+    for (let k = 1; k <= 10; k++) await touch('touchMove', y0 + ((y1 - y0) * k) / 10);
+    await touch('touchEnd', y1);
+    await expect(page.getByText('Allumettes déplacées : 1 / 1')).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBe(scroll);
+  });
+});

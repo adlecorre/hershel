@@ -120,8 +120,6 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
     sans doute différent du jeu) ;
   - QCM : le contour de sélection est imprécis ; contourner le bouton lui-même ;
   - liste : retrouver la position de défilement en revenant d'une énigme.
-  - allumettes, sur téléphone : glisser une allumette vers le haut fait défiler la page au
-    lieu de la déplacer.
 
 Pour chaque mécanique : décoder les opcodes (page de debug), rédiger la fiche, coder le
 plugin, écrire des tests sur au moins 3 énigmes réelles (bonne réponse acceptée, mauvaise refusée).
