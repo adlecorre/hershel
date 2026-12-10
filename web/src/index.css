@@ -964,7 +964,11 @@ textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Le sprite du jeu est le bouton enfoncé : visible seulement pendant l'appui. */
+/*
+ * Le sprite du jeu est le bouton enfoncé. Pendant l'appui, il s'affiche entier ; une fois
+ * choisi, il reste à demi transparent, pour que la lettre du fond se lise dessous. Dans les
+ * deux cas, un contour serré l'entoure (filtre SVG du composant, voir index.tsx).
+ */
 .free-button__pressed {
   position: relative;
   display: block;
@@ -974,17 +978,23 @@ textarea {
   pointer-events: none;
 }
 
+.free-button__choice--selected .free-button__pressed {
+  opacity: 0.45;
+}
+
 .free-button__choice:active .free-button__pressed {
   opacity: 1;
 }
 
-/*
- * Anneau de sélection découpé dans la silhouette du sprite : la silhouette agrandie,
- * moins la silhouette à taille réelle. Celle-ci est retirée deux fois (calques « add »)
- * pour les sprites semi-transparents (ex. énigme 123, opacité 75 %) : il ne reste que
- * 6 % de teinte à l'intérieur au lieu de 25 %.
- * Le halo lumineux est porté par le parent, sinon le masque l'effacerait.
- */
+.free-button__defs {
+  position: absolute;
+}
+
+.free-button__flood {
+  flood-color: var(--accent);
+}
+
+/* Le halo lumineux est porté par le parent du contour, sinon le filtre l'effacerait. */
 .free-button__halo {
   position: absolute;
   inset: 0;
@@ -996,23 +1006,17 @@ textarea {
 
 .free-button__ring {
   position: absolute;
-  inset: -5px;
-  background: var(--accent);
-  mask-image: var(--sprite), var(--sprite), var(--sprite);
-  mask-size:
-    100% 100%,
-    calc(100% - 10px) calc(100% - 10px),
-    calc(100% - 10px) calc(100% - 10px);
-  mask-position: center;
-  mask-repeat: no-repeat;
-  mask-composite: subtract, add;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .free-button__choice:hover .free-button__halo {
   opacity: 0.45;
 }
 
-.free-button__choice--selected .free-button__halo {
+.free-button__choice--selected .free-button__halo,
+.free-button__choice:active .free-button__halo {
   opacity: 1;
 }
 

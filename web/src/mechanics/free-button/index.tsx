@@ -12,10 +12,34 @@ interface ViewProps {
 }
 
 const FALLBACK_SIZE = 60;
+const OUTLINE = 'free-button-outline';
+
+/**
+ * Contour serré autour de la silhouette du sprite : la silhouette (tout pixel non
+ * transparent) épaissie de 2,5 px, moins la silhouette elle-même, teinte de l'accent.
+ * L'ancien anneau, une silhouette agrandie dans un masque CSS, passait à 5 px du bord et
+ * débordait sur les boutons rectangulaires (énigme 123).
+ */
+function OutlineFilter() {
+  return (
+    <svg class="free-button__defs" width="0" height="0" aria-hidden="true">
+      <filter id={OUTLINE} x="-25%" y="-25%" width="150%" height="150%">
+        <feComponentTransfer in="SourceAlpha" result="body">
+          <feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1" />
+        </feComponentTransfer>
+        <feMorphology in="body" operator="dilate" radius="2.5" result="grown" />
+        <feComposite in="grown" in2="body" operator="out" result="ring" />
+        <feFlood class="free-button__flood" result="color" />
+        <feComposite in="color" in2="ring" operator="in" />
+      </filter>
+    </svg>
+  );
+}
 
 function FreeButtonView({ choices, selected, asset, onSelect }: ViewProps) {
   return (
     <div class="free-button" role="radiogroup" aria-label="Choix de réponse">
+      <OutlineFilter />
       {choices.map((choice, rank) => {
         const image = choice.sprite ? asset(choice.sprite) : undefined;
         const w = image?.width ?? FALLBACK_SIZE;
@@ -29,16 +53,18 @@ function FreeButtonView({ choices, selected, asset, onSelect }: ViewProps) {
             aria-checked={isSelected}
             aria-label={`Choix ${rank + 1}`}
             class={`free-button__choice${isSelected ? ' free-button__choice--selected' : ''}`}
-            style={{
-              ...percentBox(choice.x, choice.y, w, h),
-              // Silhouette du bouton : l'anneau de sélection en épouse la forme exacte.
-              ...(image ? { '--sprite': `url("${image.src}")` } : {}),
-            }}
+            style={percentBox(choice.x, choice.y, w, h)}
             onClick={() => onSelect(choice.index)}
           >
             {image && (
               <span class="free-button__halo" aria-hidden="true">
-                <span class="free-button__ring" />
+                <img
+                  class="free-button__ring"
+                  src={image.src}
+                  alt=""
+                  draggable={false}
+                  style={{ filter: `url(#${OUTLINE})` }}
+                />
               </span>
             )}
             {image && <img class="free-button__pressed" src={image.src} alt="" draggable={false} />}

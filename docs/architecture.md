@@ -118,7 +118,6 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
   - Dames : mieux présenter (dans le jeu, les dames attendent à droite du plateau) ;
   - Traversée : sur l'écran de fin, le radeau est encore plein (scène pas terminée,
     sans doute différent du jeu) ;
-  - QCM : le contour de sélection est imprécis ; contourner le bouton lui-même ;
   - liste : retrouver la position de défilement en revenant d'une énigme.
 
 Pour chaque mécanique : décoder les opcodes (page de debug), rédiger la fiche, coder le
