@@ -38,6 +38,9 @@ sens : le suffixe désigne donc la rive (**hypothèse**). `dead*` montre l'anima
   le texte : ce n'est pas une mauvaise réponse.
 - Juste quand tout le monde est sur l'autre rive. La réponse est envoyée d'office ;
   « Valider » avant juge faux. Avant toute traversée, il n'y a pas de réponse.
+- À l'arrivée de la dernière traversée, les passagers descendent sur la rive : l'écran de
+  fin (plateau figé, pas d'image de solution) montre le radeau vide. Avant le 11/12/2026,
+  ils restaient à bord.
 
 Le parcours en largeur trouve **11** traversées pour la 12 et **7** pour la 28 :
 exactement les nombres que donnent les textes du jeu.

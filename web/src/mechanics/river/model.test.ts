@@ -10,6 +10,7 @@ import {
   solveRiver,
   startState,
   toggle,
+  unload,
   victims,
 } from './model.ts';
 
@@ -73,5 +74,22 @@ describe.skipIf(!realGame)('River Cross sur de vraies énigmes', () => {
     const trips = solveRiver(def);
     expect(trips).toHaveLength(7);
     expect(checkRiver(def, play(def, trips ?? []))).toBe(true);
+  });
+
+  it('énigme 12 : à la fin, les derniers passagers descendent du radeau', () => {
+    const def = parseRiver(realPuzzle(12));
+    // Comme le joueur : la dernière traversée arrive avec ses passagers encore à bord.
+    const trips = solveRiver(def) ?? [];
+    const last = trips.at(-1) ?? [];
+    const before = play(def, trips.slice(0, -1));
+    const end = cross(
+      def,
+      last.reduce((acc, i) => toggle(def, acc, i), before),
+    );
+    expect(end.where).toContain('raft');
+    expect(isSolved(def, end)).toBe(true);
+    const off = unload(end);
+    expect(off.where).not.toContain('raft');
+    expect(isSolved(def, off) && checkRiver(def, off)).toBe(true);
   });
 });

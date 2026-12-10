@@ -116,8 +116,6 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
   - énigme 27 : le couteau paraît trop grand ;
   - bouton « énigme au hasard » ;
   - Dames : mieux présenter (dans le jeu, les dames attendent à droite du plateau) ;
-  - Traversée : sur l'écran de fin, le radeau est encore plein (scène pas terminée,
-    sans doute différent du jeu) ;
 
 Pour chaque mécanique : décoder les opcodes (page de debug), rédiger la fiche, coder le
 plugin, écrire des tests sur au moins 3 énigmes réelles (bonne réponse acceptée, mauvaise refusée).

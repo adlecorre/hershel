@@ -79,6 +79,11 @@ export function toggle(def: RiverDef, s: RiverState, i: number): RiverState {
   return { ...s, where: s.where.map((p, j) => (j === i ? next : p)) };
 }
 
+/** Tous les passagers descendent sur la rive où le radeau est amarré. */
+export function unload(s: RiverState): RiverState {
+  return { ...s, where: s.where.map((p) => (p === 'raft' ? s.raft : p)) };
+}
+
 export function canCross(def: RiverDef, s: RiverState): boolean {
   const on = aboard(s);
   if (on.length === 0) return false;

@@ -14,6 +14,7 @@ import {
   solveRiver,
   startState,
   toggle,
+  unload,
   victims,
   type Bank,
   type Kind,
@@ -268,6 +269,10 @@ export const mechanic: Mechanic = {
           draw();
         }, EATEN_MS);
       } else if (isSolved(def, state)) {
+        // Arrivés : les derniers passagers descendent, le radeau reste vide (l'écran de
+        // fin montre ce plateau figé).
+        state = unload(state);
+        seats = new Map();
         phase = 'done';
         message = 'Tout le monde a traversé !';
         later(ctx.submit, AUTO_SUBMIT_MS);
