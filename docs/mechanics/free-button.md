@@ -19,10 +19,14 @@ sont dessinées dans le fond. Le portage l'affiche pendant l'appui.
 ## Choix du portage
 - Clic = sélection, puis « Valider » : évite qu'un clic accidentel compte comme une
   erreur (et coûte des picarats).
-- L'anneau de sélection est découpé dans la silhouette du sprite (masques CSS) : il
-  épouse la forme exacte du bouton du fond, rond, rectangulaire ou carré. Position
+- Le sprite du jeu est le bouton enfoncé. Pendant l'appui, il s'affiche entier ; une fois
+  choisi, il reste à 45 % d'opacité, pour que la lettre du fond se lise dessous. Position
   vérifiée à l'œil : sprite à 50 % d'opacité sur le fond, aucun double contour
   (énigmes 23, 30, 42, 65, 72, 123).
+- Contour de sélection (11/12/2026) : un filtre SVG épaissit la silhouette du sprite de
+  2,5 px et en retire la silhouette elle-même ; il colle au bouton, quelle que soit sa
+  forme. Avant, une silhouette agrandie dans un masque CSS passait à 5 px du bouton et
+  débordait sur les boutons rectangulaires (énigme 123).
 - Choix numérotés dans l'ordre de lecture (haut en bas, gauche à droite) pour les
   lecteurs d'écran : « Choix 1 », « Choix 2 »… Les lettres du fond suivent cet ordre.
 
