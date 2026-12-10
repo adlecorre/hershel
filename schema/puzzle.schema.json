@@ -118,6 +118,18 @@
           "type": "integer",
           "minimum": 1
         },
+        "number": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Numéro vu par le joueur (« Énigme 001 »), dans l'ordre de l'histoire ; `id` est le numéro interne des fichiers."
+        },
+        "picarats": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Valeur en picarats : initiale, après un échec, après deux échecs."
+        },
         "mechanic": {
           "type": "string",
           "description": "Nom de la mécanique ; clé du registre de plugins du front."

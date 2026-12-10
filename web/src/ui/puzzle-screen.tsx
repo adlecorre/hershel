@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { assetRef, findPuzzle, puzzleText, spriteSheet, type Catalog } from '../core/data.ts';
+import {
+  assetRef,
+  findPuzzle,
+  numberLabel,
+  puzzleText,
+  spriteSheet,
+  type Catalog,
+} from '../core/data.ts';
 import { debugEnabled } from '../core/debug.ts';
 import { Picture, preloadImage } from '../core/picture.tsx';
 import { RichText } from '../core/rich-text.tsx';
@@ -255,7 +262,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
       <div class="puzzle__layout">
         <section class="paper puzzle__text">
           <header class="puzzle__plaque">
-            <span class="puzzle__number">Énigme {String(puzzle.id).padStart(3, '0')}</span>
+            <span class="puzzle__number">Énigme {numberLabel(puzzle)}</span>
             <h2>{text.title}</h2>
             {text.category && <span class="puzzle__category">{text.category}</span>}
           </header>

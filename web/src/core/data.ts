@@ -42,8 +42,19 @@ export async function loadCatalog(gameId = DEFAULT_GAME, lang = DEFAULT_LANG): P
     fetchJson<GameData>(`${base}puzzles.json`),
     fetchJson<LangData>(`${base}text/${lang}.json`),
   ]);
+  // Dans l'ordre où le joueur les voit (liste, « Énigme suivante ») : le numéro du jeu.
+  game.puzzles.sort((a, b) => puzzleNumber(a) - puzzleNumber(b));
   return { game, lang: langData, base };
 }
+
+/**
+ * Numéro vu par le joueur (« Énigme 001 »), dans l'ordre de l'histoire. `id`, le numéro
+ * interne des fichiers, reste celui des adresses : il ne change jamais.
+ */
+export const puzzleNumber = (p: Puzzle): number => p.number ?? p.id;
+
+/** « 001 » */
+export const numberLabel = (p: Puzzle): string => String(puzzleNumber(p)).padStart(3, '0');
 
 /**
  * Fichiers d'un asset par nom logique, en URL prêtes à l'emploi.

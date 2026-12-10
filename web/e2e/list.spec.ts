@@ -32,7 +32,8 @@ test('liste : filtrer par façon de jouer, puis revenir à toutes', async ({ pag
 
   // Le filtre est dans l'adresse : il survit à un aller-retour par une énigme.
   await cards.first().click();
-  await expect(page.locator('.puzzle__number')).toHaveText('Énigme 013');
+  // Première du filtre dans l'ordre du jeu : l'énigme 019 (fichier q80).
+  await expect(page.locator('.puzzle__number')).toHaveText('Énigme 019');
   await page.goBack();
   await expect(cards).toHaveCount(13);
 

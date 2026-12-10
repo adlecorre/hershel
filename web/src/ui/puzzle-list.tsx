@@ -1,4 +1,4 @@
-import { assetRef, puzzleText, type Catalog } from '../core/data.ts';
+import { assetRef, numberLabel, puzzleText, type Catalog } from '../core/data.ts';
 import { Picture } from '../core/picture.tsx';
 import { useSolved } from '../core/progress.ts';
 import { hrefFor } from '../core/router.ts';
@@ -100,7 +100,7 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
                 <span class="card__thumb">
                   {thumb ? <Picture image={thumb} lazy /> : <Icon icon={k.icon} />}
                 </span>
-                <span class="card__number">{String(p.id).padStart(3, '0')}</span>
+                <span class="card__number">{numberLabel(p)}</span>
                 <span class="card__title">{text?.title ?? `Énigme ${p.id}`}</span>
                 <span class="card__category">
                   <Icon icon={k.icon} />

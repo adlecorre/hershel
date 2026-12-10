@@ -125,6 +125,17 @@ export interface Rect {
 export interface Puzzle {
   id: number;
   /**
+   * Numéro vu par le joueur (« Énigme 001 »), dans l'ordre de l'histoire ; `id` est le numéro interne des fichiers.
+   */
+  number?: number;
+  /**
+   * Valeur en picarats : initiale, après un échec, après deux échecs.
+   *
+   * @minItems 3
+   * @maxItems 3
+   */
+  picarats?: [number, number, number];
+  /**
    * Nom de la mécanique ; clé du registre de plugins du front.
    */
   mechanic: string;

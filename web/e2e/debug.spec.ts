@@ -20,15 +20,16 @@ test('mode débug : la bonne réponse remplie est acceptée, pour chaque énigme
 }) => {
   test.setTimeout(240_000);
   const res = await page.request.get('/curious-village/puzzles.json');
-  const game = (await res.json()) as { puzzles: { id: number }[] };
+  const game = (await res.json()) as { puzzles: { id: number; number: number }[] };
 
   await page.goto('/?debug#/');
   const solved: number[] = [];
   const skipped: number[] = [];
-  for (const { id } of game.puzzles) {
+  for (const { id, number } of game.puzzles) {
     await page.evaluate((h) => (location.hash = h), `#/puzzle/${id}`);
+    // Numéro vu par le joueur (ordre de l'histoire), pas le numéro interne de l'adresse.
     await expect(page.locator('.puzzle__number')).toHaveText(
-      `Énigme ${String(id).padStart(3, '0')}`,
+      `Énigme ${String(number).padStart(3, '0')}`,
     );
     const fill = page.getByRole('button', { name: 'Remplir la bonne réponse' });
     const missing = page.getByText(/n'est pas encore codée/);

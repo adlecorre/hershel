@@ -16,6 +16,7 @@ from pipeline.common import cri, spr
 from pipeline.common.gds import Command, parse
 from pipeline.games.curious_village import card as card_parts
 from pipeline.games.curious_village import judgement as judge
+from pipeline.games.curious_village import numbering
 
 GAME_ID = "curious-village"
 GAME_TITLE = "Professeur Layton et l'Étrange Village HD"
@@ -324,6 +325,11 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         if c.opcode == OP_TITLE
     }
     ids = sorted(int(i) for i in titles_ref if only is None or int(i) in only)
+    # Numéro affiché (ordre de l'histoire) et valeur en picarats.
+    shown_number = numbering.numbers(
+        (int(i) for i in titles_ref), numbering.story_order(apk.z.read(numbering.LIB))
+    )
+    values = numbering.picarats(apk.gds("assets/data/script/pcarot/pscript.gds"))
 
     puzzles: list[dict[str, Any]] = []
     all_files: set[str] = set()
@@ -362,6 +368,8 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         puzzles.append(
             {
                 "id": pid,
+                "number": shown_number[pid],
+                **({"picarats": values[pid]} if pid in values else {}),
                 "mechanic": mechanic,
                 "params": [
                     {"op": c.opcode, "args": _fixed_args(pid, c.opcode, c.args)}
