@@ -50,12 +50,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  image-rendering: pixelated;
   opacity: 0;
-  /* Accueil et choix du jeu : le village flou et adouci, comme un décor vu derrière les
-     acteurs (choix du 10/12/2026, à la place des gros pixels). Agrandi un peu : le flou
-     ne laisse pas de bord clair. */
-  filter: blur(6px) saturate(0.75) sepia(0.3) brightness(0.8);
-  transform: scale(1.06);
+  filter: saturate(0.85) sepia(0.18) contrast(1.05);
   transition: opacity 0.9s ease;
 }
 
@@ -92,13 +89,13 @@
     --spot-y 0.7s ease-out;
 }
 
-/* Liste et énigmes : scène nue, chaude et sombre, sous le projecteur ; le contenu
-   prime. Le décor s'efface derrière le rideau. */
-.theatre--page .backdrop {
+/* Énigmes : scène nue, chaude et sombre, sous le projecteur, avec ses croquis ; le
+   village pixelisé reste sur l'accueil et la liste. */
+.theatre--bare .backdrop {
   background: radial-gradient(ellipse 75% 65% at 50% 30%, #5a321c, #22100a 60%, #0d0503);
 }
 
-.theatre--page .backdrop .backdrop__layer {
+.theatre--bare .backdrop .backdrop__layer {
   opacity: 0;
 }
 
