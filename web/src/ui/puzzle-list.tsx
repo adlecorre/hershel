@@ -5,7 +5,10 @@ import { hrefFor } from '../core/router.ts';
 import { KINDS, OTHER_KIND, findKind, kindOf } from '../mechanics/kinds.ts';
 import { hasMechanic } from '../mechanics/registry.ts';
 import { buttonArt } from './command-button.tsx';
+import { faDice } from '@fortawesome/free-solid-svg-icons';
+import { music } from '../core/music.ts';
 import { Icon } from './icon.tsx';
+import { pickRandom } from './random-puzzle.ts';
 
 export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string | undefined }) {
   const puzzles = catalog.game.puzzles;
@@ -19,6 +22,14 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
   const shown = active ? puzzles.filter((p) => kindOf(p.mechanic).id === active.id) : puzzles;
   const solved = useSolved(catalog.game.game.id);
   const solvedCount = puzzles.filter((p) => solved.has(p.id)).length;
+  // Énigme au hasard : parmi les jouables de la liste affichée, tirée au moment du clic.
+  const playable = shown.filter((p) => hasMechanic(p.mechanic)).map((p) => p.id);
+  const openRandom = () => {
+    const id = pickRandom(playable, solved);
+    if (id === undefined) return;
+    music.play('tab');
+    location.hash = hrefFor.puzzle(id);
+  };
   // Figurine dorée de l'index du jeu ; à défaut, une coche.
   const mark = buttonArt(catalog, 'solvedMark', 'gold');
   const markEl = mark ? (
@@ -37,16 +48,24 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
     <section class="index">
       <header class="index__head">
         <h1 class="index__title">Les énigmes</h1>
-        <p
-          class="index__solved"
-          aria-label={`${solvedCount} énigmes résolues sur ${puzzles.length}`}
-        >
-          {markEl}
-          <span>
-            <strong>{solvedCount}</strong>
-            <span class="index__of"> / {puzzles.length} résolues</span>
-          </span>
-        </p>
+        <div class="index__tools">
+          {playable.length > 0 && (
+            <button type="button" class="index__random" onClick={openRandom}>
+              <Icon icon={faDice} />
+              Au hasard
+            </button>
+          )}
+          <p
+            class="index__solved"
+            aria-label={`${solvedCount} énigmes résolues sur ${puzzles.length}`}
+          >
+            {markEl}
+            <span>
+              <strong>{solvedCount}</strong>
+              <span class="index__of"> / {puzzles.length} résolues</span>
+            </span>
+          </p>
+        </div>
       </header>
       {/* Filtres discrets : du texte, une ligne qui défile sur téléphone. */}
       <nav class="filters" aria-label="Filtrer par façon de jouer">

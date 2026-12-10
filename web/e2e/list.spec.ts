@@ -71,3 +71,13 @@ test('liste : en quittant une énigme, on retrouve la liste filtrée à la même
   await expect(cards.first()).toBeVisible();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
 });
+
+test('liste : « Au hasard » ouvre une énigme de la liste affichée', async ({ page }) => {
+  await page.goto('/#/enigmes?type=glisser');
+  const cards = page.locator('.list .card:not(.card--soon)');
+  await expect(cards.first()).toBeVisible();
+  const ids = await cards.evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  await page.getByRole('button', { name: 'Au hasard' }).click();
+  await expect(page.locator('.puzzle__number')).toBeVisible();
+  expect(ids).toContain(new URL(page.url()).hash);
+});
