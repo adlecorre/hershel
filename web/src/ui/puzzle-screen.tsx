@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { assetRef, findPuzzle, puzzleText, spriteSheet, type Catalog } from '../core/data.ts';
 import { debugEnabled } from '../core/debug.ts';
 import { Picture, preloadImage } from '../core/picture.tsx';
@@ -151,7 +151,11 @@ export function PuzzleScreen({ catalog, id }: Props) {
   }, [judging, closeJudging]);
 
   // Montage du plugin dans la scène ; une erreur du plugin ne fait pas planter l'écran.
-  useEffect(() => {
+  // useLayoutEffect, pas useEffect : le plugin se dessine avec son propre render(). Un
+  // useEffect en attente est exécuté par Preact au début du rendu suivant du composant
+  // (retour arrière juste après l'ouverture) : ce render() imbriqué brouillait alors les
+  // hooks de l'écran, et l'appli restait sur l'énigme (1 fois sur 8 en test, 11/12/2026).
+  useLayoutEffect(() => {
     if (mech.status !== 'ready' || !puzzle || !stageRef.current || !panelRef.current) return;
     let instance: MechanicInstance;
     try {
