@@ -108,6 +108,10 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
   (autre version du jeu) avant de pouvoir les proposer.
 - **Reste à faire (plus tard, demandé le 10/12/2026)** : animation au lancement d'une
   énigme ; trait noir sur le bouton « Jouer » de l'accueil.
+- **Reste à faire (plus tard, demandé le 10/12/2026)** : une réplique au début de la
+  séquence de jugement (la délibération). Le code HD n'appelle jamais `LoadStartSPSound`
+  (`docs/judgement.md`), mais les voix existent (SP_003 à SP_008, `docs/audio.md`) : les
+  jouer au lancement, au rythme du site.
 
 Pour chaque mécanique : décoder les opcodes (page de debug), rédiger la fiche, coder le
 plugin, écrire des tests sur au moins 3 énigmes réelles (bonne réponse acceptée, mauvaise refusée).
