@@ -1009,9 +1009,9 @@ textarea {
 }
 
 /*
- * Le sprite du jeu est le bouton enfoncé. Pendant l'appui, il s'affiche entier ; une fois
- * choisi, il reste à demi transparent, pour que la lettre du fond se lise dessous. Dans les
- * deux cas, un contour serré l'entoure (filtre SVG du composant, voir index.tsx).
+ * Le sprite du jeu est le bouton enfoncé : il ne s'affiche que pendant l'appui. Une fois
+ * choisi, le fond reste tel quel (pas de grisé) et un contour doré l'entoure (filtre SVG
+ * du composant, voir index.tsx).
  */
 .free-button__pressed {
   position: relative;
@@ -1020,10 +1020,6 @@ textarea {
   height: 100%;
   opacity: 0;
   pointer-events: none;
-}
-
-.free-button__choice--selected .free-button__pressed {
-  opacity: 0.45;
 }
 
 .free-button__choice:active .free-button__pressed {
@@ -1035,7 +1031,11 @@ textarea {
 }
 
 .free-button__flood {
-  flood-color: var(--accent);
+  flood-color: #ffc928;
+}
+
+.free-button__edge {
+  flood-color: #3b1a08;
 }
 
 /* Le halo lumineux est porté par le parent du contour, sinon le filtre l'effacerait. */
@@ -1045,7 +1045,7 @@ textarea {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.15s ease;
-  filter: drop-shadow(0 0 3px rgb(255 240 180)) drop-shadow(0 0 6px rgb(255 240 180 / 80%));
+  filter: drop-shadow(0 0 4px rgb(255 214 90 / 90%)) drop-shadow(0 0 10px rgb(255 200 60 / 70%));
 }
 
 .free-button__ring {
@@ -2238,7 +2238,7 @@ textarea {
 
 .puzzle-intro__number {
   margin: 0;
-  font-size: clamp(4.5rem, 16vw, 9rem);
+  font-size: clamp(4rem, 14vw, 8rem);
   font-weight: 700;
   line-height: 1;
   color: #e9c76b;
@@ -2256,14 +2256,52 @@ textarea {
 }
 
 .puzzle-intro__value {
-  margin: 1.1rem 0 0;
-  font-size: clamp(1rem, 2.4vw, 1.35rem);
-  color: #e8dcc0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1rem 0 0;
+  line-height: 1;
 }
 
-.puzzle-intro__value strong {
+.puzzle-intro__score {
+  font-size: clamp(3rem, 10vw, 5.5rem);
+  font-weight: 700;
   color: #e9c76b;
-  font-size: 1.3em;
+  text-shadow: 0 2px 0 #7a5418;
+}
+
+.puzzle-intro__slash {
+  margin: 0 0.08em;
+  color: #b8954a;
+  font-weight: 400;
+}
+
+.puzzle-intro__unit {
+  margin-top: 0.15rem;
+  font-size: clamp(0.95rem, 2.2vw, 1.25rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #d9b45a;
+}
+
+/* Le chapeau de Layton en filigrane, derrière le texte. */
+.puzzle-intro__emblem {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(78vh, 86vw);
+  height: auto;
+  transform: translate(-50%, -50%);
+  color: rgb(233 199 107 / 9%);
+  pointer-events: none;
+}
+
+.puzzle-intro__band {
+  stroke: rgb(18 11 5 / 35%);
+}
+
+.puzzle-intro__card > :not(.puzzle-intro__emblem, .puzzle-intro__sky) {
+  position: relative;
 }
 
 .puzzle-intro__go {
@@ -2324,7 +2362,11 @@ textarea {
   display: flex;
   justify-content: center;
   pointer-events: none;
-  animation: touch-blink 1s steps(1, end) infinite;
+  /* Comme le jeu : apparaît après 0,5 s, puis pleine la moitié du temps et descend au
+     quart l'autre moitié (sinus, période de 2,1 s ; DoWaitTouch). */
+  animation:
+    touch-wait 0.5s step-end,
+    touch-pulse 2.1s ease-in-out 0.5s infinite;
 }
 
 .touch-prompt img {
@@ -2339,9 +2381,21 @@ textarea {
   color: #0e7a80;
 }
 
-@keyframes touch-blink {
-  50% {
+@keyframes touch-wait {
+  from {
     opacity: 0;
+  }
+}
+
+@keyframes touch-pulse {
+  50% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 1;
   }
 }
 

@@ -97,6 +97,15 @@ Quelle variante joue à quel moment (prise ou pose) n'est pas établi pour chaqu
   `PlaySound(0)`. **0 n'est pas SE_000** (absent de `se.acb`) : `PlaySound` a une branche
   pour 0, qui rejoue la voix chargée (champ `+0x5c`). L'écran joue donc `SP_001`
   (rôle `intro` du site).
+- Énoncé (`qBaseObject::DoProblemIntro` → `DoWaitTouch`) : 2 caractères de plus par image
+  (`DrawTextSub(n, n + 2)`) ; le son d'écriture est `PlayTextSound`, qui joue le numéro
+  rangé dans `SoundObject+0x68` : 41, constante du constructeur, donc `SE_041` (80 ms,
+  rôle `type`). Le site le rejoue au plus toutes les 80 ms pendant l'écriture
+  (**hypothèse** : le rythme exact de `FontObject::StringQuestion` n'est pas lu).
+- Toucher : `DoWaitTouch(…, b)` joue `PlaySound(b ? 3 : 13)` ; `DoProblemIntro` passe
+  `b = 0` au premier appel, donc `SE_013` (0,83 s, rôle `touch`).
+- « TOUCHEZ! » : caché 30 images, puis opacité `20 + min(0, 15·sin t)` sur 20
+  (`t` += 0,05 par image) : pleine la moitié du temps, jamais sous le quart.
 - `DoShowStatus` : boucle `SE_019` pendant que la valeur défile (après un échec, la valeur
   baisse). Le site affiche la valeur initiale, sans défilement.
 - `Do` finit par `FadeOutOnly`, puis `PlaySeq(3)`. **Hypothèse** : le départ de la

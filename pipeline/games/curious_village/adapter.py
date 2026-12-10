@@ -151,6 +151,10 @@ SOUNDS: dict[str, str] = {
     # Écran d'ouverture de l'énigme : voix chargée par QuestionIntroObject (LoadSP(1)),
     # jouée au fondu d'entrée (PlaySound(0) rejoue la voix chargée).
     "intro": "SP_001",
+    # Écriture de l'énoncé : son n° 41 du constructeur de SoundObject (PlayTextSound).
+    "type": "SE_041",
+    # Toucher qui lance l'énigme : qBaseObject::DoWaitTouch (PlaySound(13)).
+    "touch": "SE_013",
 }
 
 # Assets d'interface par rôle (écran titre du jeu) : boutons « Débuter » et « Continuer »

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { music } from '../core/music.ts';
 import { RichText } from '../core/rich-text.tsx';
-import { revealTimes, shownAt } from './typing.ts';
+import { revealTimes, shownAt, TYPE_SOUND_MS } from './typing.ts';
 
 /** Sortie : le contenu s'efface dans le noir (même durée en CSS). */
 export const INTRO_OUT_MS = 450;
@@ -12,8 +12,12 @@ interface Props {
   /** « 001 » : numéro affiché par le jeu. */
   number: string;
   title: string;
-  /** Valeur en picarats ; absente ou nulle (énigmes bonus) : pas de ligne de valeur. */
+  /**
+   * Valeur en picarats : actuelle (elle baisse après un échec dans le jeu) sur maximale.
+   * Absente ou nulle (énigmes bonus) : pas de valeur.
+   */
   value?: number | undefined;
+  max?: number | undefined;
   /** Silhouette du village (découpée de la carte du jugement), en masque. */
   sky?: string | undefined;
   /** Le noir commence à se lever : l'énigme derrière peut commencer son énoncé. */
@@ -29,7 +33,7 @@ type Step = 'card' | 'out' | 'reveal';
  * noir avec la voix du jeu, numéro, titre et valeur ; un clic (ou Entrée) éteint l'écran,
  * puis le noir se lève sur l'énigme.
  */
-export function PuzzleIntro({ number, title, value, sky, onOpen, onGone }: Props) {
+export function PuzzleIntro({ number, title, value, max, sky, onOpen, onGone }: Props) {
   const [step, setStep] = useState<Step>('card');
   const timers = useRef<number[]>([]);
   const button = useRef<HTMLButtonElement>(null);
@@ -63,12 +67,23 @@ export function PuzzleIntro({ number, title, value, sky, onOpen, onGone }: Props
     <div class={`puzzle-intro puzzle-intro--${step}`} onClick={leave}>
       <div class="puzzle-intro__card" style={sky ? { '--intro-sky': `url("${sky}")` } : undefined}>
         {sky && <div class="puzzle-intro__sky" aria-hidden="true" />}
+        <HatEmblem />
         <p class="puzzle-intro__label">Énigme</p>
         <p class="puzzle-intro__number">{number}</p>
         <h2 class="puzzle-intro__title">{title}</h2>
-        {value ? (
-          <p class="puzzle-intro__value">
-            Valeur : <strong>{value}</strong> picarats
+        {max ? (
+          <p
+            class="puzzle-intro__value"
+            aria-label={`Valeur : ${value ?? max} picarats sur ${max}`}
+          >
+            <span class="puzzle-intro__score" aria-hidden="true">
+              {value ?? max}
+              <span class="puzzle-intro__slash">/</span>
+              {max}
+            </span>
+            <span class="puzzle-intro__unit" aria-hidden="true">
+              picarats
+            </span>
           </p>
         ) : null}
         {/* Le clic n'importe où suffit ; le bouton sert au clavier et le dit. */}
@@ -77,6 +92,23 @@ export function PuzzleIntro({ number, title, value, sky, onOpen, onGone }: Props
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * Chapeau de Layton dans un cercle, en filigrane : l'emblème du fond des picarats du jeu
+ * (bg/picarat_bg.png), redessiné en vecteur, car sur l'image du jeu le texte le recouvre.
+ */
+function HatEmblem() {
+  return (
+    <svg class="puzzle-intro__emblem" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="9" />
+      <path
+        fill="currentColor"
+        d="M66 36 Q102 28 138 36 Q134 80 128 122 Q100 128 76 122 Q70 80 66 36 Z M40 134 Q48 118 76 120 Q100 126 128 120 Q156 114 166 124 Q160 146 122 150 Q100 152 80 150 Q46 148 40 134 Z"
+      />
+      <path class="puzzle-intro__band" d="M77 108 Q102 114 128 108" fill="none" stroke-width="6" />
+    </svg>
   );
 }
 
@@ -99,8 +131,16 @@ export function TypedText({ text, waiting, running, onDone }: TypedProps) {
     if (!running) return;
     const start = performance.now();
     let frame = 0;
+    let written = 0;
+    let lastSound = -Infinity;
     const tick = (now: number) => {
       const n = shownAt(times, now - start);
+      // Le bruit de plume du jeu, tant que des lettres s'ajoutent.
+      if (n > written && now - lastSound >= TYPE_SOUND_MS) {
+        music.play('type');
+        lastSound = now;
+      }
+      written = n;
       setCount(n);
       if (n >= times.length) done.current();
       else frame = requestAnimationFrame(tick);

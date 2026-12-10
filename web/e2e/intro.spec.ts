@@ -11,7 +11,10 @@ test('ouverture : numéro du jeu, titre, valeur, puis énoncé écrit et TOUCHEZ
   const intro = page.locator('.puzzle-intro');
   await expect(intro.getByText('001')).toBeVisible();
   await expect(intro.getByRole('heading', { name: 'Le village mystérieux' })).toBeVisible();
-  await expect(intro.getByText('Valeur : 10 picarats')).toBeVisible();
+  // Valeur actuelle sur maximale, comme le jeu (10/10).
+  const value = intro.locator('.puzzle-intro__value');
+  await expect(value).toHaveAttribute('aria-label', 'Valeur : 10 picarats sur 10');
+  await expect(value).toContainText('10/10');
 
   await intro.getByRole('button', { name: 'Commencer', exact: true }).click();
   // Le noir se lève : l'énoncé commence à s'écrire, l'énigme ne répond pas encore.

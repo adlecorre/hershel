@@ -1,7 +1,12 @@
 import { reflow } from '../core/rich-text.tsx';
 
-/** Écriture de l'énoncé : un caractère toutes les 28 ms (lecture confortable). */
-export const CHAR_MS = 28;
+/**
+ * Écriture de l'énoncé : le jeu ajoute 2 caractères par image (qBaseObject::DoWaitTouch,
+ * DrawTextSub(n, n + 2)). Hypothèse : 60 images par seconde, soit 120 caractères/s.
+ */
+export const CHAR_MS = 1000 / 120;
+/** Son de l'écriture : rejoué au plus une fois par durée du son (SE_041, 80 ms). */
+export const TYPE_SOUND_MS = 80;
 /** « @w » du jeu : une pause dans l'écriture. */
 export const PAUSE_MS = 350;
 

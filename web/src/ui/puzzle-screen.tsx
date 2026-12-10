@@ -68,7 +68,13 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const introGone = useCallback(() => setIntroOn(false), []);
   const typingDone = useCallback(() => setTyped(true), []);
   /** Toucher pendant l'écriture : l'énoncé entier ; ensuite : l'énigme commence. */
-  const touch = () => (typed ? setOpening(null) : setTyped(true));
+  const touch = () => {
+    // Bruitage du toucher qui lance l'énigme dans le jeu (qBaseObject::DoWaitTouch) ;
+    // le jeu n'a qu'un toucher : le site le joue aux deux.
+    music.play('touch');
+    if (typed) setOpening(null);
+    else setTyped(true);
+  };
   // Le clavier suit : Entrée ou Espace font comme le toucher.
   const touchRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -469,7 +475,9 @@ export function PuzzleScreen({ catalog, id }: Props) {
         <PuzzleIntro
           number={numberLabel(puzzle)}
           title={text.title}
+          // Valeur actuelle = maximale tant que les échecs ne sont pas comptés.
           value={puzzle.picarats?.[0]}
+          max={puzzle.picarats?.[0]}
           sky={assetRef(catalog, judge?.correct.cardParts?.skyline)?.src}
           onOpen={openPuzzle}
           onGone={introGone}

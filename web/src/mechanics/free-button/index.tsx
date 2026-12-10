@@ -15,10 +15,10 @@ const FALLBACK_SIZE = 60;
 const OUTLINE = 'free-button-outline';
 
 /**
- * Contour serré autour de la silhouette du sprite : la silhouette (tout pixel non
- * transparent) épaissie de 2,5 px, moins la silhouette elle-même, teinte de l'accent.
- * L'ancien anneau, une silhouette agrandie dans un masque CSS, passait à 5 px du bord et
- * débordait sur les boutons rectangulaires (énigme 123).
+ * Contour autour de la silhouette du sprite (tout pixel non transparent) : un trait doré
+ * de 4 px, bordé d'un liseré sombre de 2 px qui le détache de tous les fonds, lissé d'un
+ * léger flou (l'épaississement seul fait des marches). Un contour par silhouette plutôt
+ * qu'un rectangle : les choix ont toutes les formes (énigme 123 : boutons collés).
  */
 function OutlineFilter() {
   return (
@@ -27,10 +27,18 @@ function OutlineFilter() {
         <feComponentTransfer in="SourceAlpha" result="body">
           <feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1" />
         </feComponentTransfer>
-        <feMorphology in="body" operator="dilate" radius="2.5" result="grown" />
-        <feComposite in="grown" in2="body" operator="out" result="ring" />
-        <feFlood class="free-button__flood" result="color" />
-        <feComposite in="color" in2="ring" operator="in" />
+        <feMorphology in="body" operator="dilate" radius="4" result="gold" />
+        <feMorphology in="body" operator="dilate" radius="6" result="edge" />
+        <feFlood class="free-button__flood" result="goldColor" />
+        <feComposite in="goldColor" in2="gold" operator="in" result="goldFill" />
+        <feFlood class="free-button__edge" result="edgeColor" />
+        <feComposite in="edgeColor" in2="edge" operator="in" result="edgeFill" />
+        <feMerge result="both">
+          <feMergeNode in="edgeFill" />
+          <feMergeNode in="goldFill" />
+        </feMerge>
+        <feComposite in="both" in2="body" operator="out" result="ring" />
+        <feGaussianBlur in="ring" stdDeviation="0.6" />
       </filter>
     </svg>
   );
