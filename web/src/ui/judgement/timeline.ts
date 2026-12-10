@@ -40,12 +40,6 @@ export function timeline(seq: JudgementSequence, speed = 1): Step[] {
 /** Durée jusqu'à l'apparition de la carte. */
 export const duration = (steps: readonly Step[]) => steps.reduce((sum, s) => sum + s.ms, 0);
 
-/** Images à décoder avant de jouer. */
-export const framesOf = (seq: JudgementSequence) => [
-  ...seq.steps.flatMap((s) => (s.frame ? [s.frame] : [])),
-  ...(seq.cardParts ? [seq.cardParts.word, seq.cardParts.skyline] : [seq.card]),
-];
-
 /** Sons de la séquence (pour les précharger). */
 export const soundsOf = (seq: JudgementSequence) => [
   ...(seq.start ? [seq.start] : []),

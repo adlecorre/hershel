@@ -14,7 +14,19 @@ test('jugement : énigme 2 jugée par Layton, séquence puis carte CORRECT, Cont
   const overlay = page.getByRole('dialog', { name: 'Jugement de la réponse' });
   await expect(overlay).toBeVisible();
   // Sans paramètre 102 (PuzzleSolverLuke) : Layton, images « l ».
-  await expect(overlay.locator('img').first()).toHaveAttribute('src', /judge_l\d+_bg/);
+  await expect(overlay.locator('.judgement')).toHaveAttribute('data-sequence', /judge_l\d+_bg/);
+  // La séquence se dessine dans le canvas : une image non noire apparaît.
+  await expect
+    .poll(
+      () =>
+        overlay.locator('canvas.judgement__canvas').evaluate((c: HTMLCanvasElement) => {
+          const d = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data ?? [];
+          for (let i = 0; i < d.length; i += 4 * 97) if ((d[i] ?? 0) > 40) return true;
+          return false;
+        }),
+      { timeout: 6000 },
+    )
+    .toBe(true);
   // ≈ 3,9 s plus tard (vitesse × 0,42) : la carte.
   await expect(overlay.getByRole('img', { name: 'CORRECT' })).toBeVisible({ timeout: 10_000 });
   await overlay.getByRole('button', { name: 'Continuer' }).click();
@@ -34,7 +46,7 @@ test('jugement : mauvaise réponse à l’énigme 9 (Luke), carte INCORRECT, Éc
   await page.getByRole('button', { name: 'Valider' }).click();
 
   const overlay = page.getByRole('dialog', { name: 'Jugement de la réponse' });
-  await expect(overlay.locator('img').first()).toHaveAttribute('src', /judge_r\d+_bg/);
+  await expect(overlay.locator('.judgement')).toHaveAttribute('data-sequence', /judge_r\d+_bg/);
   await expect(overlay.getByRole('img', { name: 'INCORRECT' })).toBeVisible({ timeout: 10_000 });
   await page.keyboard.press('Escape');
   await expect(overlay).toHaveCount(0);

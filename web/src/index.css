@@ -1827,47 +1827,19 @@ textarea {
   overflow: hidden;
 }
 
-/* En position absolue : une image de grille garderait sa hauteur native (1386 px) et
-   seul son haut serait visible sur un écran d'ordinateur. */
-.judgement__frame {
+/* Séquence dessinée dans un canvas à la taille de l'écran (ui/judgement/player.tsx). */
+.judgement__canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
 }
 
-.judgement__frame[data-xfade] {
-  animation: judgement-xfade linear both;
-}
-
-@keyframes judgement-xfade {
-  from {
-    opacity: 0;
-  }
-}
-
-/* Écran en largeur : les images, faites pour un téléphone en hauteur, auraient des bords
-   nets (pose finale, halo) qui trahissent le format. Leurs bords se fondent dans le noir :
-   le personnage sort de l'ombre, comme sous un projecteur. */
-@media (orientation: landscape) {
-  .judgement__frame {
-    mask-image:
-      linear-gradient(to right, transparent, #000 18%, #000 82%, transparent),
-      linear-gradient(to bottom, transparent, #000 10%);
-    mask-composite: intersect;
-  }
-}
-
-/* Chaque plan surgit du noir (luminosité du jeu : -16 à 0 en quelques trames). */
-.judgement__frame[data-fade] {
-  animation: judgement-from-black linear both;
-}
-
-@keyframes judgement-from-black {
-  from {
-    filter: brightness(0);
-  }
+/* Rideaux du théâtre autour de la scène (écran en largeur), au-dessus de la carte. */
+.judgement__curtains {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 .judgement-overlay {

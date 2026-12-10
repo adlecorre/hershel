@@ -70,9 +70,21 @@ plein écran par trame), ce qui donnerait un facteur proche de 0,4 à 0,5.
 
 - Après Valider : bruitage, fondu au noir (0,8 s), un temps de noir (0,6 s), puis séquence et
   carte ; la réplique suit.
-- Écran en largeur : les images (faites pour un téléphone en hauteur) ont leurs bords
-  fondus dans le noir, sinon leurs bords nets trahissent le format. En hauteur : telles
-  quelles. Les images se suivent en fondu bref (90 ms au plus).
+- Rendu (11/12/2026) : un canvas calé sur l'horloge de l'écran (`ui/judgement/player.tsx`,
+  mise en scène dans `stage.ts`). Les images sont téléchargées sur l'écran d'énigme, puis
+  décodées pendant le fondu au noir, à la taille de l'écran (`createImageBitmap`, hors du
+  fil principal). Changer de plan ne coûte qu'un dessin. Mesure sur 1366 × 768 (Chromium) :
+  - avant, une `<img>` par plan : 9 à 12 images d'écran sautées sur ~370, chacune dans
+    les 50 ms qui suivent un changement de plan ;
+  - après : aucune pendant la séquence. Il en reste 2 à 10 pendant le fondu au noir
+    (préparation, entrée des rideaux), que la carte graphique anime seule.
+- Écran en largeur : la scène est encadrée par les rideaux du théâtre. Ils entrent par les
+  côtés pendant le fondu au noir et s'arrêtent en mordant de 6 % sur l'image : les bords
+  coupés de la pose finale disparaissent et le format en hauteur paraît voulu. Pour ne pas
+  gêner la séquence, ils s'animent à 30 images/s en mouvement. Ils s'ouvrent sur la carte.
+- Caméra : léger travelling avant sur chaque plan (+3,5 %), un peu plus sur la pose finale
+  (+6 %). Images posées en bas de l'écran : leur bord inférieur sort du cadre. Fondu de
+  90 ms au plus entre deux images d'un même plan.
 - Carte plein écran (10/12/2026) : la carte n'est pas affichée comme une image au milieu.
   Le pipeline (`pipeline/games/curious_village/card.py`) la découpe en trois parties :
   - le mot, détouré : l'alpha vient de la projection de chaque pixel entre la couleur du

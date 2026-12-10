@@ -12,8 +12,8 @@ import { CommandButton } from './command-button.tsx';
 import { DebugPanel } from './debug-panel.tsx';
 import { Hints } from './hints.tsx';
 import { EndScene } from './judgement/end-scene.tsx';
-import { decodeImage, JudgementPlayer } from './judgement/player.tsx';
-import { framesOf, JUDGEMENT_SPEED, soundsOf } from './judgement/timeline.ts';
+import { JudgementPlayer, prefetchSequence } from './judgement/player.tsx';
+import { JUDGEMENT_SPEED, soundsOf } from './judgement/timeline.ts';
 import { Memo } from './memo.tsx';
 import { Widgets } from './widgets.tsx';
 
@@ -137,10 +137,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
     const seqs = [judge.correct, judge.wrong];
     music.preload(seqs.flatMap(soundsOf));
     const timer = setTimeout(() => {
-      for (const name of seqs.flatMap(framesOf)) {
-        const src = assetRef(catalog, name)?.src;
-        if (src) void decodeImage(src);
-      }
+      for (const seq of seqs) prefetchSequence(catalog, seq);
     }, 1500);
     return () => clearTimeout(timer);
   }, [judge, catalog]);
@@ -435,6 +432,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
             outcome={judging}
             lead={LEAD_MS}
             onCard={onCard}
+            curtains
           />
           {/* Le clic sur le fond suffit ; le bouton sert au clavier et le dit. */}
           <button type="button" class="judgement-overlay__continue" autoFocus>
