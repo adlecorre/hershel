@@ -12,12 +12,14 @@ type Shot = keyof typeof SHOTS;
 
 /**
  * Icône découpée dans un bouton du jeu (deux états empilés : on garde celui du haut).
- * Le chapeau occupe les colonnes 12 à 44 dans toutes les langues ; le parchemin, 5 à 35
- * en français (mesuré).
+ * Planches françaises, mesurées : le chapeau occupe les colonnes 12 à 43 et le « D » de
+ * « Débuter » commence en 44 ; le parchemin, 5 à 34, et le « C » commence en 35. On
+ * s'arrête une colonne avant : agrandie avec lissage, la planche mélange le pixel voisin,
+ * et le bord de la lettre faisait un trait sombre à droite de l'icône.
  */
 const ICONS = {
-  hat: { role: 'startButton', x: 12, w: 33 },
-  scroll: { role: 'continueButton', x: 5, w: 31 },
+  hat: { role: 'startButton', x: 12, w: 31 },
+  scroll: { role: 'continueButton', x: 5, w: 29 },
 } as const;
 
 function GameIcon({ catalog, icon }: { catalog: Catalog; icon: keyof typeof ICONS }) {

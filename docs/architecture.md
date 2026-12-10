@@ -107,7 +107,7 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
   de voix européenne, en anglais (`docs/audio.md`) : chercher une source française
   (autre version du jeu) avant de pouvoir les proposer.
 - **Reste à faire (plus tard, demandé le 10/12/2026)** : animation au lancement d'une
-  énigme ; trait noir sur le bouton « Jouer » de l'accueil.
+  énigme.
 - **Reste à faire (plus tard, demandé le 10/12/2026)** : une réplique au début de la
   séquence de jugement (la délibération). Le code HD n'appelle jamais `LoadStartSPSound`
   (`docs/judgement.md`), mais les voix existent (SP_003 à SP_008, `docs/audio.md`) : les
