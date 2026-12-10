@@ -114,7 +114,6 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
   jouer au lancement, au rythme du site.
 - **Reste à faire (plus tard, demandé le 11/12/2026)** :
   - énigme 27 : le couteau paraît trop grand ;
-  - bouton « énigme au hasard » ;
   - Dames : mieux présenter (dans le jeu, les dames attendent à droite du plateau) ;
 
 Pour chaque mécanique : décoder les opcodes (page de debug), rédiger la fiche, coder le
