@@ -2189,3 +2189,162 @@ textarea {
     transform: translateY(14px);
   }
 }
+
+/* ── Ouverture d'une énigme : numéro, titre, valeur (QuestionIntroObject du jeu) ── */
+.puzzle-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: #000;
+  cursor: var(--cursor-hand, pointer);
+}
+
+.puzzle-intro__card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 2rem 1.5rem 22vh;
+  text-align: center;
+  color: var(--paper);
+  /* la scène du théâtre, éclairée au centre */
+  background: radial-gradient(ellipse at 50% 42%, #5a3f26 0%, #2b1d11 55%, #120b05 100%);
+  animation: puzzle-intro-in 0.9s ease-out both;
+}
+
+/* Le village du jeu en silhouette, répété au pied de la scène. */
+.puzzle-intro__sky {
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(70px, 22vh, 200px);
+  background: #0d0804;
+  mask: var(--intro-sky) repeat-x left bottom / auto 100%;
+  -webkit-mask: var(--intro-sky) repeat-x left bottom / auto 100%;
+  opacity: 0.85;
+}
+
+.puzzle-intro__label {
+  margin: 0;
+  font-size: clamp(1rem, 2.4vw, 1.5rem);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: #d9b45a;
+}
+
+.puzzle-intro__number {
+  margin: 0;
+  font-size: clamp(4.5rem, 16vw, 9rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #e9c76b;
+  text-shadow:
+    0 2px 0 #7a5418,
+    0 0 28px rgb(233 199 107 / 35%);
+}
+
+.puzzle-intro__title {
+  margin: 0.6rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgb(217 180 90 / 60%);
+  font-size: clamp(1.5rem, 4.5vw, 2.6rem);
+  font-weight: 600;
+}
+
+.puzzle-intro__value {
+  margin: 1.1rem 0 0;
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+  color: #e8dcc0;
+}
+
+.puzzle-intro__value strong {
+  color: #e9c76b;
+  font-size: 1.3em;
+}
+
+.puzzle-intro__go {
+  margin-top: 1.6rem;
+  padding: 0.35rem 1.2rem;
+  border: 1px solid rgb(217 180 90 / 70%);
+  border-radius: 999px;
+  background: transparent;
+  color: #e8dcc0;
+  font: inherit;
+  cursor: inherit;
+}
+
+.puzzle-intro__go:focus-visible {
+  outline: 2px solid #e9c76b;
+  outline-offset: 3px;
+}
+
+/* Clic : le contenu s'éteint (INTRO_OUT_MS), puis le noir se lève (INTRO_REVEAL_MS). */
+.puzzle-intro--out .puzzle-intro__card,
+.puzzle-intro--reveal .puzzle-intro__card {
+  opacity: 0;
+  transition: opacity 0.45s ease-in;
+}
+
+.puzzle-intro--reveal {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s ease-out;
+}
+
+@keyframes puzzle-intro-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Avant le premier toucher : tout l'écran attend le clic, l'énigme ne répond pas encore. */
+.puzzle-touch {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: var(--cursor-hand, pointer);
+}
+
+.puzzle-touch:focus-visible {
+  outline: none;
+}
+
+/* « TOUCHEZ! » du jeu, qui clignote au bas du plateau. */
+.touch-prompt {
+  position: absolute;
+  inset: auto 0 6%;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  animation: touch-blink 1s steps(1, end) infinite;
+}
+
+.touch-prompt img {
+  width: 34%;
+  height: auto;
+  filter: drop-shadow(0 0 6px rgb(251 243 223 / 90%));
+}
+
+.touch-prompt span {
+  font-size: 7cqw;
+  font-weight: 700;
+  color: #0e7a80;
+}
+
+@keyframes touch-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.rich-text__rest {
+  visibility: hidden;
+}

@@ -148,6 +148,9 @@ SOUNDS: dict[str, str] = {
     "tab": "SE_017",  # onglets Indice 1/2/3
     "back": "SE_009",  # Retour (fermer les indices ; Annuler, choix du portage)
     "close": "SE_004",  # fermer les notes
+    # Écran d'ouverture de l'énigme : voix chargée par QuestionIntroObject (LoadSP(1)),
+    # jouée au fondu d'entrée (PlaySound(0) rejoue la voix chargée).
+    "intro": "SP_001",
 }
 
 # Assets d'interface par rôle (écran titre du jeu) : boutons « Débuter » et « Continuer »
@@ -169,6 +172,8 @@ UI: dict[str, str] = {
     # figurines de Layton de l'index des énigmes (animations gold, silver, bronz, normal) ;
     # le site marque d'or une énigme résolue (docs/progress.md)
     "solvedMark": "ani/jiten_prize.png",
+    # « TOUCHEZ! » (traduit) qui clignote pendant l'écriture de l'énoncé
+    "touchPrompt": "ani/qend_touch.png",
 }
 
 

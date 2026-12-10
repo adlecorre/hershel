@@ -1,9 +1,8 @@
 /**
  * Rendu des codes de mise en forme du jeu :
  * - « #r…#x » : texte en rouge ;
- * - « @w » : pause dans l'affichage progressif du texte. Le texte est pour l'instant
- *   affiché d'un bloc : la pause n'a donc pas d'effet visible (elle est retirée du rendu,
- *   pas de la donnée).
+ * - « @w » : pause dans l'écriture progressive de l'énoncé (`ui/typing.ts`) ; retirée du
+ *   rendu, pas de la donnée.
  */
 
 /**
@@ -46,17 +45,46 @@ export function parseRichText(source: string): Segment[] {
   return segments;
 }
 
-export function RichText({ text }: { text: string }) {
+interface RichTextProps {
+  text: string;
+  /**
+   * Écriture progressive : nombre de caractères visibles. La suite reste en place, mais
+   * invisible : le bloc garde sa taille, les lignes ne sautent pas pendant l'écriture.
+   */
+  shown?: number | undefined;
+}
+
+/** Segments à l'écran : le rouge dans un span, le reste en texte simple. */
+const draw = (list: Segment[]) =>
+  list.map((s, i) =>
+    s.red ? (
+      <span key={i} class="text-red">
+        {s.text}
+      </span>
+    ) : (
+      s.text
+    ),
+  );
+
+export function RichText({ text, shown }: RichTextProps) {
+  const segments = parseRichText(reflow(text));
+  if (shown === undefined) return <span class="rich-text">{draw(segments)}</span>;
+  const visible: Segment[] = [];
+  const rest: Segment[] = [];
+  let left = shown;
+  for (const s of segments) {
+    const cut = Math.max(0, Math.min(left, s.text.length));
+    if (cut > 0) visible.push({ text: s.text.slice(0, cut), red: s.red });
+    if (cut < s.text.length) rest.push({ text: s.text.slice(cut), red: s.red });
+    left -= s.text.length;
+  }
   return (
     <span class="rich-text">
-      {parseRichText(reflow(text)).map((s, i) =>
-        s.red ? (
-          <span key={i} class="text-red">
-            {s.text}
-          </span>
-        ) : (
-          s.text
-        ),
+      {draw(visible)}
+      {rest.length > 0 && (
+        <span class="rich-text__rest" aria-hidden="true">
+          {draw(rest)}
+        </span>
       )}
     </span>
   );

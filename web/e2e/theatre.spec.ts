@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.ts';
+import { expect, passIntro, test } from './fixtures.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 
@@ -72,6 +72,7 @@ test.describe('avec les animations', () => {
     await expect(page.locator('.theatre')).toHaveClass(/theatre--bare/);
     // Pas d'anneaux au clic pendant une énigme.
     await expect(page.locator('.tap-layer')).toHaveCount(0);
+    await passIntro(page);
     await page.getByRole('link', { name: /Quitter/ }).click();
     await expect(frame).toHaveClass(/stage-frame--open/);
     await expect(page.locator('.theatre')).not.toHaveClass(/theatre--bare/);

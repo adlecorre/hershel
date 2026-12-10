@@ -1,4 +1,4 @@
-import { expect, test as base } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 
 /**
  * Garde-fou commun à tous les tests : aucune requête de la page ne doit échouer.
@@ -35,4 +35,15 @@ export async function retry(page: import('@playwright/test').Page) {
   await page.getByRole('button', { name: 'Réessayer' }).click();
   await expect(page.getByRole('button', { name: 'Valider' })).toBeVisible();
   await expect(page.locator('.stage__layer')).not.toHaveAttribute('inert');
+}
+
+/**
+ * Ouverture d'une énigme quand les animations sont permises : écran du numéro, puis
+ * énoncé qui s'écrit. Deux touchers (tout l'énoncé, puis début) mènent au jeu.
+ */
+export async function passIntro(page: Page) {
+  await page.getByRole('button', { name: 'Commencer', exact: true }).click();
+  await page.getByRole('button', { name: 'Afficher tout l’énoncé' }).click();
+  await page.getByRole('button', { name: 'Commencer l’énigme', exact: true }).click();
+  await expect(page.locator('.puzzle-intro')).toHaveCount(0);
 }

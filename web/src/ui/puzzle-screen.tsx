@@ -23,12 +23,15 @@ import { EndScene } from './judgement/end-scene.tsx';
 import { JudgementPlayer, prefetchSequence } from './judgement/player.tsx';
 import { JUDGEMENT_SPEED, soundsOf } from './judgement/timeline.ts';
 import { Memo } from './memo.tsx';
+import { PuzzleIntro, TouchPrompt, TypedText } from './puzzle-intro.tsx';
 import { Widgets } from './widgets.tsx';
 
 type MechanicState =
   { status: 'loading' } | { status: 'missing' } | { status: 'ready'; mechanic: Mechanic };
 type Phase = 'play' | 'correct' | 'fail';
 type Outcome = 'correct' | 'wrong';
+/** Ouverture : écran du numéro, puis énoncé qui s'écrit ; null : l'énigme a commencé. */
+type Opening = 'card' | 'reading' | null;
 
 /** Après la carte, le temps de la voir arriver et d'entendre la réplique avant la fin. */
 const RESULT_DELAY_MS = 3000;
@@ -55,6 +58,22 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<MechanicInstance | null>(null);
+
+  // Ouverture comme dans le jeu ; sans animations (réglage du système), l'énigme d'emblée.
+  const [opening, setOpening] = useState<Opening>(() => (reducedMotion() ? null : 'card'));
+  /** Écran du numéro encore là (il s'efface pendant que l'énoncé commence). */
+  const [introOn, setIntroOn] = useState(opening === 'card');
+  const [typed, setTyped] = useState(false);
+  const openPuzzle = useCallback(() => setOpening('reading'), []);
+  const introGone = useCallback(() => setIntroOn(false), []);
+  const typingDone = useCallback(() => setTyped(true), []);
+  /** Toucher pendant l'écriture : l'énoncé entier ; ensuite : l'énigme commence. */
+  const touch = () => (typed ? setOpening(null) : setTyped(true));
+  // Le clavier suit : Entrée ou Espace font comme le toucher.
+  const touchRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (opening === 'reading') touchRef.current?.focus();
+  }, [opening]);
 
   const ids = catalog.game.puzzles.map((p) => p.id);
   const index = ids.indexOf(id);
@@ -259,7 +278,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
           page
         />
       )}
-      <div class="puzzle__layout">
+      <div class="puzzle__layout" inert={opening !== null}>
         <section class="paper puzzle__text">
           <header class="puzzle__plaque">
             <span class="puzzle__number">Énigme {numberLabel(puzzle)}</span>
@@ -270,7 +289,12 @@ export function PuzzleScreen({ catalog, id }: Props) {
           <div class="puzzle__sheet">
             {phase === 'play' && (
               <div class="puzzle__question">
-                <RichText text={text.question} />
+                <TypedText
+                  text={text.question}
+                  waiting={opening === 'card'}
+                  running={opening === 'reading' && !typed}
+                  onDone={typingDone}
+                />
               </div>
             )}
             {phase === 'correct' && (
@@ -298,6 +322,9 @@ export function PuzzleScreen({ catalog, id }: Props) {
             <div class="stage__widgets" hidden={!showBoard} inert={phase !== 'play'}>
               <Widgets puzzle={puzzle} asset={(name) => assetRef(catalog, name)} />
             </div>
+            {opening === 'reading' && (
+              <TouchPrompt src={assetRef(catalog, catalog.game.ui?.touchPrompt)?.src} />
+            )}
             {phase === 'play' && <Memo id={puzzle.id} open={memoOpen} onClose={closeMemo} />}
             {phase === 'play' && hintsOpen && (
               <Hints
@@ -428,6 +455,26 @@ export function PuzzleScreen({ catalog, id }: Props) {
           )}
         </nav>
       </div>
+
+      {opening === 'reading' && (
+        <button
+          type="button"
+          class="puzzle-touch"
+          aria-label={typed ? 'Commencer l’énigme' : 'Afficher tout l’énoncé'}
+          ref={touchRef}
+          onClick={touch}
+        />
+      )}
+      {introOn && (
+        <PuzzleIntro
+          number={numberLabel(puzzle)}
+          title={text.title}
+          value={puzzle.picarats?.[0]}
+          sky={assetRef(catalog, judge?.correct.cardParts?.skyline)?.src}
+          onOpen={openPuzzle}
+          onGone={introGone}
+        />
+      )}
 
       {judging && judge && (
         <div

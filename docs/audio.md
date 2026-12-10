@@ -90,6 +90,18 @@ Le jeu n'a pas de bouton « Annuler » sur l'écran d'énigme HD ; le portage pr
 Quelle variante joue à quel moment (prise ou pose) n'est pas établi pour chaque objet :
 **hypothèse** à confirmer à l'écoute.
 
+### Ouverture de l'énigme (`QuestionIntroObject`)
+- Le constructeur charge une voix : `SoundObject::LoadSP(1)` (nom `SP_%03d`, donc `SP_001`,
+  1,8 s), rangée dans le champ `+0x5c` de `SoundObject`.
+- `DoFadeInTitle` sort du noir (`SetBrightness(-16)` puis remontée) et appelle
+  `PlaySound(0)`. **0 n'est pas SE_000** (absent de `se.acb`) : `PlaySound` a une branche
+  pour 0, qui rejoue la voix chargée (champ `+0x5c`). L'écran joue donc `SP_001`
+  (rôle `intro` du site).
+- `DoShowStatus` : boucle `SE_019` pendant que la valeur défile (après un échec, la valeur
+  baisse). Le site affiche la valeur initiale, sans défilement.
+- `Do` finit par `FadeOutOnly`, puis `PlaySeq(3)`. **Hypothèse** : le départ de la
+  musique des énigmes (BGM_003) ; le site la baisse pendant l'écran et la rend au clic.
+
 ### Voix du jugement (`QuestionEndObject`)
 - `LoadStartSPSound` (pendant la délibération) : `SP_%03d` avec le numéro pris dans
   `[3, 4, 5, 6, 7, 8]`, à l'indice `rand() % 3 + (perso == 1 ? 3 : 0)`.

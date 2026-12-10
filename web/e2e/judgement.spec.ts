@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.ts';
+import { expect, passIntro, test } from './fixtures.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 // Animations permises : la séquence de jugement se joue (ailleurs, réglage « réduit »).
@@ -8,6 +8,7 @@ test('jugement : énigme 2 jugée par Layton, séquence puis carte CORRECT, Cont
   page,
 }) => {
   await page.goto('/?debug#/puzzle/2');
+  await passIntro(page);
   await page.getByRole('button', { name: 'Remplir la bonne réponse' }).click();
   await page.getByRole('button', { name: 'Valider' }).click();
 
@@ -38,6 +39,7 @@ test('jugement : mauvaise réponse à l’énigme 9 (Luke), carte INCORRECT, Éc
   page,
 }) => {
   await page.goto('/#/puzzle/9');
+  await passIntro(page);
   const stage = await page.locator('.stage').boundingBox();
   if (!stage) throw new Error('scène absente');
   // Une pièce posée n'importe où : la figure n'est pas faite.
