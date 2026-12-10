@@ -136,6 +136,25 @@ textarea {
 }
 
 /* --- Liste des énigmes : une galerie de vignettes encadrées, posée sur la scène ------- */
+/* Une vitrine sombre, bordée d'un filet d'or, porte le contenu : titres et filtres se lisent
+   quel que soit le décor. */
+.index {
+  padding: 1.25rem 1.5rem 1.75rem;
+  background: linear-gradient(rgb(28 12 6 / 0.82), rgb(16 7 4 / 0.88));
+  border: 1px solid rgb(217 164 65 / 0.4);
+  border-radius: 12px;
+  box-shadow:
+    0 24px 60px rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(255 230 170 / 0.12),
+    inset 0 0 0 4px rgb(0 0 0 / 0.2),
+    inset 0 0 0 5px rgb(217 164 65 / 0.12);
+}
+
+@media (max-width: 640px) {
+  .index {
+    padding: 0.9rem 0.75rem 1.25rem;
+  }
+}
 .index__head {
   display: flex;
   flex-wrap: wrap;
@@ -171,7 +190,7 @@ textarea {
   flex-wrap: wrap;
   gap: 0.1rem 1.1rem;
   margin: 0 0 1.25rem;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-variant: small-caps;
   letter-spacing: 0.03em;
 }
@@ -183,7 +202,7 @@ textarea {
   padding: 0.35rem 0 0.25rem;
   border-bottom: 2px solid transparent;
   color: var(--cream, #fff4d6);
-  opacity: 0.68;
+  opacity: 0.8;
   text-decoration: none;
   text-shadow: 0 1px 2px #000;
   white-space: nowrap;
@@ -378,23 +397,27 @@ textarea {
   font-weight: 700;
 }
 
+/* Compteur : figurine, nombre et texte sur une même ligne, centrés (une seule police :
+   celle du titre, plus haute, décalait le nombre). */
 .index__solved {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   margin: 0;
+  line-height: 1;
   color: var(--cream, #fff4d6);
   text-shadow: 0 1px 2px #000;
 }
 
 .index__solved strong {
-  font: 400 1.6rem var(--font-title, Georgia, serif);
+  font-size: 1.45rem;
+  font-weight: 700;
   color: var(--gold, #d9a441);
 }
 
 .index__of {
   font-style: italic;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .card--solved .card__thumb img {
@@ -2011,6 +2034,11 @@ textarea {
 .puzzle--end .puzzle__commands .command--next {
   width: var(--cmd-w);
   margin-top: 0;
+}
+
+/* Retour à la liste après une réussite : les couleurs du bouton Quitter du jeu. */
+.command--list {
+  background: linear-gradient(#2cb7c4, #13808c);
 }
 
 /* Même hauteur que les boutons du jeu (112 × 92). */

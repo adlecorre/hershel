@@ -106,6 +106,8 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
 - **Reste à faire (plus tard)** : voix françaises du jugement. L'APK HD n'a qu'une banque
   de voix européenne, en anglais (`docs/audio.md`) : chercher une source française
   (autre version du jeu) avant de pouvoir les proposer.
+- **Reste à faire (plus tard, demandé le 10/12/2026)** : animation au lancement d'une
+  énigme ; trait noir sur le bouton « Jouer » de l'accueil.
 
 Pour chaque mécanique : décoder les opcodes (page de debug), rédiger la fiche, coder le
 plugin, écrire des tests sur au moins 3 énigmes réelles (bonne réponse acceptée, mauvaise refusée).

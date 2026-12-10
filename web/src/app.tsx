@@ -11,6 +11,7 @@ import { Curtains, type CurtainState } from './ui/theatre/curtains.tsx';
 import { Logo } from './ui/theatre/logo.tsx';
 import { PixelBackdrop } from './ui/theatre/pixel-backdrop.tsx';
 import { Scene } from './ui/theatre/scene.tsx';
+import { Thinking } from './ui/theatre/thinking.tsx';
 import { followPointer } from './ui/theatre/spotlight.ts';
 
 type State = { status: 'loading' } | { status: 'error'; message: string } | Catalog;
@@ -110,6 +111,7 @@ export function App() {
         {backdrop && <PixelBackdrop src={backdrop.src} active={!posterOn} />}
         {poster && <PixelBackdrop src={poster.src} active={posterOn} position="center 35%" />}
         <div class="backdrop__shade" ref={shade} />
+        {!failed && stageOf(shown) === 'bare' && <Thinking />}
       </div>
 
       {scene ? (

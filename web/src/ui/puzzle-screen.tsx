@@ -348,14 +348,26 @@ export function PuzzleScreen({ catalog, id }: Props) {
               }}
             />
           )}
-          <CommandButton
-            catalog={catalog}
-            sheet="puzzleCommands"
-            anim="after"
-            sound="quit"
-            label="Quitter : retour à la liste"
-            href={hrefFor.list()}
-          />
+          {/* Le bouton Quitter du jeu a un visage triste : après une réussite, un retour à
+              la liste dans le style de « Énigme suivante ». */}
+          {phase === 'correct' ? (
+            <a
+              class="command command--next command--list"
+              href={hrefFor.list()}
+              onClick={() => music.play('quit')}
+            >
+              Liste des énigmes
+            </a>
+          ) : (
+            <CommandButton
+              catalog={catalog}
+              sheet="puzzleCommands"
+              anim="after"
+              sound="quit"
+              label="Quitter : retour à la liste"
+              href={hrefFor.list()}
+            />
+          )}
           {playing && (
             <>
               <CommandButton

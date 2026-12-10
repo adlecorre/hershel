@@ -42,8 +42,10 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
           aria-label={`${solvedCount} énigmes résolues sur ${puzzles.length}`}
         >
           {markEl}
-          <strong>{solvedCount}</strong>
-          <span class="index__of"> / {puzzles.length} résolues</span>
+          <span>
+            <strong>{solvedCount}</strong>
+            <span class="index__of"> / {puzzles.length} résolues</span>
+          </span>
         </p>
       </header>
       {/* Filtres discrets : du texte, une ligne qui défile sur téléphone. */}
