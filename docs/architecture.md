@@ -112,6 +112,14 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
   séquence de jugement (la délibération). Le code HD n'appelle jamais `LoadStartSPSound`
   (`docs/judgement.md`), mais les voix existent (SP_003 à SP_008, `docs/audio.md`) : les
   jouer au lancement, au rythme du site.
+- **Reste à faire (plus tard, demandé le 11/12/2026)** :
+  - énigme 27 : le couteau paraît trop grand ;
+  - bouton « énigme au hasard » ;
+  - Dames : mieux présenter (dans le jeu, les dames attendent à droite du plateau) ;
+  - Traversée : sur l'écran de fin, le radeau est encore plein (scène pas terminée,
+    sans doute différent du jeu) ;
+  - QCM : le contour de sélection est imprécis ; contourner le bouton lui-même ;
+  - liste : retrouver la position de défilement en revenant d'une énigme.
 
 Pour chaque mécanique : décoder les opcodes (page de debug), rédiger la fiche, coder le
 plugin, écrire des tests sur au moins 3 énigmes réelles (bonne réponse acceptée, mauvaise refusée).
