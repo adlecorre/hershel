@@ -49,3 +49,25 @@ test('liste : compteur et marque des énigmes résolues', async ({ page }) => {
   await expect(page.locator('.card--solved')).toHaveCount(2);
   await expect(page.locator('.card[href="#/puzzle/9"]')).toContainText('Résolue');
 });
+
+test('liste : en quittant une énigme, on retrouve la liste filtrée à la même place', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/#/enigmes?type=glisser');
+  const cards = page.locator('.list .card');
+  await expect(cards.first()).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 400));
+  await page.waitForTimeout(200);
+  const y = await page.evaluate(() => scrollY);
+  expect(y).toBeGreaterThan(300);
+  // La carte au milieu de l'écran (un clic par locator la ferait d'abord défiler), puis
+  // Quitter.
+  await page.mouse.click(683, 420);
+  await expect(page.locator('.puzzle__number')).toBeVisible();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.getByRole('link', { name: 'Quitter : retour à la liste' }).click();
+  await expect(page).toHaveURL(/#\/enigmes\?type=glisser$/);
+  await expect(cards.first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+});

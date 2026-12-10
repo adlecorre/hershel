@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { assetRef, loadCatalog, type Catalog } from './core/data.ts';
+import { listScroll, rememberList } from './core/list-memory.ts';
 import { music } from './core/music.ts';
 import { hrefFor, isScene, stageOf, useRoute, type Route } from './core/router.ts';
 import { PuzzleList } from './ui/puzzle-list.tsx';
@@ -50,22 +51,39 @@ export function App() {
     }
   }, [loading]);
 
+  // Défilement à reprendre une fois le nouvel écran affiché (null : ne pas toucher).
+  const pendingScroll = useRef<number | null>(null);
+
   // Quand le décor change (scène, page, énigme seule), le rideau tombe puis se relève.
   useEffect(() => {
+    // On quitte une liste : sa position est gardée pour y revenir.
+    if (shown.name === 'list' && route.name !== 'list') {
+      rememberList({ kind: shown.kind, y: scrollY });
+    }
+    const place = () => (route.name === 'list' ? listScroll(route.kind) : 0);
     if (stageOf(route) === stageOf(shown) || reducedMotion()) {
+      if (stageOf(route) !== stageOf(shown)) pendingScroll.current = place();
       setShown(route);
       if (!loading) setCurtain(raised(route));
       return;
     }
     setCurtain('closed');
     const t = setTimeout(() => {
+      pendingScroll.current = place();
       setShown(route);
       setCurtain(raised(route));
-      scrollTo(0, 0);
     }, CURTAIN_CLOSE_MS + CURTAIN_HOLD_MS);
     return () => clearTimeout(t);
     // Dépend de `route` seulement : `shown` la rattrape ici même.
   }, [route]);
+
+  // Après l'affichage du nouvel écran (sa hauteur est connue), derrière le rideau.
+  useEffect(() => {
+    const y = pendingScroll.current;
+    if (y === null) return;
+    pendingScroll.current = null;
+    scrollTo(0, y);
+  }, [shown]);
 
   // Musique : thème des énigmes pendant une énigme, thème principal ailleurs.
   useEffect(() => {

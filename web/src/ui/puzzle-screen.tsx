@@ -6,6 +6,7 @@ import { RichText } from '../core/rich-text.tsx';
 import { music } from '../core/music.ts';
 import { markSolved } from '../core/progress.ts';
 import { hrefFor } from '../core/router.ts';
+import { lastListHref } from '../core/list-memory.ts';
 import { loadMechanic } from '../mechanics/registry.ts';
 import type { Mechanic, MechanicInstance } from '../mechanics/types.ts';
 import { CommandButton } from './command-button.tsx';
@@ -192,7 +193,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
     return (
       <div class="notice">
         <p>Énigme {id} introuvable.</p>
-        <a href={hrefFor.list()}>Retour à la liste</a>
+        <a href={lastListHref()}>Retour à la liste</a>
       </div>
     );
   }
@@ -350,7 +351,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
           {phase === 'correct' ? (
             <a
               class="command command--next command--list"
-              href={hrefFor.list()}
+              href={lastListHref()}
               onClick={() => music.play('quit')}
             >
               Liste des énigmes
@@ -362,7 +363,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
               anim="after"
               sound="quit"
               label="Quitter : retour à la liste"
-              href={hrefFor.list()}
+              href={lastListHref()}
             />
           )}
           {playing && (
