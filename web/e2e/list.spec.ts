@@ -39,3 +39,13 @@ test('liste : filtrer par façon de jouer, puis revenir à toutes', async ({ pag
   await page.getByRole('link', { name: /^Toutes/ }).click();
   await expect(cards).toHaveCount(163);
 });
+
+test('liste : compteur et marque des énigmes résolues', async ({ page }) => {
+  await page.goto('/#/enigmes');
+  await expect(page.locator('.index__solved strong')).toHaveText('0');
+  await page.evaluate(() => localStorage.setItem('hershel:curious-village:solved', '[2,9]'));
+  await page.reload();
+  await expect(page.locator('.index__solved strong')).toHaveText('2');
+  await expect(page.locator('.card--solved')).toHaveCount(2);
+  await expect(page.locator('.card[href="#/puzzle/9"]')).toContainText('Résolue');
+});

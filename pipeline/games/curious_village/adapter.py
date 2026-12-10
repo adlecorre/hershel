@@ -165,6 +165,9 @@ UI: dict[str, str] = {
     # boutons génériques (Annuler, Retour, onglets des indices), traduits
     "puzzleCommands": "ani/nazo_command.png",
     "buttons": "ani/buttons.png",
+    # figurines de Layton de l'index des énigmes (animations gold, silver, bronz, normal) ;
+    # le site marque d'or une énigme résolue (docs/progress.md)
+    "solvedMark": "ani/jiten_prize.png",
 }
 
 

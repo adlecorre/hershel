@@ -23,8 +23,8 @@ interface Props {
   children?: ComponentChildren;
 }
 
-/** Image d'un bouton du jeu (première image de l'animation), ou null. */
-export function buttonArt(catalog: Catalog, sheet: Sheet, anim: string) {
+/** Image d'une planche d'interface du jeu (première image de l'animation), ou null. */
+export function buttonArt(catalog: Catalog, sheet: string, anim: string) {
   const logical = catalog.game.ui?.[sheet];
   const ref = assetRef(catalog, logical);
   const sprites = spriteSheet(catalog, logical);

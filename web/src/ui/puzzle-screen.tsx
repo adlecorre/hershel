@@ -4,6 +4,7 @@ import { debugEnabled } from '../core/debug.ts';
 import { Picture, preloadImage } from '../core/picture.tsx';
 import { RichText } from '../core/rich-text.tsx';
 import { music } from '../core/music.ts';
+import { markSolved } from '../core/progress.ts';
 import { hrefFor } from '../core/router.ts';
 import { loadMechanic } from '../mechanics/registry.ts';
 import type { Mechanic, MechanicInstance } from '../mechanics/types.ts';
@@ -107,6 +108,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
     setNeedAnswer(result === null);
     if (result === null) return;
     const ending: Phase = result ? 'correct' : 'fail';
+    if (result) markSolved(catalog.game.game.id, id);
     const outcome: Outcome = result ? 'correct' : 'wrong';
     const seq = judgeRef.current?.[outcome];
     if (seq && !reducedMotion()) {
@@ -250,28 +252,30 @@ export function PuzzleScreen({ catalog, id }: Props) {
       )}
       <div class="puzzle__layout">
         <section class="paper puzzle__text">
-          <header>
+          <header class="puzzle__plaque">
             <span class="puzzle__number">Énigme {String(puzzle.id).padStart(3, '0')}</span>
             <h2>{text.title}</h2>
             {text.category && <span class="puzzle__category">{text.category}</span>}
           </header>
 
-          {phase === 'play' && (
-            <div class="puzzle__question">
-              <RichText text={text.question} />
-            </div>
-          )}
-          {phase === 'correct' && (
-            <div class="result result--correct">
-              <strong class={endSeq ? 'result__title--card' : undefined}>Correct !</strong>
-              <RichText text={text.correct} />
-            </div>
-          )}
-          {phase === 'fail' && (
-            <div class="result result--fail">
-              <RichText text={text.fail} />
-            </div>
-          )}
+          <div class="puzzle__sheet">
+            {phase === 'play' && (
+              <div class="puzzle__question">
+                <RichText text={text.question} />
+              </div>
+            )}
+            {phase === 'correct' && (
+              <div class="result result--correct">
+                <strong class={endSeq ? 'result__title--card' : undefined}>Correct !</strong>
+                <RichText text={text.correct} />
+              </div>
+            )}
+            {phase === 'fail' && (
+              <div class="result result--fail">
+                <RichText text={text.fail} />
+              </div>
+            )}
+          </div>
         </section>
 
         <section class="puzzle__board">

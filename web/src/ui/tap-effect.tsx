@@ -4,8 +4,8 @@ import { frameStyle } from '../core/sprite.ts';
 
 /** Durée d'une image de l'animation du jeu (mesurée à l'œil sur l'original : ~4 images à 60 Hz). */
 const FRAME_MS = 70;
-/** Taille affichée d'une image de 35 px. */
-const SCALE = 2;
+/** Taille affichée d'une image de 35 px (×2 paraissait trop gros sur le menu). */
+const SCALE = 1.2;
 
 /**
  * Anneaux dorés du jeu au point touché (sprite `tapEffect`). Les éléments sont créés

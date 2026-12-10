@@ -1,8 +1,10 @@
 import { assetRef, puzzleText, type Catalog } from '../core/data.ts';
 import { Picture } from '../core/picture.tsx';
+import { useSolved } from '../core/progress.ts';
 import { hrefFor } from '../core/router.ts';
 import { KINDS, OTHER_KIND, findKind, kindOf } from '../mechanics/kinds.ts';
 import { hasMechanic } from '../mechanics/registry.ts';
+import { buttonArt } from './command-button.tsx';
 import { Icon } from './icon.tsx';
 
 export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string | undefined }) {
@@ -15,14 +17,33 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
   }
   const kinds = [...KINDS, OTHER_KIND].filter((k) => counts.has(k.id));
   const shown = active ? puzzles.filter((p) => kindOf(p.mechanic).id === active.id) : puzzles;
+  const solved = useSolved(catalog.game.game.id);
+  const solvedCount = puzzles.filter((p) => solved.has(p.id)).length;
+  // Figurine dorée de l'index du jeu ; à défaut, une coche.
+  const mark = buttonArt(catalog, 'solvedMark', 'gold');
+  const markEl = mark ? (
+    <span
+      class="solved-mark"
+      aria-hidden="true"
+      style={{ ...mark.style, aspectRatio: `${mark.frame.width} / ${mark.frame.height}` }}
+    />
+  ) : (
+    <span class="solved-mark solved-mark--plain" aria-hidden="true">
+      ✓
+    </span>
+  );
 
   return (
     <section class="index">
       <header class="index__head">
         <h1 class="index__title">Les énigmes</h1>
-        <p class="index__count">
-          {shown.length} énigme{shown.length > 1 ? 's' : ''}
-          {active && ` · ${active.label}`}
+        <p
+          class="index__solved"
+          aria-label={`${solvedCount} énigmes résolues sur ${puzzles.length}`}
+        >
+          {markEl}
+          <strong>{solvedCount}</strong>
+          <span class="index__of"> / {puzzles.length} résolues</span>
         </p>
       </header>
       {/* Filtres discrets : du texte, une ligne qui défile sur téléphone. */}
@@ -48,9 +69,13 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
           const ok = hasMechanic(p.mechanic);
           const k = kindOf(p.mechanic);
           const thumb = assetRef(catalog, p.assets.thumbnail);
+          const done = solved.has(p.id);
           return (
             <li key={p.id}>
-              <a class={`card${ok ? '' : ' card--soon'}`} href={hrefFor.puzzle(p.id)}>
+              <a
+                class={`card${ok ? '' : ' card--soon'}${done ? ' card--solved' : ''}`}
+                href={hrefFor.puzzle(p.id)}
+              >
                 <span class="card__thumb">
                   {thumb ? <Picture image={thumb} lazy /> : <Icon icon={k.icon} />}
                 </span>
@@ -61,6 +86,12 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
                   {k.label}
                 </span>
                 {!ok && <span class="card__badge">bientôt</span>}
+                {done && (
+                  <span class="card__solved">
+                    {markEl}
+                    <span class="card__solved-label">Résolue</span>
+                  </span>
+                )}
               </a>
             </li>
           );
