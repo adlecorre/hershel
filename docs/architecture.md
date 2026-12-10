@@ -113,8 +113,9 @@ Ordre revu pour avoir tôt une énigme jouable dans le navigateur.
   (`docs/judgement.md`), mais les voix existent (SP_003 à SP_008, `docs/audio.md`) : les
   jouer au lancement, au rythme du site.
 - **Reste à faire (plus tard, demandé le 11/12/2026)** :
-  - énigme 27 : le couteau paraît trop grand ;
-  - Dames : mieux présenter (dans le jeu, les dames attendent à droite du plateau) ;
+  - énigme 27 : le couteau paraît trop grand. Vérifié le 11/12 : l'épée a la même taille
+    que sur l'image de solution du jeu ; la réduire seulement si on le décide ;
+  - Dames : mieux présenter (dans le jeu, les dames attendent à droite du plateau).
 
 Pour chaque mécanique : décoder les opcodes (page de debug), rédiger la fiche, coder le
 plugin, écrire des tests sur au moins 3 énigmes réelles (bonne réponse acceptée, mauvaise refusée).
