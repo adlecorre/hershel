@@ -454,7 +454,12 @@
           "items": { "type": "string" },
           "description": "Répliques possibles (rôles de `sounds`) ; une au hasard"
         },
-        "voiceDelay": { "type": "number", "description": "Délai de la réplique après la carte (ms)" }
+        "voiceDelay": { "type": "number", "description": "Délai de la réplique après la carte (ms)" },
+        "startVoices": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Répliques de délibération (rôles de `sounds`), une au hasard au lancement"
+        }
       }
     },
     "MusicTrack": {

@@ -48,4 +48,5 @@ export const soundsOf = (seq: JudgementSequence) => [
   ...(seq.start ? [seq.start] : []),
   ...seq.steps.flatMap((s) => (s.sound ? [s.sound] : [])),
   ...(seq.voices ?? []),
+  ...(seq.startVoices ?? []),
 ];

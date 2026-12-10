@@ -18,6 +18,8 @@ def test_reussite_de_layton() -> None:
     total = sum(s["ms"] for s in seq["steps"])
     assert 1600 < total < 1700
     assert seq["voices"] == ["sp_009", "sp_010", "sp_011"]
+    assert seq["startVoices"] == ["sp_003", "sp_004", "sp_005"]
+    assert {"SP_003", "SP_008"} <= judge.cues()
 
 
 def test_echec_de_luke_reprend_deux_plans_de_la_reussite() -> None:

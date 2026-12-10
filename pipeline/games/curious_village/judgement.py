@@ -42,6 +42,13 @@ VOICES: dict[str, dict[str, list[str]]] = {
     "layton": {"correct": ["SP_009", "SP_010", "SP_011"], "wrong": ["SP_015", "SP_016", "SP_017"]},
     "luke": {"correct": ["SP_012", "SP_013", "SP_014"], "wrong": ["SP_018", "SP_019", "SP_020"]},
 }
+# LoadStartSPSound : une réplique de délibération au hasard parmi trois (table [3..8],
+# Luke : +3). Identifiées à l'écoute (docs/audio.md). La version HD n'appelle jamais cette
+# fonction : le portage les joue au lancement de la séquence (choix du portage).
+DELIBERATION: dict[str, list[str]] = {
+    "layton": ["SP_003", "SP_004", "SP_005"],
+    "luke": ["SP_006", "SP_007", "SP_008"],
+}
 SIDES = {"layton": "l", "luke": "r"}
 # Paramètre d'énigme : qui juge (commandes de script PuzzleSolverLayton / PuzzleSolverLuke).
 # 101 n'apparaît dans aucune énigme : Layton par défaut (hypothèse).
@@ -90,6 +97,7 @@ def sequence(character: str, outcome: str) -> dict[str, Any]:
         "start": sound_role(START_SOUND),
         "musicFade": ms(MUSIC_FADE_TICKS),
         "voices": [sound_role(v) for v in VOICES[character][outcome]],
+        "startVoices": [sound_role(v) for v in DELIBERATION[character]],
         "voiceDelay": ms(VOICE_DELAY_TICKS),
     }
 
@@ -118,6 +126,8 @@ def files(seq: dict[str, Any]) -> list[str]:
 def cues() -> set[str]:
     """Toutes les cues de la séquence (bruitages et voix)."""
     out = {START_SOUND, *POSE_SOUND.values()}
+    for voices in DELIBERATION.values():
+        out.update(voices)
     for by_outcome in VOICES.values():
         for v in by_outcome.values():
             out.update(v)

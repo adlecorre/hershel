@@ -255,7 +255,16 @@ export function JudgementPlayer({
     let shown = -1;
     music.duck(lead + (seq.musicFade ?? 0) / speed);
     const t0 = performance.now() + lead;
-    timers.push(window.setTimeout(() => seq.start && music.play(seq.start), lead));
+    // Au lancement : le bruitage, et une réplique de délibération au hasard (« Voyons
+    // voir… ») ; la version HD n'en joue pas, le jeu DS si (docs/judgement.md).
+    const opening = seq.startVoices ?? [];
+    const thinking = opening[Math.floor(Math.random() * opening.length)];
+    timers.push(
+      window.setTimeout(() => {
+        if (seq.start) music.play(seq.start);
+        if (thinking) music.play(thinking);
+      }, lead),
+    );
 
     const image = (i: number) => {
       const src = refs[i]?.src;

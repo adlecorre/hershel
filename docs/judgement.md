@@ -53,7 +53,9 @@ Luke), puis `DoCorrectSequence` ou `DoWrongSequence`.
 `SP_%03d` au hasard parmi trois (voir docs/audio.md), puis la musique revient.
 
 **`LoadStartSPSound`** (répliques SP_003 à SP_008) n'est appelée nulle part dans la
-version HD : pas de voix pendant la délibération.
+version HD : pas de voix pendant la délibération. Le portage les joue quand même (11/12/2026, demandé par
+l'utilisateur) : une au hasard parmi les trois du personnage qui juge, avec le bruitage
+de lancement, à la première image (`startVoices` dans les données).
 
 **Qui juge** : commandes de script `PuzzleSolverLayton` (opcode 101) et `PuzzleSolverLuke`
 (opcode 102, présent dans les paramètres de 70 énigmes). 101 n'apparaît dans aucune :

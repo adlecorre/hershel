@@ -15,8 +15,9 @@ describe.skipIf(!judgement)('séquence de jugement (données réelles, rythme du
         // 13 images avant la carte, découpée en mot et ville.
         expect(steps.filter((s) => s.frame && !s.card)).toHaveLength(13);
         expect(seq.cardParts).toBeDefined();
-        // Jingle au début, jingle de la pose, trois répliques possibles.
-        expect(soundsOf(seq)).toHaveLength(5);
+        // Jingle au début, jingle de la pose, trois répliques au verdict, trois à la
+        // délibération.
+        expect(soundsOf(seq)).toHaveLength(8);
       }
     }
   });

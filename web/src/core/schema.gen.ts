@@ -292,6 +292,10 @@ export interface JudgementSequence {
    * Délai de la réplique après la carte (ms)
    */
   voiceDelay?: number;
+  /**
+   * Répliques de délibération (rôles de `sounds`), une au hasard au lancement
+   */
+  startVoices?: string[];
 }
 /**
  * Textes d'une langue. files : assets propres à la langue, prioritaires sur GameData.files.
