@@ -7,7 +7,10 @@ leur adresse ; leur lecture est détaillée dans docs/judgement.md.
 
 from __future__ import annotations
 
+import io
 from typing import Any
+
+from PIL import Image
 
 TICK_MS = 1000 / 60
 
@@ -89,6 +92,23 @@ def sequence(character: str, outcome: str) -> dict[str, Any]:
         "voices": [sound_role(v) for v in VOICES[character][outcome]],
         "voiceDelay": ms(VOICE_DELAY_TICKS),
     }
+
+
+# Un pixel plus clair que ce seuil (luminance 0-255) appartient au personnage : le fond
+# des plans est noir, au bruit près.
+CONTENT_THRESHOLD = 14
+
+
+def content_box(png: bytes) -> list[float]:
+    """Zone occupée par le personnage : [x, y, largeur, hauteur] en fractions de l'image.
+
+    Le front s'en sert pour cadrer les plans sur un écran large (docs/judgement.md).
+    """
+    im = Image.open(io.BytesIO(png)).convert("L")
+    mask = im.point(lambda v: 255 if v > CONTENT_THRESHOLD else 0)
+    x0, y0, x1, y1 = mask.getbbox() or (0, 0, im.width, im.height)
+    w, h = im.width, im.height
+    return [round(x0 / w, 4), round(y0 / h, 4), round((x1 - x0) / w, 4), round((y1 - y0) / h, 4)]
 
 
 def files(seq: dict[str, Any]) -> list[str]:

@@ -88,5 +88,52 @@ export function cameraZoom(t: number, shot: Timed): number {
   return 1 + (shot.lastShot ? CAMERA.finalPush : CAMERA.push) * ease;
 }
 
-/** Écran en largeur : la scène est encadrée de rideaux (le format en hauteur est voulu). */
+/** Écran en largeur : les plans sont cadrés sur le personnage (voir `framing`). */
 export const isLandscape = (width: number, height: number) => width > height * 1.1;
+
+/**
+ * Bande de l'image source montrée à l'écran, en fractions : du haut `top` sur la hauteur
+ * `height`, toute la largeur ; `cx` est le milieu du personnage, posé au centre de l'écran.
+ */
+export interface Framing {
+  top: number;
+  height: number;
+  cx: number;
+}
+
+export const FULL: Framing = { top: 0, height: 1, cx: 0.5 };
+
+/**
+ * Cadrage serré pour un écran large. Les images du jeu sont en hauteur (768 × 1386) et le
+ * personnage n'en occupe parfois que 40 % : montrées entières, il paraît minuscule au
+ * milieu d'un écran d'ordinateur. On garde, pour tout le plan, la bande où il se tient
+ * (avec une marge), et elle remplit la hauteur de l'écran.
+ * - Une image qui remplit tout (le flou d'entrée de la pose) ne compte pas.
+ * - La bande fait au plus `maxSpan` de l'image, depuis le haut : sur la pose finale, le
+ *   bas du manteau sort du cadre et le visage et la main tendue restent grands.
+ */
+export const FRAMING = { pad: 0.045, maxSpan: 0.83 };
+
+export function framing(boxes: readonly (readonly number[] | undefined)[]): Framing {
+  const parts = boxes.filter(
+    (b): b is readonly number[] =>
+      !!b && b.length === 4 && !((b[2] ?? 0) > 0.99 && (b[3] ?? 0) > 0.99),
+  );
+  if (!parts.length) return FULL;
+  const x0 = Math.min(...parts.map((b) => b[0] ?? 0));
+  const y0 = Math.min(...parts.map((b) => b[1] ?? 0));
+  const x1 = Math.max(...parts.map((b) => (b[0] ?? 0) + (b[2] ?? 0)));
+  const y1 = Math.max(...parts.map((b) => (b[1] ?? 0) + (b[3] ?? 0)));
+  const top = Math.max(0, y0 - FRAMING.pad);
+  const bottom = Math.min(1, y1 + FRAMING.pad, top + FRAMING.maxSpan);
+  return { top, height: bottom - top, cx: (x0 + x1) / 2 };
+}
+
+/**
+ * Place de la bande à l'écran (largeur `width`, hauteur `height`) : elle remplit la
+ * hauteur, le personnage au milieu. `ratio` : largeur / hauteur de l'image source.
+ */
+export function placeStrip(width: number, height: number, ratio: number, f: Framing): Box {
+  const w = (height / f.height) * ratio;
+  return { x: width / 2 - f.cx * w, y: 0, w, h: height };
+}

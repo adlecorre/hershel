@@ -76,15 +76,29 @@ plein écran par trame), ce qui donnerait un facteur proche de 0,4 à 0,5.
   fil principal). Changer de plan ne coûte qu'un dessin. Mesure sur 1366 × 768 (Chromium) :
   - avant, une `<img>` par plan : 9 à 12 images d'écran sautées sur ~370, chacune dans
     les 50 ms qui suivent un changement de plan ;
-  - après : aucune pendant la séquence. Il en reste 2 à 10 pendant le fondu au noir
-    (préparation, entrée des rideaux), que la carte graphique anime seule.
-- Écran en largeur : la scène est encadrée par les rideaux du théâtre. Ils entrent par les
-  côtés pendant le fondu au noir et s'arrêtent en mordant de 6 % sur l'image : les bords
-  coupés de la pose finale disparaissent et le format en hauteur paraît voulu. Pour ne pas
-  gêner la séquence, ils s'animent à 30 images/s en mouvement. Ils s'ouvrent sur la carte.
+  - après : aucune pendant la séquence. Il en reste 1 à 3 juste après le clic, avant la
+    première image.
+- Écran en largeur (11/12/2026) : chaque plan est cadré sur le personnage. Les images du jeu
+  sont en hauteur (768 × 1386), et le personnage n'en occupe parfois que 40 % : entier, il
+  paraissait minuscule au milieu d'un écran d'ordinateur. Le pipeline mesure la zone du
+  personnage sur chaque image (`box` : pixels plus clairs que 14 sur 255, le fond est
+  noir). Le site garde, pour tout le plan, la bande où il se tient, avec une marge de 4,5 %,
+  et elle remplit la hauteur de l'écran (`framing` dans `stage.ts`) :
+  - le personnage est 1,2 à 2 fois plus grand qu'avec l'image entière (pose finale de
+    Layton : × 1,2 ; premier plan de Luke : × 2,1) ;
+  - l'image floue qui ouvre la pose finale remplit tout le cadre : elle ne compte pas ;
+  - la bande fait au plus 83 % de l'image depuis le haut : sur la pose finale, le bas du
+    manteau sort du cadre, le visage et la main tendue restent grands.
+  Les côtés de l'image se fondent dans le noir (8 % de sa largeur). Le fondu est une petite
+  image, pas un dégradé de canvas : la carte graphique compile un shader au premier
+  dégradé, un saut de ~130 ms mesuré en 1920 × 1080. Les plans agrandis sont dessinés en
+  qualité « medium » : en « high », l'agrandissement passe par un filtre bicubique, avec 3
+  à 4 sauts de 50 à 100 ms par séquence, contre aucun en « medium » (Chromium avec GPU).
+  Essai écarté le même jour : les rideaux du théâtre autour de l'image entière. Ils
+  cachaient les bords coupés, mais l'animation paraissait petite.
+- Écran en hauteur (téléphone) : l'image entière, posée en bas.
 - Caméra : léger travelling avant sur chaque plan (+3,5 %), un peu plus sur la pose finale
-  (+6 %). Images posées en bas de l'écran : leur bord inférieur sort du cadre. Fondu de
-  90 ms au plus entre deux images d'un même plan.
+  (+6 %). Fondu de 90 ms au plus entre deux images d'un même plan.
 - Carte plein écran (10/12/2026) : la carte n'est pas affichée comme une image au milieu.
   Le pipeline (`pipeline/games/curious_village/card.py`) la découpe en trois parties :
   - le mot, détouré : l'alpha vient de la projection de chaque pixel entre la couleur du

@@ -432,7 +432,6 @@ export function PuzzleScreen({ catalog, id }: Props) {
             outcome={judging}
             lead={LEAD_MS}
             onCard={onCard}
-            curtains
           />
           {/* Le clic sur le fond suffit ; le bouton sert au clavier et le dit. */}
           <button type="button" class="judgement-overlay__continue" autoFocus>

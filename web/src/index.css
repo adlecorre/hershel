@@ -1836,12 +1836,6 @@ textarea {
 }
 
 /* Rideaux du théâtre autour de la scène (écran en largeur), au-dessus de la carte. */
-.judgement__curtains {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
 .judgement-overlay {
   position: fixed;
   inset: 0;

@@ -295,6 +295,13 @@ def crop_of(logical: str) -> tuple[int, int, int, int] | None:
     return THUMBNAIL_BOX if re.fullmatch(r"bg/jiten_q\d+\.png", logical) else None
 
 
+def _any_lang(apk: Apk, logical: str) -> str | None:
+    """Chemin dans l'APK : image commune, sinon la première langue qui l'a."""
+    return apk.common(logical) or next(
+        (p for lg in LANGS if (p := apk.localized(logical, lg))), None
+    )
+
+
 def _widgets(apk: Apk, pid: int) -> list[dict[str, Any]]:
     if pid not in FRAME_CYCLERS:
         return []
@@ -382,12 +389,15 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         seq = {o: judge.sequence(character, o) for o in judge.FRAMES}
         names = [f for q in seq.values() for f in judge.files(q)]
         if all(apk.exists_any(f) for f in names):
+            # Zone du personnage sur chaque image : cadrage des plans en largeur.
+            for q in seq.values():
+                for step in q["steps"]:
+                    if (frame := step.get("frame")) and (src := _any_lang(apk, frame)):
+                        step["box"] = judge.content_box(apk.z.read(src))
             # La carte étendue à tout l'écran : mot, ville et couleurs du fond.
             for q in seq.values():
                 stem = q["card"].removesuffix(".png")
-                src = apk.common(q["card"]) or next(
-                    (p for lg in LANGS if (p := apk.localized(q["card"], lg))), None
-                )
+                src = _any_lang(apk, q["card"])
                 if src:
                     q["cardParts"] = {
                         "word": f"{stem}.word.png",

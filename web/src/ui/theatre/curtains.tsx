@@ -265,48 +265,17 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, a
 /** Fermé, ouvert (noué de part et d'autre de la scène), ou retiré hors de l'écran. */
 export type CurtainState = 'closed' | 'open' | 'away';
 /** Position du rideau sur un seul axe : 0 fermé, 1 ouvert, 2 retiré. */
-export const POSITION: Record<CurtainState, number> = { closed: 0, open: 1, away: 2 };
+const POSITION: Record<CurtainState, number> = { closed: 0, open: 1, away: 2 };
 
-/**
- * Position (entre fermé et ouvert) où les rideaux laissent une ouverture d'au plus
- * `opening` pixels d'écran au centre, à toute hauteur sous le lambrequin : ils couvrent
- * ainsi les bords d'une image de cette largeur (séquence de jugement).
- */
-export function positionForOpening(width: number, height: number, opening: number): number {
-  const L = layoutFor(width, height);
-  const closed = L.w / 2 + 2;
-  const side = (width - opening) / 2 / L.px;
-  // Là où le rideau ouvert est le plus étroit, il doit encore atteindre le bord voulu.
-  let reach = 0;
-  for (let y = Math.floor(L.valance); y < L.h; y += 2) {
-    reach = Math.max(reach, closed - drapeWidth(L, y, 1));
-  }
-  return clamp((closed - side) / Math.max(1, reach), 0, 1);
-}
-
-/**
- * `position` (nombre) l'emporte sur `state` : rideau arrêté à mi-course. `moveFps` : images
- * par seconde pendant un mouvement (60 ; 30 suffit par-dessus une animation qui doit rester
- * fluide : chaque image du rideau est calculée pixel par pixel).
- */
-export function Curtains({
-  state,
-  position,
-  moveFps = 60,
-}: {
-  state?: CurtainState;
-  position?: number;
-  moveFps?: number;
-}) {
+export function Curtains({ state }: { state: CurtainState }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const goal = position ?? POSITION[state ?? 'away'];
-  const target = useRef(goal);
+  const target = useRef(POSITION[state]);
   const kick = useRef<() => void>(() => {});
 
   useEffect(() => {
-    target.current = goal;
+    target.current = POSITION[state];
     kick.current();
-  }, [goal]);
+  }, [state]);
 
   useEffect(() => {
     const c = canvas.current;
@@ -352,8 +321,7 @@ export function Curtains({
           moveStart = -1;
         }
       }
-      // Marge d'une milliseconde : à 60 Hz, chaque image d'écran compte.
-      if (now - last >= 1000 / (moving ? moveFps : IDLE_FPS) - 1) {
+      if (moving || now - last >= 1000 / IDLE_FPS) {
         last = now;
         const t = reduced.matches ? 0 : (now - t0) / 1000;
         draw(buf, L, t, Math.min(1, pos), Math.max(0, pos - 1));

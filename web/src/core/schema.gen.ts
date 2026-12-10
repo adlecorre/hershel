@@ -247,6 +247,13 @@ export interface JudgementSequence {
      * Bruitage (rôle de `sounds`) lancé avec l'image
      */
     sound?: string;
+    /**
+     * Zone du personnage sur l'image : [x, y, largeur, hauteur], en fractions (cadrage en largeur)
+     *
+     * @minItems 4
+     * @maxItems 4
+     */
+    box?: [number, number, number, number];
   }[];
   /**
    * Carte finale (CORRECT / INCORRECT), qui reste affichée

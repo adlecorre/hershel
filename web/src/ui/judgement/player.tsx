@@ -2,15 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { assetRef, type Catalog } from '../../core/data.ts';
 import { music } from '../../core/music.ts';
 import type { JudgementSequence } from '../../core/schema.gen.ts';
-import { Curtains, POSITION, positionForOpening } from '../theatre/curtains.tsx';
 import { EndScene } from './end-scene.tsx';
 import {
   cameraZoom,
   fitFrame,
+  framing,
+  FULL,
   isLandscape,
+  placeStrip,
   schedule,
   stepAt,
   zoomed,
+  type Framing,
   type Timed,
 } from './stage.ts';
 import { JUDGEMENT_SPEED, timeline, type Step } from './timeline.ts';
@@ -60,16 +63,56 @@ export function prefetchSequence(catalog: Catalog, seq: JudgementSequence): void
 const cardImages = (seq: JudgementSequence) =>
   seq.cardParts ? [seq.cardParts.word, seq.cardParts.skyline] : [seq.card];
 
-/** Image prête pour la carte graphique, décodée hors du fil principal, à la hauteur voulue. */
-async function bitmapOf(src: string, height: number): Promise<ImageBitmap | null> {
+/**
+ * Bande de l'image (cadrage `f`), prête pour la carte graphique : décodée hors du fil
+ * principal, directement à la hauteur où elle sera dessinée.
+ */
+async function bitmapOf(
+  src: string,
+  srcW: number,
+  srcH: number,
+  f: Framing,
+  height: number,
+): Promise<ImageBitmap | null> {
   const blob = await fetchBlob(src);
   if (!blob) return null;
+  const sy = Math.round(f.top * srcH);
+  const sh = Math.max(1, Math.round(f.height * srcH));
   try {
-    return await createImageBitmap(blob, { resizeHeight: height, resizeQuality: 'high' });
+    return await createImageBitmap(blob, 0, sy, srcW, sh, {
+      resizeHeight: Math.min(sh, height),
+      resizeQuality: 'high',
+    });
   } catch {
     return null;
   }
 }
+
+/**
+ * Fondu du bord gauche (noir vers transparent) et du bord droit, en petites images : un
+ * dégradé de canvas coûte à la carte graphique la compilation d'un shader à son premier
+ * dessin (~130 ms mesurés en 1920 × 1080, un saut visible au début de la séquence).
+ */
+function edgeImages(): [HTMLCanvasElement, HTMLCanvasElement] {
+  const make = (left: boolean) => {
+    const c = document.createElement('canvas');
+    c.width = 32;
+    c.height = 1;
+    const g = c.getContext('2d');
+    if (g) {
+      const d = g.createImageData(32, 1);
+      for (let x = 0; x < 32; x++) {
+        const k = (left ? x : 31 - x) / 31;
+        d.data[x * 4 + 3] = Math.round(255 * (1 - k) ** 1.5);
+      }
+      g.putImageData(d, 0, 0);
+    }
+    return c;
+  };
+  return [make(true), make(false)];
+}
+
+const keyOf = (src: string, f: Framing) => `${src}|${f.top}|${f.height}`;
 
 interface Props {
   catalog: Catalog;
@@ -84,14 +127,12 @@ interface Props {
   lead?: number;
   /** Appelé quand la carte apparaît. */
   onCard?: () => void;
-  /** Plein écran en largeur : la scène est encadrée par les rideaux du théâtre. */
-  curtains?: boolean;
 }
 
 /** Fondu enchaîné entre deux images d'un même plan (ms au plus). */
 const XFADE_MS = 90;
-/** Les rideaux mordent un peu sur l'image : ses bords coupés (pose finale) disparaissent. */
-const CURTAIN_BITE = 0.06;
+/** Bords de l'image fondus dans le noir (part de sa largeur) : ses côtés coupés ne se voient pas. */
+const EDGE_FADE = 0.08;
 
 /**
  * Séquence de jugement du jeu : plans qui sortent du noir, pose finale, puis la carte
@@ -102,6 +143,9 @@ const CURTAIN_BITE = 0.06;
  * dessin. Avant, chaque plan ajoutait une <img> de 768 × 1386 à la page, et le navigateur
  * sautait une image d'écran juste après (9 à 12 sur ~370 par séquence, mesuré le
  * 11/12/2026). La boucle s'arrête à la carte.
+ *
+ * Sur un écran large, chaque plan est cadré sur le personnage (stage.ts, `framing`) et
+ * remplit la hauteur ; en hauteur (téléphone), l'image est montrée entière.
  */
 export function JudgementPlayer({
   catalog,
@@ -112,7 +156,6 @@ export function JudgementPlayer({
   run = 0,
   lead = 0,
   onCard,
-  curtains = false,
 }: Props) {
   const steps = useMemo(() => timeline(seq, speed), [seq, speed]);
   const timed = useMemo(() => schedule(steps), [steps]);
@@ -140,11 +183,25 @@ export function JudgementPlayer({
     return () => ro.disconnect();
   }, []);
 
-  const stage = curtains && isLandscape(size.w, size.h);
-  // En largeur, l'image se tient sous le lambrequin (mêmes bornes que theatre.css).
-  const top = stage ? Math.min(120, Math.max(40, size.h * 0.12)) * 0.95 : 0;
+  const wide = isLandscape(size.w, size.h);
   const first = refs.find(Boolean);
   const ratio = first?.width && first.height ? first.width / first.height : 768 / 1386;
+  // Cadrage de chaque étape : celui de son plan (le même pour toutes ses images).
+  const frames = useMemo(() => {
+    if (!wide) return steps.map(() => FULL);
+    const byShot = new Map<number, Framing>();
+    return steps.map((_, i) => {
+      const shot = (timed[i] as Timed).shotStart;
+      let f = byShot.get(shot);
+      if (!f) {
+        f = framing(
+          steps.filter((_, j) => (timed[j] as Timed).shotStart === shot).map((s) => s.box),
+        );
+        byShot.set(shot, f);
+      }
+      return f;
+    });
+  }, [wide, steps, timed]);
 
   // Toutes les images décodées avant de jouer, à la taille où elles seront dessinées.
   useEffect(() => {
@@ -153,12 +210,16 @@ export function JudgementPlayer({
     setReady(false);
     setCard(false);
     const want = Math.ceil(size.h * (devicePixelRatio || 1) * 1.08);
-    const unique = [...new Map(refs.flatMap((r) => (r ? [[r.src, r] as const] : []))).values()];
+    const unique = new Map<string, { src: string; w: number; h: number; f: Framing }>();
+    refs.forEach((r, i) => {
+      const f = frames[i] ?? FULL;
+      if (r) unique.set(keyOf(r.src, f), { src: r.src, w: r.width ?? 768, h: r.height ?? 1386, f });
+    });
     const map = new Map<string, ImageBitmap>();
     Promise.all([
-      ...unique.map(async (r) => {
-        const bmp = await bitmapOf(r.src, Math.min(r.height ?? want, want));
-        if (bmp) map.set(r.src, bmp);
+      ...[...unique].map(async ([key, u]) => {
+        const bmp = await bitmapOf(u.src, u.w, u.h, u.f, want);
+        if (bmp) map.set(key, bmp);
       }),
       ...cardImages(seq).map((name) => {
         const src = assetRef(catalog, name)?.src;
@@ -173,7 +234,7 @@ export function JudgementPlayer({
       alive = false;
       for (const b of map.values()) b.close();
     };
-  }, [refs, seq, catalog, size.h, run]);
+  }, [refs, frames, seq, catalog, size.h, run]);
 
   useEffect(() => {
     const c = canvas.current;
@@ -182,7 +243,10 @@ export function JudgementPlayer({
     const dpr = devicePixelRatio || 1;
     c.width = Math.round(size.w * dpr);
     c.height = Math.round(size.h * dpr);
-    g.imageSmoothingQuality = 'high';
+    // « medium » : les plans cadrés sont agrandis (×1,2 à ×1,6) et, pour agrandir, « high »
+    // passe par un filtre bicubique coûteux : 3 à 4 sauts de 50 à 100 ms par séquence en
+    // 1920 × 1080, aucun en « medium » (mesuré le 11/12/2026, Chromium avec GPU).
+    g.imageSmoothingQuality = 'medium';
     const timers: number[] = [];
     let raf = 0;
     let shown = -1;
@@ -192,7 +256,15 @@ export function JudgementPlayer({
 
     const image = (i: number) => {
       const src = refs[i]?.src;
-      return src ? bitmaps.current.get(src) : undefined;
+      return src ? bitmaps.current.get(keyOf(src, frames[i] ?? FULL)) : undefined;
+    };
+    const [edgeL, edgeR] = edgeImages();
+    /** Côtés de l'image fondus dans le noir, quand elle ne touche pas les bords de l'écran. */
+    const fadeEdges = (b: { x: number; y: number; w: number; h: number }) => {
+      if (b.x <= 0) return;
+      const e = b.w * EDGE_FADE;
+      g.drawImage(edgeL, b.x - 1, b.y, e + 1, b.h);
+      g.drawImage(edgeR, b.x + b.w - e, b.y, e + 1, b.h);
     };
     const black = () => {
       g.fillStyle = '#000';
@@ -204,7 +276,11 @@ export function JudgementPlayer({
       const at = timed[i] as Timed;
       const bmp = image(i);
       if (!bmp) return;
-      const box = zoomed(fitFrame(c.width, c.height, ratio, 1, top * dpr), cameraZoom(t, at));
+      const f = frames[i] ?? FULL;
+      const base = wide
+        ? placeStrip(c.width, c.height, ratio, f)
+        : fitFrame(c.width, c.height, ratio, 1);
+      const box = zoomed(base, cameraZoom(t, at));
       // Dans un même plan, l'image précédente reste dessous : la suivante s'y fond.
       const prev = i > 0 && step.fadeIn === undefined ? image(i - 1) : undefined;
       const xfade = Math.min(XFADE_MS, step.ms * 0.6);
@@ -215,6 +291,7 @@ export function JudgementPlayer({
       }
       g.drawImage(bmp, box.x, box.y, box.w, box.h);
       g.globalAlpha = 1;
+      fadeEdges(box);
       // Sortie du noir (luminosité du jeu : de -16 à 0 en quelques trames).
       if (step.fadeIn) {
         const f = Math.min(1, (t - at.start) / step.fadeIn);
@@ -257,25 +334,10 @@ export function JudgementPlayer({
     // La taille est lue au départ : la séquence ne redémarre pas si la fenêtre change.
   }, [ready, run, steps, timed, seq, speed, lead]);
 
-  // Rideaux : ils entrent par les côtés pendant le fondu au noir, s'arrêtent sur les
-  // bords de l'image, puis s'ouvrent sur la carte.
-  const [entered, setEntered] = useState(false);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setEntered(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
-  const opening = (size.h - top) * ratio * (1 - CURTAIN_BITE);
-  const curtainPos = card || !entered ? POSITION.away : positionForOpening(size.w, size.h, opening);
-
   return (
     <div class="judgement" ref={wrap} aria-live="polite" data-sequence={first?.src}>
       <canvas ref={canvas} class="judgement__canvas" aria-hidden="true" />
       {card && <EndScene catalog={catalog} seq={seq} label={label} outcome={outcome} enter />}
-      {stage && (
-        <div class="judgement__curtains">
-          <Curtains position={curtainPos} moveFps={30} />
-        </div>
-      )}
     </div>
   );
 }

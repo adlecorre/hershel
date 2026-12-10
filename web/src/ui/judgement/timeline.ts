@@ -13,6 +13,8 @@ export interface Step {
   fadeIn?: number | undefined;
   /** Bruitage lancé avec l'image (rôle de `sounds`). */
   sound?: string | undefined;
+  /** Zone du personnage sur l'image, en fractions (cadrage en largeur). */
+  box?: readonly number[] | undefined;
   card?: boolean;
 }
 
@@ -32,6 +34,7 @@ export function timeline(seq: JudgementSequence, speed = 1): Step[] {
       ms: t(s.ms),
       fadeIn: s.fadeIn === undefined ? undefined : t(s.fadeIn),
       sound: s.sound,
+      box: s.box,
     })),
     { frame: seq.card, ms: 0, card: true },
   ];
