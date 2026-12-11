@@ -1,4 +1,4 @@
-import { expect, passIntro, test } from './fixtures.ts';
+import { curtainsUp, expect, passIntro, test } from './fixtures.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 
@@ -58,6 +58,8 @@ test.describe('avec les animations', () => {
     await expect(frame).toHaveClass(/stage-frame--closed/);
     await expect(frame).toHaveClass(/stage-frame--open/);
     await expect(page.getByRole('link', { name: /Paf le chien/ })).toBeVisible();
+    // Pendant l'ouverture, les rideaux arrêtent encore les clics ; ensuite plus.
+    await curtainsUp(page);
   });
 
   test('vers une énigme, le rideau tombe puis se retire ; il revient pour la liste', async ({
@@ -73,6 +75,7 @@ test.describe('avec les animations', () => {
     // Pas d'anneaux au clic pendant une énigme.
     await expect(page.locator('.tap-layer')).toHaveCount(0);
     await passIntro(page);
+    await curtainsUp(page);
     await page.getByRole('link', { name: /Quitter/ }).click();
     await expect(frame).toHaveClass(/stage-frame--open/);
     await expect(page.locator('.theatre')).not.toHaveClass(/theatre--bare/);
@@ -92,7 +95,8 @@ test.describe('avec les animations', () => {
           setTimeout(() => resolve(false), 3000);
         }),
     );
-    await page.mouse.click(300, 300);
+    // Au centre, loin des rideaux (un clic sur le tissu est arrêté).
+    await page.mouse.click(640, 400);
     expect(await seen).toBe(true);
     await expect(page.locator('.tap-effect')).toHaveCount(0);
   });

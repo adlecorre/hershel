@@ -82,3 +82,21 @@ test('liste : « Au hasard » ouvre une énigme de la liste affichée', async ({
   await expect(page.locator('.puzzle__number')).toBeVisible();
   expect(ids).toContain(new URL(page.url()).hash);
 });
+
+test('liste : une énigme cachée sous les rideaux ne s’ouvre pas', async ({ page }) => {
+  await page.goto('/#/enigmes');
+  const card = page.locator('.card[href="#/puzzle/24"]');
+  await expect(card).toBeVisible();
+  // On fait défiler jusqu'à ce que la carte passe sous le lambrequin (haut de l'écran).
+  const box = await card.boundingBox();
+  if (!box) throw new Error('carte absente');
+  await page.mouse.wheel(0, box.y - 10);
+  await expect.poll(async () => (await card.boundingBox())?.y ?? 0).toBeLessThan(20);
+  const under = await card.boundingBox();
+  if (!under) throw new Error('carte absente');
+  await page.mouse.click(under.x + under.width / 2, 15);
+  await expect(page).toHaveURL(/#\/enigmes$/);
+  // Hors des rideaux, la même carte s'ouvre.
+  await page.mouse.click(under.x + under.width / 2, under.y + under.height - 20);
+  await expect(page).toHaveURL(/#\/puzzle\/24$/);
+});
