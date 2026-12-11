@@ -39,11 +39,10 @@ export async function retry(page: import('@playwright/test').Page) {
 
 /**
  * Ouverture d'une énigme quand les animations sont permises : écran du numéro, puis
- * énoncé qui s'écrit. Deux touchers (tout l'énoncé, puis début) mènent au jeu.
+ * énoncé qui s'écrit ; un toucher lance l'énigme.
  */
 export async function passIntro(page: Page) {
   await page.getByRole('button', { name: 'Commencer', exact: true }).click();
-  await page.getByRole('button', { name: 'Afficher tout l’énoncé' }).click();
   await page.getByRole('button', { name: 'Commencer l’énigme', exact: true }).click();
   await expect(page.locator('.puzzle-intro')).toHaveCount(0);
 }

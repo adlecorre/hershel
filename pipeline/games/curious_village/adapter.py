@@ -15,6 +15,7 @@ from typing import Any
 from pipeline.common import cri, spr
 from pipeline.common.gds import Command, parse
 from pipeline.games.curious_village import card as card_parts
+from pipeline.games.curious_village import emblem
 from pipeline.games.curious_village import judgement as judge
 from pipeline.games.curious_village import numbering
 
@@ -178,6 +179,8 @@ UI: dict[str, str] = {
     "solvedMark": "ani/jiten_prize.png",
     # « TOUCHEZ! » (traduit) qui clignote pendant l'écriture de l'énoncé
     "touchPrompt": "ani/qend_touch.png",
+    # chapeau de Layton dans son cercle, découpé du fond des picarats (sans texte)
+    "emblem": "bg/picarat_bg_wifi.emblem.png",
 }
 
 
@@ -279,7 +282,11 @@ def background_of(pid: int, commands: list[Command], files: list[str]) -> str | 
 
 # Images dérivées d'une image du jeu : « x.word.png » vient de « x.png », transformée
 # avant l'encodage (docs/judgement.md).
-DERIVED = {".word.png": card_parts.word, ".skyline.png": card_parts.skyline}
+DERIVED = {
+    ".word.png": card_parts.word,
+    ".skyline.png": card_parts.skyline,
+    ".emblem.png": emblem.emblem,
+}
 
 
 def source_logical(logical: str) -> str:
@@ -297,7 +304,7 @@ def transform_of(logical: str):  # noqa: ANN201
     return None
 
 
-TRANSFORM_VERSION = card_parts.VERSION
+TRANSFORM_VERSION = f"{card_parts.VERSION}+{emblem.VERSION}"
 
 
 def crop_of(logical: str) -> tuple[int, int, int, int] | None:

@@ -7,6 +7,8 @@ import { revealTimes, shownAt, TYPE_SOUND_MS } from './typing.ts';
 export const INTRO_OUT_MS = 450;
 /** Puis le noir se lève sur l'énigme (même durée en CSS). */
 export const INTRO_REVEAL_MS = 550;
+/** La voix part un peu après l'arrivée de l'écran (demandé à l'écoute, 11/12/2026). */
+export const INTRO_VOICE_DELAY_MS = 400;
 
 interface Props {
   /** « 001 » : numéro affiché par le jeu. */
@@ -20,6 +22,8 @@ interface Props {
   max?: number | undefined;
   /** Silhouette du village (découpée de la carte du jugement), en masque. */
   sky?: string | undefined;
+  /** Chapeau de Layton du jeu (découpé du fond des picarats), en masque. */
+  emblem?: string | undefined;
   /** Le noir commence à se lever : l'énigme derrière peut commencer son énoncé. */
   onOpen: () => void;
   /** Le voile est parti. */
@@ -33,7 +37,7 @@ type Step = 'card' | 'out' | 'reveal';
  * noir avec la voix du jeu, numéro, titre et valeur ; un clic (ou Entrée) éteint l'écran,
  * puis le noir se lève sur l'énigme.
  */
-export function PuzzleIntro({ number, title, value, max, sky, onOpen, onGone }: Props) {
+export function PuzzleIntro({ number, title, value, max, sky, emblem, onOpen, onGone }: Props) {
   const [step, setStep] = useState<Step>('card');
   const timers = useRef<number[]>([]);
   const button = useRef<HTMLButtonElement>(null);
@@ -41,9 +45,9 @@ export function PuzzleIntro({ number, title, value, max, sky, onOpen, onGone }: 
   useEffect(() => {
     // Le jeu se tait pendant l'écran : seule la voix.
     music.duck(300);
-    music.play('intro');
-    button.current?.focus();
     const list = timers.current;
+    list.push(window.setTimeout(() => music.play('intro'), INTRO_VOICE_DELAY_MS));
+    button.current?.focus();
     return () => {
       for (const t of list) clearTimeout(t);
       music.unduck();
@@ -65,9 +69,15 @@ export function PuzzleIntro({ number, title, value, max, sky, onOpen, onGone }: 
 
   return (
     <div class={`puzzle-intro puzzle-intro--${step}`} onClick={leave}>
-      <div class="puzzle-intro__card" style={sky ? { '--intro-sky': `url("${sky}")` } : undefined}>
+      <div
+        class="puzzle-intro__card"
+        style={{
+          ...(sky ? { '--intro-sky': `url("${sky}")` } : {}),
+          ...(emblem ? { '--intro-emblem': `url("${emblem}")` } : {}),
+        }}
+      >
         {sky && <div class="puzzle-intro__sky" aria-hidden="true" />}
-        <HatEmblem />
+        {emblem && <div class="puzzle-intro__emblem" aria-hidden="true" />}
         <p class="puzzle-intro__label">Énigme</p>
         <p class="puzzle-intro__number">{number}</p>
         <h2 class="puzzle-intro__title">{title}</h2>
@@ -78,8 +88,10 @@ export function PuzzleIntro({ number, title, value, max, sky, onOpen, onGone }: 
           >
             <span class="puzzle-intro__score" aria-hidden="true">
               {value ?? max}
-              <span class="puzzle-intro__slash">/</span>
-              {max}
+              <span class="puzzle-intro__max">
+                <span class="puzzle-intro__slash">/</span>
+                {max}
+              </span>
             </span>
             <span class="puzzle-intro__unit" aria-hidden="true">
               picarats
@@ -95,38 +107,18 @@ export function PuzzleIntro({ number, title, value, max, sky, onOpen, onGone }: 
   );
 }
 
-/**
- * Chapeau de Layton dans un cercle, en filigrane : l'emblème du fond des picarats du jeu
- * (bg/picarat_bg.png), redessiné en vecteur, car sur l'image du jeu le texte le recouvre.
- */
-function HatEmblem() {
-  return (
-    <svg class="puzzle-intro__emblem" viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="9" />
-      <path
-        fill="currentColor"
-        d="M66 36 Q102 28 138 36 Q134 80 128 122 Q100 128 76 122 Q70 80 66 36 Z M40 134 Q48 118 76 120 Q100 126 128 120 Q156 114 166 124 Q160 146 122 150 Q100 152 80 150 Q46 148 40 134 Z"
-      />
-      <path class="puzzle-intro__band" d="M77 108 Q102 114 128 108" fill="none" stroke-width="6" />
-    </svg>
-  );
-}
-
 interface TypedProps {
   text: string;
   /** Pas encore commencé (écran d'ouverture) : rien d'écrit. */
   waiting: boolean;
   /** En cours d'écriture ; faux : le texte entier. */
   running: boolean;
-  onDone: () => void;
 }
 
 /** L'énoncé qui s'écrit sous les yeux du joueur, comme dans le jeu. */
-export function TypedText({ text, waiting, running, onDone }: TypedProps) {
+export function TypedText({ text, waiting, running }: TypedProps) {
   const times = useMemo(() => revealTimes(text), [text]);
   const [count, setCount] = useState(0);
-  const done = useRef(onDone);
-  done.current = onDone;
   useEffect(() => {
     if (!running) return;
     const start = performance.now();
@@ -142,8 +134,7 @@ export function TypedText({ text, waiting, running, onDone }: TypedProps) {
       }
       written = n;
       setCount(n);
-      if (n >= times.length) done.current();
-      else frame = requestAnimationFrame(tick);
+      if (n < times.length) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);

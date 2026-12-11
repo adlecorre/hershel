@@ -63,17 +63,15 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const [opening, setOpening] = useState<Opening>(() => (reducedMotion() ? null : 'card'));
   /** Écran du numéro encore là (il s'efface pendant que l'énoncé commence). */
   const [introOn, setIntroOn] = useState(opening === 'card');
-  const [typed, setTyped] = useState(false);
   const openPuzzle = useCallback(() => setOpening('reading'), []);
   const introGone = useCallback(() => setIntroOn(false), []);
-  const typingDone = useCallback(() => setTyped(true), []);
-  /** Toucher pendant l'écriture : l'énoncé entier ; ensuite : l'énigme commence. */
+  /**
+   * Un seul toucher, comme le jeu (qBaseObject::DoWaitTouch) : son bruitage, l'énoncé
+   * entier s'il s'écrivait encore, et l'énigme commence.
+   */
   const touch = () => {
-    // Bruitage du toucher qui lance l'énigme dans le jeu (qBaseObject::DoWaitTouch) ;
-    // le jeu n'a qu'un toucher : le site le joue aux deux.
     music.play('touch');
-    if (typed) setOpening(null);
-    else setTyped(true);
+    setOpening(null);
   };
   // Le clavier suit : Entrée ou Espace font comme le toucher.
   const touchRef = useRef<HTMLButtonElement>(null);
@@ -298,8 +296,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
                 <TypedText
                   text={text.question}
                   waiting={opening === 'card'}
-                  running={opening === 'reading' && !typed}
-                  onDone={typingDone}
+                  running={opening === 'reading'}
                 />
               </div>
             )}
@@ -466,7 +463,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
         <button
           type="button"
           class="puzzle-touch"
-          aria-label={typed ? 'Commencer l’énigme' : 'Afficher tout l’énoncé'}
+          aria-label="Commencer l’énigme"
           ref={touchRef}
           onClick={touch}
         />
@@ -479,6 +476,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
           value={puzzle.picarats?.[0]}
           max={puzzle.picarats?.[0]}
           sky={assetRef(catalog, judge?.correct.cardParts?.skyline)?.src}
+          emblem={assetRef(catalog, catalog.game.ui?.emblem)?.src}
           onOpen={openPuzzle}
           onGone={introGone}
         />

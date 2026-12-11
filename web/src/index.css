@@ -2270,6 +2270,11 @@ textarea {
   text-shadow: 0 2px 0 #7a5418;
 }
 
+/* La valeur maximale, plus petite que l'actuelle. */
+.puzzle-intro__max {
+  font-size: 0.5em;
+}
+
 .puzzle-intro__slash {
   margin: 0 0.08em;
   color: #b8954a;
@@ -2284,20 +2289,18 @@ textarea {
   color: #d9b45a;
 }
 
-/* Le chapeau de Layton en filigrane, derrière le texte. */
+/* Le chapeau de Layton du jeu en filigrane, derrière le texte. */
 .puzzle-intro__emblem {
   position: absolute;
   left: 50%;
   top: 42%;
-  width: min(78vh, 86vw);
-  height: auto;
+  width: min(54vh, 70vw);
+  aspect-ratio: 347 / 343;
   transform: translate(-50%, -50%);
-  color: rgb(233 199 107 / 9%);
+  background: rgb(233 199 107 / 10%);
+  mask: var(--intro-emblem) center / contain no-repeat;
+  -webkit-mask: var(--intro-emblem) center / contain no-repeat;
   pointer-events: none;
-}
-
-.puzzle-intro__band {
-  stroke: rgb(18 11 5 / 35%);
 }
 
 .puzzle-intro__card > :not(.puzzle-intro__emblem, .puzzle-intro__sky) {
