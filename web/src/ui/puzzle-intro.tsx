@@ -149,7 +149,7 @@ export function TypedText({ text, waiting, running }: TypedProps) {
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [running, times]);
-  return <RichText text={text} shown={waiting ? 0 : running ? count : undefined} />;
+  return <RichText text={text} initial shown={waiting ? 0 : running ? count : undefined} />;
 }
 
 interface TouchProps {

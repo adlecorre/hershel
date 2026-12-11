@@ -676,7 +676,7 @@ textarea {
 
 /* Initiale en relief : grande, à l'encre rouge, posée sur la première ligne (le texte
    suit sur la même ligne de base, rien ne s'enroule autour). */
-.puzzle__question::first-letter {
+.puzzle__question .rich-text__initial {
   margin-right: 0.03em;
   font-size: 2.2em;
   font-weight: 700;
