@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import type { AssetRef, SpriteSheet } from '../../core/data.ts';
 import { frameStyle } from '../../core/sprite.ts';
-import { percentBox } from '../stage.ts';
+import { percentBox, stageY } from '../stage.ts';
 import { history } from '../history.ts';
 import type { Mechanic, MechanicInstance } from '../types.ts';
 import { CELL, checkQueen, parseQueen, solveQueen, type Cell, type QueenDef } from './model.ts';
@@ -18,6 +18,12 @@ interface ViewProps {
 
 const COLS = 'abcdefgh';
 
+/**
+ * Casier à droite du plateau, où attendent les dames à poser (oChessboardObject::Draw) :
+ * deux colonnes, x = 562 + (i mod 2) × 58, y = 192 + ⌊i / 2⌋ × 56 (repère de l'écran).
+ */
+const spareAt = (i: number) => ({ x: 562 + (i % 2) * 58, y: stageY(192 + Math.floor(i / 2) * 56) });
+
 function QueenView({ def, placed, sheet, sprites, onToggle }: ViewProps) {
   const style = (anim: string) => {
     const frame = sprites?.frames[sprites.animations[anim]?.[0] ?? -1];
@@ -27,8 +33,20 @@ function QueenView({ def, placed, sheet, sprites, onToggle }: ViewProps) {
   };
   const cells: Cell[] = [];
   for (let r = 0; r < def.n; r++) for (let c = 0; c < def.n; c++) cells.push([c, r]);
+  const spares = Math.max(0, def.count - placed.length);
   return (
     <div class="queen" role="grid" aria-label={`Échiquier ${def.n} × ${def.n}`}>
+      {Array.from({ length: spares }, (_, i) => {
+        const at = spareAt(i);
+        return (
+          <span
+            key={`spare-${i}`}
+            class="queen__spare"
+            aria-hidden="true"
+            style={{ ...percentBox(at.x, at.y, CELL, CELL), ...style('q1') }}
+          />
+        );
+      })}
       {cells.map(([c, r]) => {
         const fixed = def.fixed.some((f) => f[0] === c && f[1] === r);
         const mine = placed.some((p) => p[0] === c && p[1] === r);
