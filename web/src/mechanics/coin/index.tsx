@@ -159,6 +159,7 @@ export const mechanic: Mechanic = {
     };
 
     const draw = () => {
+      ctx.setRetryEnabled(past.size > 0);
       render(
         <CoinView
           def={def}

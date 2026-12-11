@@ -64,6 +64,7 @@ export const mechanic: Mechanic = {
     const past = history<Cell[]>();
 
     const draw = () => {
+      ctx.setRetryEnabled(past.size > 0);
       render(
         <QueenView
           def={def}

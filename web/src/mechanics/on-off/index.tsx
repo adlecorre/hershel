@@ -61,7 +61,8 @@ export const mechanic: Mechanic = {
       if (src) new Image().src = src;
     }
 
-    const draw = () =>
+    const draw = () => {
+      ctx.setRetryEnabled(state.size > 0);
       render(
         <OnOffView
           switches={switches}
@@ -74,6 +75,7 @@ export const mechanic: Mechanic = {
         />,
         stage,
       );
+    };
     draw();
 
     return {

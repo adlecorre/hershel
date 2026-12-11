@@ -246,6 +246,7 @@ export const mechanic: Mechanic = {
     };
 
     const draw = () => {
+      ctx.setRetryEnabled(past.size > 0);
       const remaining = Math.max(0, def.moves - movedCount(def, poses));
       const digitFrame = digits?.frames[digits.animations[String(remaining)]?.[0] ?? -1];
       render(

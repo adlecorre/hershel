@@ -235,6 +235,8 @@ export const mechanic: Mechanic = {
       label: ctx.asset(LABEL),
     };
     let state = startState(def);
+    /** État de départ, pour griser Annuler tant que rien n'a bougé. */
+    const START = JSON.stringify(state);
     let selected: number | null = null;
     let drag: {
       weight: number;
@@ -269,6 +271,7 @@ export const mechanic: Mechanic = {
     };
 
     const draw = () => {
+      ctx.setRetryEnabled(JSON.stringify(state) !== START);
       render(
         <ScaleView
           def={def}

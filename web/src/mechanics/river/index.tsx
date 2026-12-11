@@ -185,6 +185,8 @@ export const mechanic: Mechanic = {
     const art: Art = { asset: ctx.asset, sprite: ctx.sprite };
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let state = startState(def);
+    /** État de départ, pour griser Annuler tant que rien n'a bougé. */
+    const START = JSON.stringify(state);
     let seats = new Map<number, number>();
     let phase: Phase = 'play';
     let eaten: number[] = [];
@@ -280,6 +282,7 @@ export const mechanic: Mechanic = {
     };
 
     const draw = () => {
+      ctx.setRetryEnabled(JSON.stringify(state) !== START);
       render(
         <RiverView
           def={def}

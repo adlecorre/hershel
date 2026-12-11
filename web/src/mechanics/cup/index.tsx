@@ -140,6 +140,7 @@ export const mechanic: Mechanic = {
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const draw = () => {
+      ctx.setRetryEnabled(history.length > 0);
       render(
         <CupView
           def={def}

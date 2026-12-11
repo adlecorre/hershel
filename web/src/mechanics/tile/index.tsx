@@ -178,7 +178,8 @@ export const mechanic: Mechanic = {
       selected = def.inPlace || target !== null ? null : tile;
     };
 
-    const draw = () =>
+    const draw = () => {
+      ctx.setRetryEnabled(past.size > 0);
       render(
         <TileView
           def={def}
@@ -235,6 +236,7 @@ export const mechanic: Mechanic = {
         />,
         stage,
       );
+    };
     draw();
 
     return {

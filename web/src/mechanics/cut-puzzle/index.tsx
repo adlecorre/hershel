@@ -211,6 +211,7 @@ export const mechanic: Mechanic = {
     };
 
     const draw = () => {
+      ctx.setRetryEnabled(state.lines.length > 0);
       render(
         <CutView def={def} pins={pins} state={state} onDown={onDown} onMove={onMove} onUp={onUp} />,
         stage,

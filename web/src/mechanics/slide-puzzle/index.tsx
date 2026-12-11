@@ -223,6 +223,7 @@ export const mechanic: Mechanic = {
     };
 
     const draw = () => {
+      ctx.setRetryEnabled(history.length > 0);
       const starts = startOf();
       render(
         <SlideView

@@ -68,6 +68,7 @@ export const mechanic: Mechanic = {
     };
 
     const draw = () => {
+      ctx.setRetryEnabled(loop.length > 0);
       render(
         <TraceView
           def={def}

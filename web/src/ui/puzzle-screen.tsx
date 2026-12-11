@@ -99,6 +99,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
   /** La mécanique montée sait-elle afficher sa bonne réponse (mode débug) ? */
   const [solvable, setSolvable] = useState(false);
   const [canUndo, setCanUndo] = useState(false);
+  const [retryEnabled, setRetryEnabled] = useState(true);
 
   // Notes (mémo) : ouvertes, elles recouvrent le plateau ; valider les referme.
   const [memoOpen, setMemoOpen] = useState(false);
@@ -194,6 +195,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
   useLayoutEffect(() => {
     if (mech.status !== 'ready' || !puzzle || !stageRef.current || !panelRef.current) return;
     let instance: MechanicInstance;
+    setRetryEnabled(true);
     try {
       instance = mech.mechanic.mount(
         { stage: stageRef.current, panel: panelRef.current },
@@ -202,6 +204,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
           asset: (name) => assetRef(catalog, name),
           sprite: (name) => spriteSheet(catalog, name),
           submit,
+          setRetryEnabled,
         },
       );
     } catch (error) {
@@ -450,10 +453,11 @@ export function PuzzleScreen({ catalog, id }: Props) {
               {mech.status === 'ready' && mech.mechanic.resettable !== false && (
                 <CommandButton
                   catalog={catalog}
-                  sheet="buttons"
-                  anim="modosu"
+                  sheet="puzzleCommands"
+                  anim={retryEnabled ? 'retry' : 'retry_gray'}
                   sound="back"
                   label={canUndo ? 'Annuler le dernier coup' : 'Annuler : recommencer l’énigme'}
+                  disabled={!retryEnabled}
                   onClick={undo}
                 />
               )}
