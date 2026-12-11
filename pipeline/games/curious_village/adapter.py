@@ -15,10 +15,9 @@ from typing import Any
 from pipeline.common import cri, spr
 from pipeline.common.gds import Command, parse
 from pipeline.games.curious_village import card as card_parts
-from pipeline.games.curious_village import corrections
-from pipeline.games.curious_village import emblem
+from pipeline.games.curious_village import corrections, emblem, numbering
 from pipeline.games.curious_village import judgement as judge
-from pipeline.games.curious_village import numbering
+from pipeline.games.curious_village import thumbnail as thumb_parts
 
 GAME_ID = "curious-village"
 GAME_TITLE = "Professeur Layton et l'Étrange Village HD"
@@ -157,6 +156,9 @@ SOUNDS: dict[str, str] = {
     "type": "SE_041",
     # Toucher qui lance l'énigme : qBaseObject::DoWaitTouch (PlaySound(13)).
     "touch": "SE_013",
+    # Geste refusé (pièce de trop, radeau vide…) : le jeu n'a pas de son dédié repéré ;
+    # le portage prend le son court de Quitter (**hypothèse**, docs/audio.md).
+    "refuse": "SE_003",
 }
 
 # Assets d'interface par rôle (écran titre du jeu) : boutons « Débuter » et « Continuer »
@@ -184,6 +186,10 @@ UI: dict[str, str] = {
     "emblem": "bg/picarat_bg_wifi.emblem.png",
     # cadre de réponse de « Inscrire la réponse » (1 à 8 cases, plume), posé sur le plateau
     "answerFrame": "ani/nazo_input_frame.png",
+    # tableaux de l'écran des indices (un par onglet, encoche à sa place), 768×626
+    "hintBoard1": "bg/hint_1.png",
+    "hintBoard2": "bg/hint_2.png",
+    "hintBoard3": "bg/hint_3.png",
 }
 
 
@@ -289,6 +295,7 @@ DERIVED = {
     ".word.png": card_parts.word,
     ".skyline.png": card_parts.skyline,
     ".emblem.png": emblem.emblem,
+    ".thumb.png": thumb_parts.thumbnail,
 }
 
 
@@ -307,7 +314,7 @@ def transform_of(logical: str):  # noqa: ANN201
     return None
 
 
-TRANSFORM_VERSION = f"{card_parts.VERSION}+{emblem.VERSION}"
+TRANSFORM_VERSION = f"{card_parts.VERSION}+{emblem.VERSION}+{thumb_parts.VERSION}"
 
 
 def crop_of(logical: str) -> tuple[int, int, int, int] | None:
@@ -384,6 +391,11 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         if apk.common(thumbnail):
             assets["thumbnail"] = thumbnail
             all_files.add(thumbnail)
+        elif background := assets.get("background"):
+            # Pas d'illustration d'index (163) : vignette tirée du fond de l'énigme.
+            derived = background.removesuffix(".png") + ".thumb.png"
+            assets["thumbnail"] = derived
+            all_files.add(derived)
         puzzles.append(
             {
                 "id": pid,

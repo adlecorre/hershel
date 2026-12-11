@@ -72,9 +72,11 @@ def test_pieces_9_fond_du_moteur(data: Extraction) -> None:
 
 
 def test_vignettes_de_l_index(data: Extraction) -> None:
-    # 162 illustrations « jiten » : toutes les énigmes sauf la 163, qui n'en a pas.
+    # 162 illustrations « jiten » ; la 163 n'en a pas : vignette tirée de son fond.
     with_thumb = [p["id"] for p in data.game["puzzles"] if "thumbnail" in p["assets"]]
-    assert len(with_thumb) == 162 and 163 not in with_thumb
+    assert len(with_thumb) == 163
+    assert puzzle(data, 163)["assets"]["thumbnail"] == "bg/q163_bg.thumb.png"
+    assert "bg/q163_bg.thumb.png" in data.game["files"]
     p2 = puzzle(data, 2)["assets"]
     assert p2["thumbnail"] == "bg/jiten_q2.png"
     assert p2["thumbnail"] not in p2["files"]

@@ -52,7 +52,9 @@ def emblem(png: bytes) -> bytes:
     mask = Image.new("L", crop.size)
     mask.putdata(
         [
-            _alpha(p) if (i % crop.width + 0.5 - mx) ** 2 + (i // crop.width + 0.5 - my) ** 2 <= r**2 else 0
+            _alpha(p)
+            if (i % crop.width + 0.5 - mx) ** 2 + (i // crop.width + 0.5 - my) ** 2 <= r**2
+            else 0
             for i, p in enumerate(crop.getdata())
         ]
     )
