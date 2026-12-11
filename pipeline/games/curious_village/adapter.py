@@ -15,6 +15,7 @@ from typing import Any
 from pipeline.common import cri, spr
 from pipeline.common.gds import Command, parse
 from pipeline.games.curious_village import card as card_parts
+from pipeline.games.curious_village import corrections
 from pipeline.games.curious_village import emblem
 from pipeline.games.curious_village import judgement as judge
 from pipeline.games.curious_village import numbering
@@ -541,6 +542,19 @@ def _sprite_sheet(sprite: spr.Sprite) -> dict[str, Any]:
     }
 
 
+def correct_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    """Coquilles de la traduction française corrigées (voir corrections.py)."""
+    out: dict[str, Any] = {}
+    for key, value in entry.items():
+        if isinstance(value, str):
+            out[key] = corrections.correct(value)[0]
+        elif isinstance(value, list):
+            out[key] = [corrections.correct(v)[0] if isinstance(v, str) else v for v in value]
+        else:
+            out[key] = value
+    return out
+
+
 def _lang_data(
     apk: Apk, lang: str, ids: list[int], files: list[str], copies: dict[str, str]
 ) -> dict[str, Any]:
@@ -568,6 +582,8 @@ def _lang_data(
             entry[key] = apk.text(f"{q}{prefix}_{pid}.txt") or ""
         hints = [apk.text(f"{q}h_{pid}_{k}.txt") for k in (1, 2, 3)]
         entry["hints"] = [h for h in hints if h]
+        if lang == "fr":
+            entry = correct_entry(entry)
         texts[str(pid)] = entry
 
     file_map: dict[str, dict[str, Any]] = {}
