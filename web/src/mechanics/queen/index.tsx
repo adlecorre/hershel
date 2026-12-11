@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import type { AssetRef, SpriteSheet } from '../../core/data.ts';
 import { frameStyle } from '../../core/sprite.ts';
-import { percentBox, stageY } from '../stage.ts';
+import { percentBox } from '../stage.ts';
 import { history } from '../history.ts';
 import type { Mechanic, MechanicInstance } from '../types.ts';
 import { CELL, checkQueen, parseQueen, solveQueen, type Cell, type QueenDef } from './model.ts';
@@ -20,9 +20,11 @@ const COLS = 'abcdefgh';
 
 /**
  * Casier à droite du plateau, où attendent les dames à poser (oChessboardObject::Draw) :
- * deux colonnes, x = 562 + (i mod 2) × 58, y = 192 + ⌊i / 2⌋ × 56 (repère de l'écran).
+ * deux colonnes, x = 562 + (i mod 2) × 58, y = 192 + ⌊i / 2⌋ × 56. Repère de l'image,
+ * sans le décalage de 17 px des paramètres : vérifié sur le fond, chaque dame tombe au
+ * milieu de sa case (cases de 58 × 56).
  */
-const spareAt = (i: number) => ({ x: 562 + (i % 2) * 58, y: stageY(192 + Math.floor(i / 2) * 56) });
+const spareAt = (i: number) => ({ x: 562 + (i % 2) * 58, y: 192 + Math.floor(i / 2) * 56 });
 
 function QueenView({ def, placed, sheet, sprites, onToggle }: ViewProps) {
   const style = (anim: string) => {
