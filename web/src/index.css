@@ -908,21 +908,21 @@ textarea {
   position: absolute;
   inset: 0;
   z-index: 7;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 3%;
-  padding: 4%;
-  background: rgb(40 22 10 / 0.82);
+  overflow: hidden;
+  background: rgb(40 22 10 / 0.6);
   font-size: clamp(0.95rem, 2.5cqw, 1.25rem);
 }
 
-.hints-sheet__tabs {
-  display: flex;
-  gap: 2%;
+/* Tableau du jeu (bg/hint_N) et boutons posés aux coordonnées du jeu (hints.tsx). */
+.hints-sheet__board,
+.hints-sheet__slot,
+.hints-sheet__body {
+  position: absolute;
 }
 
-.hints-sheet__tab {
-  width: 24%;
+.hints-sheet__board {
+  max-width: none;
+  pointer-events: none;
 }
 
 .hints-sheet__tab.is-current {
@@ -932,20 +932,19 @@ textarea {
 .hints-sheet__body {
   overflow: auto;
   margin: 0;
+  color: var(--ink);
+  line-height: 1.45;
 }
 
 .hints-sheet__title {
   margin: 0 0 0.5rem;
+  font-family: var(--font-title);
 }
 
 .hints-sheet__locked {
+  margin: 0;
   color: var(--ink-soft);
   font-style: italic;
-}
-
-.hints-sheet__close {
-  justify-self: end;
-  width: 22%;
 }
 
 /* Draw Input2 */
