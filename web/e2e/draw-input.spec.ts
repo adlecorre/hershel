@@ -46,3 +46,21 @@ test('une mécanique absente affiche « bientôt jouable »', async ({ page }) =
   await expect(page.getByText(/Bientôt jouable/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Valider' })).toHaveCount(0);
 });
+
+test('le cadre de réponse du jeu, sur le plateau, à la place prévue ; frappe sans clic', async ({
+  page,
+}) => {
+  await page.goto('/#/puzzle/2');
+  const frame = page.locator('.draw-input__frame');
+  // Préréglage -1 : en haut à gauche (80, 50 dans la scène 768×568).
+  await expect(frame).toHaveCSS('background-image', /nazo_input_frame/);
+  const stage = await page.locator('.stage').boundingBox();
+  const box = await frame.boundingBox();
+  if (!stage || !box) throw new Error('cadre absent');
+  expect((box.x - stage.x) / stage.width).toBeCloseTo(80 / 768, 1);
+  // Plus de bandeau sous le plateau.
+  await expect(page.locator('.puzzle__panel')).toBeEmpty();
+  await page.keyboard.type('59');
+  await expect(page.locator('.draw-input__slot').nth(0)).toHaveText('5');
+  await expect(page.locator('.draw-input__slot').nth(1)).toHaveText('9');
+});

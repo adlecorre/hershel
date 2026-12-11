@@ -392,6 +392,18 @@ export function PuzzleScreen({ catalog, id }: Props) {
               }}
             />
           )}
+          {/* Écran INCORRECT : Réessayer d'abord, Quitter ensuite (demandé le 11/12/2026). */}
+          {phase === 'fail' && (
+            <CommandButton
+              catalog={catalog}
+              sheet="puzzleCommands"
+              anim="retry"
+              sound="retry"
+              label="Réessayer"
+              class="command--submit"
+              onClick={retry}
+            />
+          )}
           {/* Le bouton Quitter du jeu a un visage triste : après une réussite, un retour à
               la liste dans le style de « Énigme suivante ». */}
           {phase === 'correct' ? (
@@ -446,17 +458,6 @@ export function PuzzleScreen({ catalog, id }: Props) {
                 onClick={submit}
               />
             </>
-          )}
-          {phase === 'fail' && (
-            <CommandButton
-              catalog={catalog}
-              sheet="puzzleCommands"
-              anim="retry"
-              sound="retry"
-              label="Réessayer"
-              class="command--submit"
-              onClick={retry}
-            />
           )}
           {phase === 'correct' && nextId !== undefined && (
             <a class="command command--next" href={hrefFor.puzzle(nextId)}>

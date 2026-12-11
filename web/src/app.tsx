@@ -109,6 +109,17 @@ export function App() {
   useEffect(() => {
     music.want(shown.name === 'puzzle' ? 'puzzle' : 'menu');
   }, [shown]);
+  // Comme dans un jeu : pas de menu du clic droit (sauf dans les champs de saisie, pour
+  // coller une réponse).
+  useEffect(() => {
+    const block = (e: MouseEvent) => {
+      const t = e.target;
+      if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement) return;
+      e.preventDefault();
+    };
+    document.addEventListener('contextmenu', block);
+    return () => document.removeEventListener('contextmenu', block);
+  }, []);
   // Le premier geste du visiteur, où qu'il soit, autorise le son.
   useEffect(() => {
     const unlock = () => music.unlock();

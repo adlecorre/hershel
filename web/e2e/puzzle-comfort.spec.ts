@@ -83,3 +83,15 @@ test('ni surlignage du texte, ni infobulle au survol des boutons', async ({ page
   expect(await page.locator('body').evaluate((b) => getComputedStyle(b).userSelect)).toBe('none');
   await expect(page.locator('[title]')).toHaveCount(0);
 });
+
+test('pas de menu du clic droit, sauf dans un champ de saisie', async ({ page }) => {
+  await page.goto('/#/puzzle/2');
+  const prevented = (selector: string) =>
+    page.locator(selector).evaluate((el) => {
+      const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      el.dispatchEvent(e);
+      return e.defaultPrevented;
+    });
+  expect(await prevented('.stage__image')).toBe(true);
+  expect(await prevented('.draw-input__field')).toBe(false);
+});

@@ -4,7 +4,7 @@ import { paramsOf, type Puzzle } from '../../core/data.ts';
  * Draw Input2 : le joueur écrit une réponse dans un ou plusieurs champs.
  * Opcodes (voir docs/mechanics/draw-input2.md) :
  * - 168 [mode, nbChamps] : mode 0 = chiffres, 1 = lettres ;
- * - 250 [index, x, y, longueur] : champ ; x < 0 = position par défaut (hypothèse) ;
+ * - 250 [index, x, y, longueur] : champ ; x < 0 = position prédéfinie (table du jeu) ;
  * - 251 [index, réponse] : réponse attendue du champ.
  */
 export const OP_MODE = 168;
@@ -17,6 +17,8 @@ export interface Field {
   index: number;
   /** Position dans la scène 768×568, si elle est donnée explicitement. */
   position?: { x: number; y: number };
+  /** Position prédéfinie du jeu (x de -1 à -5), sinon absente. */
+  preset?: number;
   /** Nombre maximal de caractères. */
   length: number;
   answer: string;
@@ -47,7 +49,7 @@ export function parseDrawInput(puzzle: Puzzle): DrawInputDef {
     const y = num(args[2]);
     fields.push({
       index,
-      ...(x >= 0 ? { position: { x, y } } : {}),
+      ...(x >= 0 ? { position: { x, y } } : { preset: x }),
       length: Math.max(num(args[3], 1), answer.length),
       answer,
     });
@@ -81,4 +83,41 @@ export function checkAnswers(def: DrawInputDef, values: readonly string[]): bool
   if (def.fields.length === 0) return false;
   if (def.fields.some((_, i) => normalize(values[i] ?? '') === '')) return null;
   return def.fields.every((f, i) => sameAnswer(def.mode, values[i] ?? '', f.answer));
+}
+
+/**
+ * Cadre de réponse du jeu (ani/nazo_input_frame) : une variante par nombre de cases
+ * (animations « 1 », « 2 », « 3 », « 4 », « 6 », « 8 »), la plus petite qui suffit.
+ */
+export const FRAME_SIZES = [1, 2, 3, 4, 6, 8] as const;
+export const frameVariant = (length: number): number => FRAME_SIZES.find((n) => n >= length) ?? 8;
+
+/** Zone blanche du cadre : 36 px depuis la gauche, cases de 32 px, de y 14 à 57 (sur 74). */
+export const FRAME_HEIGHT = 74;
+export const SLOT = { left: 36, width: 32, top: 14, bottom: 57 } as const;
+export const frameWidth = (variant: number) => SLOT.left + variant * SLOT.width + 52;
+
+/**
+ * Positions prédéfinies, lues dans libll1.so (qDrawInput2Object::SetAnswerBox, table à
+ * 0xf8934) : x, y dans la scène, et ancrage (0 : bord gauche du cadre en x, 1 : bord
+ * droit, 2 : centre). -1 en haut à gauche, -2 en haut à droite, -3 en bas à gauche,
+ * -4 en bas à droite, -5 au centre.
+ */
+const PRESETS: Record<number, [number, number, 0 | 1 | 2]> = {
+  [-1]: [80, 50, 0],
+  [-2]: [688, 50, 1],
+  [-3]: [80, 378, 0],
+  [-4]: [688, 378, 1],
+  [-5]: [384, 240, 2],
+};
+
+/** Rectangle du cadre dans la scène 768×568. Position explicite : y remonté de 16 px (jeu). */
+export function frameBox(field: Field): { x: number; y: number; width: number; height: number } {
+  const width = frameWidth(frameVariant(field.length));
+  if (field.position) {
+    return { x: field.position.x, y: field.position.y - 16, width, height: FRAME_HEIGHT };
+  }
+  const [px, py, anchor] = PRESETS[field.preset ?? -2] ?? (PRESETS[-2] as [number, number, 0]);
+  const x = anchor === 1 ? px - width : anchor === 2 ? px - width / 2 : px;
+  return { x, y: py, width, height: FRAME_HEIGHT };
 }

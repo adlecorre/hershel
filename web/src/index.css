@@ -122,11 +122,6 @@ textarea {
 }
 
 .button:focus-visible,
-.draw-input__field:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
-}
-
 /* Icônes Font Awesome en ligne : taille et couleur du texte */
 .icon {
   width: 1em;
@@ -966,31 +961,67 @@ textarea {
 }
 
 /* Draw Input2 */
+/* Inscrire la réponse : le cadre du jeu posé sur le plateau (place donnée par le jeu). */
 .draw-input {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.draw-input__label {
-  font-weight: bold;
+.draw-input__frame {
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: auto;
 }
 
-.draw-input__fields {
-  display: flex;
-  gap: 0.5rem;
+/* Sans l'image du jeu : un cadre simple aux mêmes dimensions. */
+.draw-input__frame--plain {
+  background: #e9a21c;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
 }
 
+.draw-input__slots,
 .draw-input__field {
-  font: inherit;
-  font-size: 1.6rem;
-  text-align: center;
-  padding: 0.2rem 0.4rem;
-  border: 2px solid var(--ink-soft);
-  border-radius: 6px;
-  background: #fff;
+  position: absolute;
+}
+
+.draw-input__slots {
+  display: flex;
+}
+
+/* Un caractère centré par case (32 px du jeu), au-dessus du trait. */
+.draw-input__slot {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-bottom: 0.4cqw;
+  font-size: 4.6cqw;
+  font-weight: 700;
+  line-height: 1;
   color: var(--ink);
+}
+
+/* Le champ reçoit la frappe mais ne se voit pas : les cases affichent le texte. */
+.draw-input__field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 4.6cqw;
+  cursor: var(--cursor-hand);
+}
+
+.draw-input__field:focus {
+  outline: none;
+}
+
+/* Champ actif : un liseré autour des cases. */
+.draw-input__frame:focus-within .draw-input__slots {
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px rgb(59 42 26 / 35%);
 }
 
 /* Free Button : zones cliquables posées sur les lettres du fond */

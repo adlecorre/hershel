@@ -181,6 +181,8 @@ UI: dict[str, str] = {
     "touchPrompt": "ani/qend_touch.png",
     # chapeau de Layton dans son cercle, découpé du fond des picarats (sans texte)
     "emblem": "bg/picarat_bg_wifi.emblem.png",
+    # cadre de réponse de « Inscrire la réponse » (1 à 8 cases, plume), posé sur le plateau
+    "answerFrame": "ani/nazo_input_frame.png",
 }
 
 
