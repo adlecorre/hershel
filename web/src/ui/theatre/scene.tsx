@@ -111,7 +111,7 @@ export function Scene({
   const poster = catalog && assetRef(catalog, catalog.game.ui?.poster);
   const hat = catalog && assetRef(catalog, catalog.game.ui?.hat);
   // Abonné à la progression : le panneau et Continuer suivent la dernière énigme ouverte.
-  useSolved(catalog?.game.game.id ?? '');
+  const solved = useSolved(catalog?.game.game.id ?? '');
   const lastId = catalog && journal(catalog.game.game.id).last;
   const last = catalog?.game.puzzles.find((p) => p.id === lastId);
   const set = (name: Shot) => ({
@@ -158,45 +158,50 @@ export function Scene({
         </section>
 
         <section {...set('games')} aria-label="Choix du jeu">
-          <h2 class="set__title">Choisissez une aventure</h2>
-          <ul class="games">
-            {GAMES.map((g, i) => (
-              <li key={g.id}>
-                <Hanging class="hang--card" sway={i + 3}>
-                  {g.playable ? (
-                    <a
-                      class="game-card"
-                      href={hrefFor.list()}
-                      onMouseEnter={() => onHover(g.id)}
-                      onMouseLeave={() => onHover(null)}
-                      onFocus={() => onHover(g.id)}
-                      onBlur={() => onHover(null)}
-                    >
-                      {poster && (
-                        <img class="game-card__poster" src={poster.src} alt="" loading="lazy" />
-                      )}
-                      {logo ? (
-                        // Recadré au-dessus du badge « HD pour mobile » (lignes 197 et suivantes).
-                        <span class="game-card__logo">
-                          <img src={logo.src} alt={g.title} />
-                        </span>
-                      ) : (
-                        <span class="game-card__name">{g.title}</span>
-                      )}
-                      <span class="game-card__meta">
-                        {catalog?.game.puzzles.length ?? ''} énigmes
-                      </span>
-                    </a>
-                  ) : (
-                    <div class="game-card game-card--soon" aria-disabled="true">
-                      <span class="game-card__name">{g.title}</span>
-                      <span class="game-card__tape">En travaux</span>
-                    </div>
+          <h2 class="set__title set__title--script">Choisissez une aventure</h2>
+          {/* Les affiches flottent, sans fil (comme le logo). Le jeu 1 en grand ; les deux
+              autres, annoncés, à côté. */}
+          <div class="games">
+            {GAMES.filter((g) => g.playable).map((g) => (
+              <div key={g.id} class="games__main float" style={{ '--sway-seed': 3 }}>
+                <a
+                  class="game-card"
+                  href={hrefFor.list()}
+                  onMouseEnter={() => onHover(g.id)}
+                  onMouseLeave={() => onHover(null)}
+                  onFocus={() => onHover(g.id)}
+                  onBlur={() => onHover(null)}
+                >
+                  {poster && (
+                    <img class="game-card__poster" src={poster.src} alt="" loading="lazy" />
                   )}
-                </Hanging>
-              </li>
+                  {logo ? (
+                    // Recadré au-dessus du badge « HD pour mobile » (lignes 197 et suivantes).
+                    <span class="game-card__logo">
+                      <img src={logo.src} alt={g.title} />
+                    </span>
+                  ) : (
+                    <span class="game-card__name">{g.title}</span>
+                  )}
+                  {catalog && (
+                    <span class="game-card__meta">
+                      {solved.size} / {catalog.game.puzzles.length} énigmes résolues
+                    </span>
+                  )}
+                </a>
+              </div>
             ))}
-          </ul>
+            <ul class="games__soon">
+              {GAMES.filter((g) => !g.playable).map((g, i) => (
+                <li key={g.id} class="float" style={{ '--sway-seed': i + 4 }}>
+                  <div class="game-card game-card--soon" aria-disabled="true">
+                    <span class="game-card__soon">Bientôt</span>
+                    <span class="game-card__name">{g.title}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
           <div class="set__back">
             <PuppetButton href={hrefFor.home()} sway={6}>
               ← Retour

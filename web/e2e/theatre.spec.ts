@@ -10,7 +10,7 @@ test('accueil : Jouer mène au choix du jeu, puis à la liste ; Crédits et reto
   await page.getByRole('link', { name: 'Jouer' }).click();
   await expect(page).toHaveURL(/#\/jeux$/);
   // Les jeux 2 et 3 sont annoncés, pas jouables.
-  await expect(page.getByText('En travaux')).toHaveCount(2);
+  await expect(page.getByText('Bientôt', { exact: true })).toHaveCount(2);
   await page.getByRole('link', { name: /Étrange Village/ }).click();
   await expect(page).toHaveURL(/#\/enigmes$/);
   await expect(page.getByRole('link', { name: /Paf le chien/ })).toBeVisible();
