@@ -79,6 +79,7 @@ export const mechanic: Mechanic = {
               message = '';
             } else if (placed.length >= def.count) {
               message = `Toutes les dames sont posées : retirez-en une d'abord.`;
+              ctx.refuse();
             } else {
               past.push(placed);
               placed = [...placed, [c, r]];

@@ -15,6 +15,8 @@ export interface MechanicContext {
    * bouton actif.
    */
   setRetryEnabled: (enabled: boolean) => void;
+  /** Geste refusé (pièce de trop, radeau vide…) : bruitage seul, rien d'écrit à l'écran. */
+  refuse: () => void;
 }
 
 /** Zones où une mécanique peut dessiner. */

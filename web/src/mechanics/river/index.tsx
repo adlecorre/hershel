@@ -222,6 +222,7 @@ export const mechanic: Mechanic = {
       const next = toggle(def, state, i);
       if (next === state) {
         message = 'Le radeau n’est pas de ce côté, ou il est plein.';
+        ctx.refuse();
       } else {
         if (next.where[i] === 'raft') {
           const taken = new Set(seats.values());
@@ -243,6 +244,7 @@ export const mechanic: Mechanic = {
           def.driver === 'man'
             ? 'Seul le passeur peut mener le radeau.'
             : 'Le radeau ne part pas à vide.';
+        ctx.refuse();
         draw();
         return;
       }

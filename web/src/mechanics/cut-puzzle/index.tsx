@@ -163,6 +163,7 @@ export const mechanic: Mechanic = {
       if (canDraw(def, state.lines, line)) {
         update({ lines: [...state.lines, line], start: null, cursor: null, message: '' });
       } else {
+        ctx.refuse();
         const max = def.maxLines;
         const full = max !== null && state.lines.length >= max;
         update({

@@ -205,6 +205,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
           sprite: (name) => spriteSheet(catalog, name),
           submit,
           setRetryEnabled,
+          refuse: () => music.play('refuse'),
         },
       );
     } catch (error) {

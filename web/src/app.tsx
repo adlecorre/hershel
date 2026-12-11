@@ -103,6 +103,7 @@ export function App() {
         'intro',
         'type',
         'touch',
+        'refuse',
       ]);
     }
   }, [catalog]);

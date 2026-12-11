@@ -2,7 +2,7 @@ import { expect, test } from './fixtures.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 
-test('liste : une vignette par énigme, une icône à défaut', async ({ page }) => {
+test('liste : une vignette par énigme, la 163 tirée de son fond', async ({ page }) => {
   await page.goto('/#/enigmes');
   const thumb = (id: number) => page.locator(`.card[href="#/puzzle/${id}"] .card__thumb`);
   await expect(thumb(2).locator('img')).toHaveAttribute('loading', 'lazy');
@@ -12,9 +12,9 @@ test('liste : une vignette par énigme, une icône à défaut', async ({ page })
       .locator('img')
       .evaluate((i: HTMLImageElement) => i.naturalWidth),
   ).toBe(240);
-  // L'énigme 163 n'a pas d'illustration dans le jeu : icône de sa façon de jouer.
-  await expect(thumb(163).locator('svg')).toBeVisible();
-  await expect(page.locator('.card__thumb img')).toHaveCount(162);
+  // L'énigme 163 n'a pas d'illustration dans le jeu : vignette tirée de son fond.
+  await expect(thumb(163).locator('img')).toHaveAttribute('src', /q163_bg\.thumb/);
+  await expect(page.locator('.card__thumb img')).toHaveCount(163);
 });
 
 test('liste : filtrer par façon de jouer, puis revenir à toutes', async ({ page }) => {
