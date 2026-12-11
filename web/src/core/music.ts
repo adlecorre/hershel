@@ -32,6 +32,15 @@ export function readVolume(store: Pick<Storage, 'getItem'> | null): number {
 }
 const FADE_S = 0.8;
 
+/**
+ * Répliques du jugement (« sp_003 » à « sp_020 ») : enregistrées bas (−22 dB en moyenne,
+ * contre −13 dB pour le jingle de la pose qui joue en même temps et −19/−15 dB pour la
+ * musique ; mesuré avec ffmpeg volumedetect le 11/12/2026). Montées de 8 dB ; leur crête
+ * n'a que 4 dB de marge, un compresseur rattrape le reste au lieu de saturer.
+ */
+export const isVoice = (role: string) => /^sp_\d+$/.test(role);
+export const VOICE_GAIN_DB = 8;
+
 export type Role = string;
 
 interface Playing {
@@ -63,6 +72,8 @@ export class Music {
   private master: GainNode | null = null;
   /** Bus de la musique seule : baissé pendant le jugement, sans toucher aux bruitages. */
   private bus: GainNode | null = null;
+  /** Chaîne des répliques : gain puis compresseur, vers le volume général. */
+  private voices: GainNode | null = null;
   private ducked = false;
   private wantedSounds = new Set<string>();
   private tracks = new Map<Role, MusicTrack & { url: string }>();
@@ -143,7 +154,7 @@ export class Music {
       .then((buffer) => {
         const source = ctx.createBufferSource();
         source.buffer = buffer;
-        source.connect(master);
+        source.connect(isVoice(role) && this.voices ? this.voices : master);
         source.start();
       })
       .catch(() => undefined);
@@ -166,6 +177,16 @@ export class Music {
     this.bus = this.ctx.createGain();
     this.bus.gain.value = this.ducked ? 0 : 1;
     this.bus.connect(this.master);
+    this.voices = this.ctx.createGain();
+    this.voices.gain.value = 10 ** (VOICE_GAIN_DB / 20);
+    const limiter = this.ctx.createDynamicsCompressor();
+    limiter.threshold.value = -3;
+    limiter.knee.value = 3;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.1;
+    this.voices.connect(limiter);
+    limiter.connect(this.master);
     document.addEventListener('visibilitychange', this.onVisibility);
     this.preloadSounds();
     void this.sync();

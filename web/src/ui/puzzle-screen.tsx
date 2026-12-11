@@ -175,7 +175,12 @@ export function PuzzleScreen({ catalog, id }: Props) {
 
   useEffect(() => {
     if (!judging) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeJudging();
+    // Pas de bouton « Continuer » : clic n'importe où, ou Échap, Entrée, Espace.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' && e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      closeJudging();
+    };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
   }, [judging, closeJudging]);
@@ -421,14 +426,16 @@ export function PuzzleScreen({ catalog, id }: Props) {
                   setMemoOpen(!memoOpen);
                 }}
               />
-              <CommandButton
-                catalog={catalog}
-                sheet="buttons"
-                anim="modosu"
-                sound="back"
-                label="Annuler : recommencer l’énigme"
-                onClick={reset}
-              />
+              {mech.status === 'ready' && mech.mechanic.resettable !== false && (
+                <CommandButton
+                  catalog={catalog}
+                  sheet="buttons"
+                  anim="modosu"
+                  sound="back"
+                  label="Annuler : recommencer l’énigme"
+                  onClick={reset}
+                />
+              )}
               <CommandButton
                 catalog={catalog}
                 sheet="puzzleCommands"
@@ -498,10 +505,6 @@ export function PuzzleScreen({ catalog, id }: Props) {
             lead={LEAD_MS}
             onCard={onCard}
           />
-          {/* Le clic sur le fond suffit ; le bouton sert au clavier et le dit. */}
-          <button type="button" class="judgement-overlay__continue" autoFocus>
-            Continuer
-          </button>
         </div>
       )}
     </article>

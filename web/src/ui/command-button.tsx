@@ -60,7 +60,6 @@ export function CommandButton(props: Props) {
   const common = {
     class: cls,
     'aria-label': art ? props.label : undefined,
-    title: art ? props.label : undefined,
   };
   if (props.href) {
     return (

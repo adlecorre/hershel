@@ -118,6 +118,8 @@ function TraceView(props: ViewProps) {
 const MIN_STEP = 2;
 
 export const mechanic: Mechanic = {
+  // Une nouvelle réponse remplace la précédente : pas de bouton « Annuler ».
+  resettable: false,
   mount({ stage }, ctx): MechanicInstance {
     const def = parseTrace(ctx.puzzle);
     const hand = ctx.asset(HAND);

@@ -1790,22 +1790,22 @@ textarea {
   overflow: hidden;
 }
 
-/* Pendant une énigme : on manipule, on ne sélectionne pas. Pas de surlignage du texte
-   en glissant, pas d'image « fantôme » au glisser, pas de halo gris au toucher. Les
+/* Partout sur le site, comme dans un jeu : pas de surlignage du texte en glissant ou en
+   double-cliquant, pas d'image « fantôme » au glisser, pas de halo gris au toucher. Les
    champs de saisie restent sélectionnables. */
-.puzzle {
+body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.puzzle img {
+img {
   -webkit-user-drag: none;
 }
 
-.puzzle input,
-.puzzle textarea {
+input,
+textarea {
   user-select: text;
   -webkit-user-select: text;
 }
@@ -1902,20 +1902,6 @@ textarea {
   from {
     opacity: 0;
   }
-}
-
-.judgement-overlay__continue {
-  position: absolute;
-  bottom: max(1.5rem, env(safe-area-inset-bottom));
-  left: 50%;
-  translate: -50% 0;
-  padding: 0.6rem 1.4rem;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: 999px;
-  background: rgb(0 0 0 / 0.55);
-  color: #f4ead2;
-  font: inherit;
-  cursor: inherit;
 }
 
 /* --- Écran de fin : la carte du jeu étendue à toute la page ------------------------
@@ -2307,22 +2293,6 @@ textarea {
   position: relative;
 }
 
-.puzzle-intro__go {
-  margin-top: 1.6rem;
-  padding: 0.35rem 1.2rem;
-  border: 1px solid rgb(217 180 90 / 70%);
-  border-radius: 999px;
-  background: transparent;
-  color: #e8dcc0;
-  font: inherit;
-  cursor: inherit;
-}
-
-.puzzle-intro__go:focus-visible {
-  outline: 2px solid #e9c76b;
-  outline-offset: 3px;
-}
-
 /* Clic : le contenu s'éteint (INTRO_OUT_MS), puis le noir se lève (INTRO_REVEAL_MS). */
 .puzzle-intro--out .puzzle-intro__card,
 .puzzle-intro--reveal .puzzle-intro__card {
@@ -2404,4 +2374,9 @@ textarea {
 
 .rich-text__rest {
   visibility: hidden;
+}
+
+/* L'écran du numéro reçoit le focus (Entrée, Espace) : pas de cadre sur tout l'écran. */
+.puzzle-intro:focus-visible {
+  outline: none;
 }

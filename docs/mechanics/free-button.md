@@ -36,3 +36,7 @@ Le fond indique « ◀ Touchez la manivelle pour changer l'angle de vue ». La m
 (`q23_gear`, 4 vues) n'est pas dans les paramètres : le moteur l'affiche en dur. Le
 pipeline la déclare comme widget « frame-cycler » (schéma commun) et l'interface
 l'affiche par-dessus le fond, indépendamment de la mécanique. Voir `spr.md`.
+
+## Bouton Annuler
+Absent (`resettable: false`, 11/12/2026) : une nouvelle réponse remplace la précédente
+(ou se corrige au clavier), le bouton ne servirait à rien.

@@ -18,7 +18,7 @@ test('ouverture : numéro du jeu, titre, valeur, puis énoncé écrit et TOUCHEZ
   // Le chapeau du jeu en filigrane (masque découpé par le pipeline).
   await expect(intro.locator('.puzzle-intro__emblem')).toHaveCount(1);
 
-  await intro.getByRole('button', { name: 'Commencer', exact: true }).click();
+  await page.getByRole('button', { name: 'Commencer', exact: true }).click();
   // Le noir se lève : l'énoncé commence à s'écrire, l'énigme ne répond pas encore.
   const touch = page.getByRole('button', { name: 'Commencer l’énigme', exact: true });
   await expect(touch).toBeVisible();

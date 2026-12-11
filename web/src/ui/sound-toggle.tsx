@@ -34,7 +34,6 @@ export function SoundToggle() {
         class="sound-toggle"
         aria-pressed={!silent}
         aria-label={label}
-        title={label}
         onClick={() => {
           music.unlock();
           music.toggleMute();

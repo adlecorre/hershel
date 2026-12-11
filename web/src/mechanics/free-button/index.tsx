@@ -84,6 +84,8 @@ function FreeButtonView({ choices, selected, asset, onSelect }: ViewProps) {
 }
 
 export const mechanic: Mechanic = {
+  // Une nouvelle réponse remplace la précédente : pas de bouton « Annuler ».
+  resettable: false,
   mount({ stage }, ctx): MechanicInstance {
     const choices = parseChoices(ctx.puzzle);
     let selected: number | null = null;

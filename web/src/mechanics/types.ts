@@ -37,4 +37,10 @@ export interface MechanicInstance {
 
 export interface Mechanic {
   mount(targets: MechanicTargets, ctx: MechanicContext): MechanicInstance;
+  /**
+   * false : pas de bouton « Annuler » (recommencer l'énigme). Pour les mécaniques où la
+   * réponse se remplace d'elle-même (un choix, un tracé, un point) ou se corrige au
+   * clavier : le bouton ne servirait à rien. Absent : le bouton est là.
+   */
+  resettable?: boolean;
 }

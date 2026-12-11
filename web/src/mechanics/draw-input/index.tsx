@@ -47,6 +47,8 @@ function DrawInputView({ def, values, onChange, onSubmit }: ViewProps) {
 }
 
 export const mechanic: Mechanic = {
+  // La réponse se corrige au clavier : pas de bouton « Annuler ».
+  resettable: false,
   mount({ panel }, ctx): MechanicInstance {
     const def = parseDrawInput(ctx.puzzle);
     let values = def.fields.map(() => '');

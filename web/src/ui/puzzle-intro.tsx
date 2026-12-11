@@ -40,14 +40,14 @@ type Step = 'card' | 'out' | 'reveal';
 export function PuzzleIntro({ number, title, value, max, sky, emblem, onOpen, onGone }: Props) {
   const [step, setStep] = useState<Step>('card');
   const timers = useRef<number[]>([]);
-  const button = useRef<HTMLButtonElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Le jeu se tait pendant l'écran : seule la voix.
     music.duck(300);
     const list = timers.current;
     list.push(window.setTimeout(() => music.play('intro'), INTRO_VOICE_DELAY_MS));
-    button.current?.focus();
+    screen.current?.focus();
     return () => {
       for (const t of list) clearTimeout(t);
       music.unduck();
@@ -68,7 +68,21 @@ export function PuzzleIntro({ number, title, value, max, sky, emblem, onOpen, on
   };
 
   return (
-    <div class={`puzzle-intro puzzle-intro--${step}`} onClick={leave}>
+    // Pas de bouton visible : tout l'écran se touche ; au clavier, Entrée ou Espace.
+    <div
+      ref={screen}
+      class={`puzzle-intro puzzle-intro--${step}`}
+      role="button"
+      tabIndex={0}
+      aria-label="Commencer"
+      onClick={leave}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          leave();
+        }
+      }}
+    >
       <div
         class="puzzle-intro__card"
         style={{
@@ -98,10 +112,6 @@ export function PuzzleIntro({ number, title, value, max, sky, emblem, onOpen, on
             </span>
           </p>
         ) : null}
-        {/* Le clic n'importe où suffit ; le bouton sert au clavier et le dit. */}
-        <button ref={button} type="button" class="puzzle-intro__go">
-          Commencer
-        </button>
       </div>
     </div>
   );

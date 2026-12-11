@@ -40,3 +40,7 @@ Les deux cibles des paramètres tombent à côté des villages du fond HD : envi
 sont justes (planche de contrôle : cibles tracées sur chaque fond). Le pipeline décale ces
 deux cibles (`POSITION_FIXES` dans l'adaptateur). Cause supposée : un reste de la mise en
 page DS. Signalé par un test dans le navigateur.
+
+## Bouton Annuler
+Absent (`resettable: false`, 11/12/2026) : une nouvelle réponse remplace la précédente
+(ou se corrige au clavier), le bouton ne servirait à rien.

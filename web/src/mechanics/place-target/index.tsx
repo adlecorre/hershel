@@ -55,6 +55,8 @@ function TargetView({ point, image, onPoint, onKey }: ViewProps) {
 }
 
 export const mechanic: Mechanic = {
+  // Une nouvelle réponse remplace la précédente : pas de bouton « Annuler ».
+  resettable: false,
   mount({ stage }, ctx): MechanicInstance {
     const def = parseTarget(ctx.puzzle);
     const image = def.sprite ? ctx.asset(def.sprite) : undefined;

@@ -57,6 +57,11 @@ version HD : pas de voix pendant la délibération. Le portage les joue quand m�
 l'utilisateur) : une au hasard parmi les trois du personnage qui juge, avec le bruitage
 de lancement, à la première image (`startVoices` dans les données).
 
+Volume des répliques (SP_003 à SP_020) : enregistrées bas (−22 dB en moyenne, contre −13 dB
+pour le jingle de la pose qui joue en même temps, −19/−15 dB pour la musique ; mesuré avec
+ffmpeg volumedetect le 11/12/2026). Le site les monte de 8 dB, avec un compresseur
+(seuil −3 dB) qui évite la saturation (crête à −4 dB seulement). `web/src/core/music.ts`.
+
 **Qui juge** : commandes de script `PuzzleSolverLayton` (opcode 101) et `PuzzleSolverLuke`
 (opcode 102, présent dans les paramètres de 70 énigmes). 101 n'apparaît dans aucune :
 Layton par défaut (hypothèse).
@@ -120,7 +125,8 @@ plein écran par trame), ce qui donnerait un facteur proche de 0,4 à 0,5.
     que si le jeu a une image d'échec, que certains textes désignent par « ci-dessus ».
   - Réessayer : l'écran de fin s'efface (0,45 s) et l'énigme revient en fondu, à zéro,
     comme à la première ouverture.
-  Un clic, « Continuer » ou Échap y passent tout de suite ; la musique revient.
+  Un clic n'importe où, Échap, Entrée ou Espace y passent tout de suite (pas de bouton
+  « Continuer » visible) ; la musique revient.
 - Animations réduites (réglage du système) : pas de séquence (elle clignote), seulement
   le jingle de la pose et la réplique.
 - Images décodées et sons chargés à l'avance sur l'écran d'énigme.

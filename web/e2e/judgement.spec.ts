@@ -4,7 +4,7 @@ import { expect, passIntro, test } from './fixtures.ts';
 // Animations permises : la séquence de jugement se joue (ailleurs, réglage « réduit »).
 test.use({ reducedMotion: 'no-preference' });
 
-test('jugement : énigme 2 jugée par Layton, séquence puis carte CORRECT, Continuer', async ({
+test('jugement : énigme 2 jugée par Layton, séquence puis carte CORRECT, clic pour continuer', async ({
   page,
 }) => {
   await page.goto('/?debug#/puzzle/2');
@@ -30,7 +30,8 @@ test('jugement : énigme 2 jugée par Layton, séquence puis carte CORRECT, Cont
     .toBe(true);
   // ≈ 3,9 s plus tard (vitesse × 0,42) : la carte.
   await expect(overlay.getByRole('img', { name: 'CORRECT' })).toBeVisible({ timeout: 10_000 });
-  await overlay.getByRole('button', { name: 'Continuer' }).click();
+  // Plus de bouton « Continuer » : un clic n'importe où.
+  await overlay.click();
   await expect(overlay).toHaveCount(0);
   await expect(page.getByText('Correct !')).toBeVisible();
 });

@@ -66,3 +66,20 @@ test('indices : écran du jeu, déverrouillés dans l’ordre, gratuits', async 
   // Le bouton du jeu montre les indices vus.
   await expect(page.getByRole('button', { name: /^Indices \(2 sur 3/ })).toBeVisible();
 });
+
+test('Annuler : absent quand la réponse se remplace d’elle-même (QCM), présent ailleurs', async ({
+  page,
+}) => {
+  await page.goto('/#/puzzle/30');
+  await expect(page.getByRole('button', { name: 'Valider' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Annuler/ })).toHaveCount(0);
+  await page.goto('/#/puzzle/1');
+  await expect(page.getByRole('button', { name: /Annuler : recommencer/ })).toBeVisible();
+});
+
+test('ni surlignage du texte, ni infobulle au survol des boutons', async ({ page }) => {
+  await page.goto('/#/puzzle/24');
+  await expect(page.locator('.puzzle__question')).toBeVisible();
+  expect(await page.locator('body').evaluate((b) => getComputedStyle(b).userSelect)).toBe('none');
+  await expect(page.locator('[title]')).toHaveCount(0);
+});

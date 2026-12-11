@@ -28,6 +28,8 @@ affiche tout l'énoncé et lance l'énigme.
 - Écriture : 2 caractères par image comme le jeu ; **hypothèse** 60 images/s, soit
   120 caractères/s ; pause de 350 ms sur « @w » (choix du portage). La suite du texte est
   en place mais invisible : le bloc ne change pas de taille pendant l'écriture.
+- Écran du numéro sans bouton visible : il se touche en entier ; au clavier, il a le focus
+  (Entrée, Espace).
 - Pendant l'ouverture, la page est `inert` ; un bouton transparent couvre l'écran
   (clic, Entrée, Espace).
 - Animations réduites (réglage du système) : pas d'ouverture, l'énigme d'emblée.

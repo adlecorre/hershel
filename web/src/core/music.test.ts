@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_VOLUME, gainFor, Music, readMuted, readVolume } from './music.ts';
+import { DEFAULT_VOLUME, gainFor, Music, readMuted, readVolume, isVoice } from './music.ts';
 
 describe('musique', () => {
   it('le choix « muet » se relit, et un stockage cassé ne bloque rien', () => {
@@ -37,5 +37,13 @@ describe('musique', () => {
     m.setSounds({ submit: { src: 's.webm', duration: 1 } }, 'https://x/');
     expect(() => m.play('submit')).not.toThrow();
     expect(() => m.play('inconnu')).not.toThrow();
+  });
+});
+
+describe('répliques du jugement', () => {
+  it('reconnues à leur rôle (sp_ et un numéro), pas la voix de l’ouverture', () => {
+    expect(isVoice('sp_009')).toBe(true);
+    expect(isVoice('intro')).toBe(false);
+    expect(isVoice('se_032')).toBe(false);
   });
 });
