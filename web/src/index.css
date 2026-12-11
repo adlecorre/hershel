@@ -365,6 +365,12 @@ textarea {
   color: var(--ink-soft);
 }
 
+.card__badge.card__badge--bonus {
+  background: #b8862f;
+  color: #2a1608;
+  font-weight: 700;
+}
+
 .card__badge {
   position: absolute;
   top: 0.45rem;
@@ -2406,6 +2412,13 @@ textarea {
   margin: 0 0.08em;
   color: #b8954a;
   font-weight: 400;
+}
+
+.puzzle-intro__value--bonus .puzzle-intro__unit {
+  padding: 0.3rem 0.9rem 0.3rem 1.2rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: clamp(1.1rem, 2.6vw, 1.5rem);
 }
 
 .puzzle-intro__unit {

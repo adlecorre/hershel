@@ -130,6 +130,10 @@
           "maxItems": 3,
           "description": "Valeur en picarats : initiale, après un échec, après deux échecs."
         },
+        "bonus": {
+          "type": "boolean",
+          "description": "Énigme bonus : hors de l'histoire, elle ne rapporte pas de picarats."
+        },
         "mechanic": {
           "type": "string",
           "description": "Nom de la mécanique ; clé du registre de plugins du front."

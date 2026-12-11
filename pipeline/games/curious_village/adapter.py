@@ -355,9 +355,8 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
     }
     ids = sorted(int(i) for i in titles_ref if only is None or int(i) in only)
     # Numéro affiché (ordre de l'histoire) et valeur en picarats.
-    shown_number = numbering.numbers(
-        (int(i) for i in titles_ref), numbering.story_order(apk.z.read(numbering.LIB))
-    )
+    story = numbering.story_order(apk.z.read(numbering.LIB))
+    shown_number = numbering.numbers((int(i) for i in titles_ref), story)
     values = numbering.picarats(apk.gds("assets/data/script/pcarot/pscript.gds"))
 
     puzzles: list[dict[str, Any]] = []
@@ -404,6 +403,8 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
                 "id": pid,
                 "number": shown_number[pid],
                 **({"picarats": values[pid]} if pid in values else {}),
+                # Hors de la table de l'histoire : énigme bonus (0 picarat dans le jeu).
+                **({"bonus": True} if pid not in story else {}),
                 "mechanic": mechanic,
                 "params": [
                     {"op": c.opcode, "args": _fixed_args(pid, c.opcode, c.args)}

@@ -160,3 +160,11 @@ def test_correction_des_cibles_de_163(data: Extraction) -> None:
     # Cibles recalées sur les villages du fond HD (décalage mesuré, voir adapter.py).
     targets = [x["args"] for x in puzzle(data, 163)["params"] if x["op"] == 212]
     assert targets == [[536, 171, 30.0, "true"], [266, 171, 30.0, "false"]]
+
+
+def test_enigmes_bonus(data: Extraction) -> None:
+    # 28 énigmes hors de l'histoire (136 à 163 affichées) : marquées bonus, à 0 picarat.
+    bonus = [p for p in data.game["puzzles"] if p.get("bonus")]
+    assert len(bonus) == 28
+    assert sorted(p["number"] for p in bonus) == list(range(136, 164))
+    assert all(max(p.get("picarats", [0])) == 0 for p in bonus)

@@ -20,6 +20,8 @@ interface Props {
    */
   value?: number | undefined;
   max?: number | undefined;
+  /** Énigme bonus : « Bonus » à la place de la valeur, qu'elle n'a pas. */
+  bonus?: boolean | undefined;
   /** Silhouette du village (découpée de la carte du jugement), en masque. */
   sky?: string | undefined;
   /** Chapeau de Layton du jeu (découpé du fond des picarats), en masque. */
@@ -37,7 +39,17 @@ type Step = 'card' | 'out' | 'reveal';
  * noir avec la voix du jeu, numéro, titre et valeur ; un clic (ou Entrée) éteint l'écran,
  * puis le noir se lève sur l'énigme.
  */
-export function PuzzleIntro({ number, title, value, max, sky, emblem, onOpen, onGone }: Props) {
+export function PuzzleIntro({
+  number,
+  title,
+  value,
+  max,
+  bonus,
+  sky,
+  emblem,
+  onOpen,
+  onGone,
+}: Props) {
   const [step, setStep] = useState<Step>('card');
   const timers = useRef<number[]>([]);
   const screen = useRef<HTMLDivElement>(null);
@@ -110,6 +122,10 @@ export function PuzzleIntro({ number, title, value, max, sky, emblem, onOpen, on
             <span class="puzzle-intro__unit" aria-hidden="true">
               picarats
             </span>
+          </p>
+        ) : bonus ? (
+          <p class="puzzle-intro__value puzzle-intro__value--bonus">
+            <span class="puzzle-intro__unit">Bonus</span>
           </p>
         ) : null}
       </div>

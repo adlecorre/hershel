@@ -100,3 +100,12 @@ test('liste : une énigme cachée sous les rideaux ne s’ouvre pas', async ({ p
   await page.mouse.click(under.x + under.width / 2, under.y + under.height - 20);
   await expect(page).toHaveURL(/#\/puzzle\/24$/);
 });
+
+test('liste : les 28 énigmes bonus, marquées et filtrables', async ({ page }) => {
+  await page.goto('/#/enigmes');
+  await expect(page.locator('.card__badge--bonus')).toHaveCount(28);
+  await page.getByRole('link', { name: /^Bonus 28$/ }).click();
+  await expect(page).toHaveURL(/#\/enigmes\?type=bonus$/);
+  await expect(page.locator('.card')).toHaveCount(28);
+  await expect(page.locator('.card__number').first()).toHaveText(/136/);
+});

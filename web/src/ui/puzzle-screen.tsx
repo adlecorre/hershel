@@ -509,6 +509,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
           // Valeur actuelle = maximale tant que les échecs ne sont pas comptés.
           value={currentValue(puzzle.picarats ?? [], failureCount(catalog.game.game.id, puzzle.id))}
           max={puzzle.picarats?.[0]}
+          bonus={puzzle.bonus}
           sky={assetRef(catalog, judge?.correct.cardParts?.skyline)?.src}
           emblem={assetRef(catalog, catalog.game.ui?.emblem)?.src}
           onOpen={openPuzzle}

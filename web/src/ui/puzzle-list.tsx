@@ -5,10 +5,13 @@ import { hrefFor } from '../core/router.ts';
 import { KINDS, OTHER_KIND, findKind, kindOf } from '../mechanics/kinds.ts';
 import { hasMechanic } from '../mechanics/registry.ts';
 import { buttonArt } from './command-button.tsx';
-import { faDice } from '@fortawesome/free-solid-svg-icons';
+import { faDice, faStar } from '@fortawesome/free-solid-svg-icons';
 import { music } from '../core/music.ts';
 import { Icon } from './icon.tsx';
 import { pickRandom } from './random-puzzle.ts';
+
+/** Filtre à part des façons de jouer : les énigmes bonus, hors de l'histoire. */
+export const BONUS_FILTER = 'bonus';
 
 export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string | undefined }) {
   const puzzles = catalog.game.puzzles;
@@ -19,7 +22,13 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
   const kinds = [...KINDS, OTHER_KIND].filter((k) => counts.has(k.id));
-  const shown = active ? puzzles.filter((p) => kindOf(p.mechanic).id === active.id) : puzzles;
+  const bonusOnly = kind === BONUS_FILTER;
+  const bonusCount = puzzles.filter((p) => p.bonus).length;
+  const shown = bonusOnly
+    ? puzzles.filter((p) => p.bonus)
+    : active
+      ? puzzles.filter((p) => kindOf(p.mechanic).id === active.id)
+      : puzzles;
   const solved = useSolved(catalog.game.game.id);
   const solvedCount = puzzles.filter((p) => solved.has(p.id)).length;
   // Énigme au hasard : parmi les jouables de la liste affichée, tirée au moment du clic.
@@ -69,7 +78,11 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
       </header>
       {/* Filtres discrets : du texte, une ligne qui défile sur téléphone. */}
       <nav class="filters" aria-label="Filtrer par façon de jouer">
-        <a class="filter" href={hrefFor.list()} aria-current={active ? undefined : 'page'}>
+        <a
+          class="filter"
+          href={hrefFor.list()}
+          aria-current={active || bonusOnly ? undefined : 'page'}
+        >
           Toutes <span class="filter__count">{puzzles.length}</span>
         </a>
         {kinds.map((k) => (
@@ -83,6 +96,16 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
             {k.label} <span class="filter__count">{counts.get(k.id)}</span>
           </a>
         ))}
+        {bonusCount > 0 && (
+          <a
+            class="filter filter--bonus"
+            href={hrefFor.list(BONUS_FILTER)}
+            aria-current={bonusOnly ? 'page' : undefined}
+          >
+            <Icon icon={faStar} />
+            Bonus <span class="filter__count">{bonusCount}</span>
+          </a>
+        )}
       </nav>
       <ol class="list">
         {shown.map((p) => {
@@ -106,7 +129,11 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
                   <Icon icon={k.icon} />
                   {k.label}
                 </span>
-                {!ok && <span class="card__badge">bientôt</span>}
+                {!ok ? (
+                  <span class="card__badge">bientôt</span>
+                ) : (
+                  p.bonus && <span class="card__badge card__badge--bonus">Bonus</span>
+                )}
                 {done && (
                   <span class="card__solved">
                     {markEl}

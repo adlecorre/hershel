@@ -136,6 +136,10 @@ export interface Puzzle {
    */
   picarats?: [number, number, number];
   /**
+   * Énigme bonus : hors de l'histoire, elle ne rapporte pas de picarats.
+   */
+  bonus?: boolean;
+  /**
    * Nom de la mécanique ; clé du registre de plugins du front.
    */
   mechanic: string;

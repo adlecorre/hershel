@@ -24,3 +24,9 @@ la façon dont l'énigme a été résolue (picarats restants ou nombre d'essais)
 - La valeur actuelle s'affiche sur l'écran d'ouverture (« 22/25 picarats ») ; l'écran
   d'échec annonce la nouvelle valeur quand elle vient de baisser.
 - Énigmes bonus (136 à 163) : 0 picarat dans le jeu ; leur présentation est à décider.
+
+## Énigmes bonus
+Les 28 énigmes hors de la table de l'histoire (affichées 136 à 163) valent 0 picarat dans
+le jeu (opcode 195). Le pipeline les marque `bonus: true` ; le front ne leur invente pas
+de valeur : badge « Bonus » dans la liste, filtre « Bonus », et « Bonus » à la place de la
+valeur sur l'écran d'ouverture (validé par l'utilisateur le 11/12/2026).
