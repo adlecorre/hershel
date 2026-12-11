@@ -1170,6 +1170,26 @@ textarea {
   stroke-linecap: round;
 }
 
+.cut-puzzle__line--out {
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+  animation: cut-line-out 0.25s ease-in forwards;
+}
+
+@keyframes cut-line-out {
+  to {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cut-puzzle__line--out {
+    display: none;
+  }
+}
+
 .cut-puzzle__line--rubber {
   opacity: 0.6;
   stroke-dasharray: 10 8;

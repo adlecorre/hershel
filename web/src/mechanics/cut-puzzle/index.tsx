@@ -47,6 +47,9 @@ function snapRadius(stagePins: readonly Point[]): number {
   return Math.min(MAX_SNAP, min / 2);
 }
 
+/** Durée de l'effacement d'un trait (voir .cut-puzzle__line--out). */
+const LEAVE_MS = 250;
+
 interface State {
   lines: Line[];
   /** Point de départ du trait en cours (glisser ou deux appuis successifs). */
@@ -60,12 +63,14 @@ interface ViewProps {
   def: CutDef;
   pins: Point[];
   state: State;
+  /** Traits qui viennent d'être retirés : ils rétrécissent vers leur milieu, puis partent. */
+  leaving: readonly { line: Line; id: number }[];
   onDown: (p: Point) => void;
   onMove: (p: Point) => void;
   onUp: (p: Point) => void;
 }
 
-function CutView({ def, pins, state, onDown, onMove, onUp }: ViewProps) {
+function CutView({ def, pins, state, leaving, onDown, onMove, onUp }: ViewProps) {
   const start = state.start === null ? undefined : pins[state.start];
   return (
     <svg
@@ -91,6 +96,24 @@ function CutView({ def, pins, state, onDown, onMove, onUp }: ViewProps) {
             <line
               key={`${l.a}-${l.b}`}
               class="cut-puzzle__line"
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              stroke={def.lineColor}
+            />
+          )
+        );
+      })}
+      {leaving.map(({ line, id }) => {
+        const a = pins[line.a];
+        const b = pins[line.b];
+        return (
+          a &&
+          b && (
+            <line
+              key={`out-${id}`}
+              class="cut-puzzle__line cut-puzzle__line--out"
               x1={a.x}
               y1={a.y}
               x2={b.x}
@@ -153,8 +176,23 @@ export const mechanic: Mechanic = {
       return best;
     };
 
+    let leaving: { line: Line; id: number }[] = [];
+    let nextId = 0;
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    /** Les traits retirés (appui dessus, Annuler) s'effacent en rétrécissant. */
     const update = (next: Partial<State>) => {
+      const gone = next.lines ? state.lines.filter((l) => !next.lines?.includes(l)) : [];
       state = { ...state, ...next };
+      if (gone.length > 0) {
+        const added = gone.map((line) => ({ line, id: nextId++ }));
+        leaving = [...leaving, ...added];
+        const timer = setTimeout(() => {
+          timers.delete(timer);
+          leaving = leaving.filter((x) => !added.includes(x));
+          draw();
+        }, LEAVE_MS);
+        timers.add(timer);
+      }
       draw();
     };
 
@@ -214,7 +252,15 @@ export const mechanic: Mechanic = {
     const draw = () => {
       ctx.setRetryEnabled(state.lines.length > 0);
       render(
-        <CutView def={def} pins={pins} state={state} onDown={onDown} onMove={onMove} onUp={onUp} />,
+        <CutView
+          def={def}
+          pins={pins}
+          state={state}
+          leaving={leaving}
+          onDown={onDown}
+          onMove={onMove}
+          onUp={onUp}
+        />,
         stage,
       );
       render(<Status def={def} state={state} />, panel);
@@ -236,6 +282,7 @@ export const mechanic: Mechanic = {
         draw();
       },
       destroy() {
+        for (const t of timers) clearTimeout(t);
         render(null, stage);
         render(null, panel);
       },
