@@ -32,3 +32,7 @@ autre vase).
   solutions ne demandent que 0 ou 180°).
 - **Validation** par « Valider » : un emplacement vide n'est pas une réponse (pas
   d'erreur comptée).
+
+## Annuler
+Le bouton Annuler défait le dernier coup (pile `mechanics/history.ts`) ; le jeu, lui,
+recommence tout. Écart voulu, comme pour les gobelets, le taquin et la découpe.

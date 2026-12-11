@@ -33,4 +33,9 @@ d'exemple en haut), inutilisable pour caler les positions.
   clavier : les flèches déplacent la pièce de 5 px (1 px avec Maj), Échap la relâche.
 - Jugement : chaque place de la figure a une pièce à moins de 20 px. Les places voisines
   sont à 45 px : une pièce n'en couvre jamais deux.
-- Au-delà de 3 pièces déplacées, une pièce encore à sa place ne bouge plus (message).
+- Au-delà de 3 pièces déplacées, une pièce encore à sa place ne bouge plus (message pour
+  les lecteurs d’écran).
+
+## Annuler
+Le bouton Annuler défait le dernier coup (pile `mechanics/history.ts`) ; le jeu, lui,
+recommence tout. Écart voulu, comme pour les gobelets, le taquin et la découpe.

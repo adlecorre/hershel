@@ -2,6 +2,7 @@ import { render } from 'preact';
 import type { AssetRef, Rect } from '../../core/data.ts';
 import { frameStyle } from '../../core/sprite.ts';
 import { STAGE_HEIGHT, STAGE_WIDTH, percentBox } from '../stage.ts';
+import { history } from '../history.ts';
 import type { Mechanic, MechanicInstance } from '../types.ts';
 import {
   ROTATE_STEP,
@@ -209,6 +210,9 @@ export const mechanic: Mechanic = {
     let drag: Drag | null = null;
     let handle: Handle | null = null;
     let message = '';
+    const past = history<Pose[]>();
+    /** Allumettes avant le glisser en cours : un glisser est un seul coup. */
+    let beforeDrag: Pose[] | null = null;
 
     const toStage = (e: PointerEvent, svg: SVGSVGElement) => {
       const rect = svg.getBoundingClientRect();
@@ -235,6 +239,7 @@ export const mechanic: Mechanic = {
     const rotate = (i: number, step: number) => {
       const p = poses[i];
       if (!p || !mayTouch(i)) return draw();
+      past.push(poses, `rot${i}`);
       setPose(i, snap(def, poses, i, { ...p, angle: (((p.angle + step) % 360) + 360) % 360 }));
       message = '';
       draw();
@@ -260,6 +265,7 @@ export const mechanic: Mechanic = {
               return draw();
             }
             message = '';
+            beforeDrag = poses;
             const p = toStage(e, svg);
             const pose = poses[i];
             if (pose) {
@@ -308,7 +314,11 @@ export const mechanic: Mechanic = {
             const { match: i, moved } = drag;
             drag = null;
             const pose = poses[i];
-            if (moved && pose) setPose(i, snap(def, poses, i, pose));
+            if (moved && pose) {
+              setPose(i, snap(def, poses, i, pose));
+              if (beforeDrag) past.push(beforeDrag);
+            }
+            beforeDrag = null;
             draw();
           }}
           onKey={(i, e) => {
@@ -332,7 +342,18 @@ export const mechanic: Mechanic = {
 
     return {
       reset() {
+        past.clear();
         poses = def.start.map((p) => ({ ...p }));
+        selected = null;
+        drag = null;
+        handle = null;
+        message = '';
+        draw();
+      },
+      undo() {
+        const before = past.pop();
+        if (!before) return;
+        poses = before;
         selected = null;
         drag = null;
         handle = null;
@@ -342,6 +363,7 @@ export const mechanic: Mechanic = {
       getState: () => poses,
       validate: () => checkMatch(def, poses),
       solve() {
+        past.clear();
         poses = solveMatch(def);
         selected = null;
         message = '';

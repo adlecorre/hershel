@@ -2,6 +2,7 @@ import { render } from 'preact';
 import type { AssetRef } from '../../core/data.ts';
 import { frameStyle } from '../../core/sprite.ts';
 import { STAGE_HEIGHT, STAGE_WIDTH, percentBox } from '../stage.ts';
+import { history } from '../history.ts';
 import type { Mechanic, MechanicInstance } from '../types.ts';
 import {
   checkTile,
@@ -128,6 +129,13 @@ export const mechanic: Mechanic = {
     let placement = startPlacement(def);
     let selected: number | null = null;
     let drag: Drag | null = null;
+    const past = history<Placement>();
+    /** Joue un coup : l'état d'avant est gardé pour « Annuler le dernier coup ». */
+    const commit = (next: Placement) => {
+      if (next === placement) return;
+      past.push(placement);
+      placement = next;
+    };
 
     const toStage = (e: PointerEvent) => {
       const rect = stage.getBoundingClientRect();
@@ -166,7 +174,7 @@ export const mechanic: Mechanic = {
         return;
       }
       const target = placement.slot[tile] ?? null;
-      if (target !== null) placement = place(placement, selected, target);
+      if (target !== null) commit(place(placement, selected, target));
       selected = def.inPlace || target !== null ? null : tile;
     };
 
@@ -202,26 +210,26 @@ export const mechanic: Mechanic = {
             } else {
               const slot = nearestSlot(d.tile, d.x, d.y);
               // Lâchée loin de tout emplacement : retour au plateau (ou à sa place).
-              if (slot !== null) placement = place(placement, d.tile, slot);
-              else if (!def.inPlace) placement = place(placement, d.tile, null);
+              if (slot !== null) commit(place(placement, d.tile, slot));
+              else if (!def.inPlace) commit(place(placement, d.tile, null));
               selected = null;
             }
             draw();
           }}
           onTileKey={(tile, key) => {
             if ((key === 'Delete' || key === 'Backspace') && !def.inPlace) {
-              placement = place(placement, tile, null);
+              commit(place(placement, tile, null));
               draw();
             }
           }}
           onSlot={(slot) => {
             if (selected === null) return;
-            placement = place(placement, selected, slot);
+            commit(place(placement, selected, slot));
             selected = null;
             draw();
           }}
           onRotate={(slot) => {
-            placement = rotateSlot(placement, slot);
+            commit(rotateSlot(placement, slot));
             draw();
           }}
         />,
@@ -231,7 +239,16 @@ export const mechanic: Mechanic = {
 
     return {
       reset() {
+        past.clear();
         placement = startPlacement(def);
+        selected = null;
+        drag = null;
+        draw();
+      },
+      undo() {
+        const before = past.pop();
+        if (!before) return;
+        placement = before;
         selected = null;
         drag = null;
         draw();
@@ -239,6 +256,7 @@ export const mechanic: Mechanic = {
       getState: () => placement,
       validate: () => checkTile(def, placement),
       solve() {
+        past.clear();
         placement = solveTile(def);
         selected = null;
         draw();

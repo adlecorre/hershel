@@ -2,6 +2,7 @@ import { render } from 'preact';
 import type { AssetRef, Rect, SpriteSheet } from '../../core/data.ts';
 import { frameStyle } from '../../core/sprite.ts';
 import { STAGE_HEIGHT, STAGE_WIDTH, percentBox } from '../stage.ts';
+import { history } from '../history.ts';
 import type { Mechanic, MechanicInstance } from '../types.ts';
 import {
   checkCoin,
@@ -131,6 +132,7 @@ export const mechanic: Mechanic = {
       moved: boolean;
     } | null = null;
     let message = '';
+    const past = history<Positions>();
 
     const toStage = (e: PointerEvent) => {
       const rect = stage.getBoundingClientRect();
@@ -148,7 +150,11 @@ export const mechanic: Mechanic = {
       message = `Vous ne pouvez déplacer que ${def.moves} pièce${def.moves > 1 ? 's' : ''}.`;
       return false;
     };
-    const setPos = (i: number, p: Point) => {
+    /** Pose une pièce ; `mergeKey` regroupe les pas du clavier en un seul coup. */
+    const setPos = (i: number, p: Point, mergeKey?: string) => {
+      const q = pos[i];
+      if (q && q.x === p.x && q.y === p.y) return;
+      past.push(pos, mergeKey);
       pos = pos.map((q, j) => (j === i ? p : q));
     };
 
@@ -221,7 +227,7 @@ export const mechanic: Mechanic = {
             }
             message = '';
             selected = i;
-            setPos(i, clamp(at.x + d[0] * step, at.y + d[1] * step));
+            setPos(i, clamp(at.x + d[0] * step, at.y + d[1] * step), `key${i}`);
             draw();
           }}
         />,
@@ -233,7 +239,17 @@ export const mechanic: Mechanic = {
 
     return {
       reset() {
+        past.clear();
         pos = startPositions(def);
+        selected = null;
+        drag = null;
+        message = '';
+        draw();
+      },
+      undo() {
+        const before = past.pop();
+        if (!before) return;
+        pos = before;
         selected = null;
         drag = null;
         message = '';
@@ -242,6 +258,7 @@ export const mechanic: Mechanic = {
       getState: () => pos,
       validate: () => checkCoin(def, pos),
       solve() {
+        past.clear();
         pos = solveCoin(def);
         selected = null;
         message = '';

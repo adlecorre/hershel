@@ -22,3 +22,7 @@
 - Toucher une case pose ou retire une dame. Au-delà de k dames, un message demande d'en
   retirer une.
 - « Valider » avant d'avoir posé k dames n'est pas une réponse (pas d'erreur comptée).
+
+## Annuler
+Le bouton Annuler défait le dernier coup (pile `mechanics/history.ts`) ; le jeu, lui,
+recommence tout. Écart voulu, comme pour les gobelets, le taquin et la découpe.

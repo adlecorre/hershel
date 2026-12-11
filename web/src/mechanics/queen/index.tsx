@@ -2,6 +2,7 @@ import { render } from 'preact';
 import type { AssetRef, SpriteSheet } from '../../core/data.ts';
 import { frameStyle } from '../../core/sprite.ts';
 import { percentBox } from '../stage.ts';
+import { history } from '../history.ts';
 import type { Mechanic, MechanicInstance } from '../types.ts';
 import { CELL, checkQueen, parseQueen, solveQueen, type Cell, type QueenDef } from './model.ts';
 
@@ -60,6 +61,7 @@ export const mechanic: Mechanic = {
     const sprites = ctx.sprite(SHEET);
     let placed: Cell[] = [];
     let message = '';
+    const past = history<Cell[]>();
 
     const draw = () => {
       render(
@@ -71,11 +73,13 @@ export const mechanic: Mechanic = {
           onToggle={([c, r]) => {
             const had = placed.some((p) => p[0] === c && p[1] === r);
             if (had) {
+              past.push(placed);
               placed = placed.filter((p) => p[0] !== c || p[1] !== r);
               message = '';
             } else if (placed.length >= def.count) {
               message = `Toutes les dames sont posées : retirez-en une d'abord.`;
             } else {
+              past.push(placed);
               placed = [...placed, [c, r]];
               message = '';
             }
@@ -98,13 +102,22 @@ export const mechanic: Mechanic = {
 
     return {
       reset() {
+        past.clear();
         placed = [];
+        message = '';
+        draw();
+      },
+      undo() {
+        const before = past.pop();
+        if (!before) return;
+        placed = before;
         message = '';
         draw();
       },
       getState: () => placed,
       validate: () => checkQueen(def, placed),
       solve() {
+        past.clear();
         placed = solveQueen(def) ?? [];
         message = '';
         draw();

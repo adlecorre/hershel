@@ -13,11 +13,16 @@ test('Queen : énigme 16, poser, retirer, échouer puis réussir', async ({ page
   await expect(cell('a4')).toHaveAttribute('aria-pressed', 'true');
   await cell('a1').click(); // cinquième dame refusée
   await expect(page.getByText(/Toutes les dames sont posées/)).toBeVisible();
+  // Annuler retire la dernière dame posée ; on la repose.
+  await page.getByRole('button', { name: 'Annuler le dernier coup' }).click();
+  await expect(page.getByText('Dames : 3 / 4')).toBeVisible();
+  await expect(cell('d1')).toHaveAttribute('aria-pressed', 'false');
+  await cell('d1').click();
   await page.getByRole('button', { name: 'Valider' }).click();
   await expect(page.locator('.result--fail')).toBeVisible();
 
   await retry(page);
-  await page.getByRole('button', { name: 'Recommencer' }).click();
+  // Réessayer repart de zéro.
   await expect(page.getByText('Dames : 0 / 4')).toBeVisible();
   for (const c of ['b4', 'd3', 'a2', 'c1']) await cell(c).click();
   await page.getByRole('button', { name: 'Valider' }).click();

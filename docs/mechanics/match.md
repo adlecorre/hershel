@@ -46,3 +46,7 @@ reçoit une allumette **distincte** dans sa tolérance (recherche de couplage).
   mesuré sur les 5 énigmes).
 - **Limite de coups** : une allumette encore à sa place ne peut plus être prise quand n
   allumettes ont déjà bougé (message). Une allumette remise à sa place ne compte plus.
+
+## Annuler
+Le bouton Annuler défait le dernier coup (pile `mechanics/history.ts`) ; le jeu, lui,
+recommence tout. Écart voulu, comme pour les gobelets, le taquin et la découpe.

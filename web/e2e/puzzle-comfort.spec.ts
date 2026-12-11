@@ -74,7 +74,7 @@ test('Annuler : absent quand la réponse se remplace d’elle-même (QCM), prés
   await expect(page.getByRole('button', { name: 'Valider' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Annuler/ })).toHaveCount(0);
   await page.goto('/#/puzzle/1');
-  await expect(page.getByRole('button', { name: /Annuler : recommencer/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Annuler/ })).toBeVisible();
 });
 
 test('ni surlignage du texte, ni infobulle au survol des boutons', async ({ page }) => {
