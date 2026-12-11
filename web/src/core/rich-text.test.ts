@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { realFrench } from '../test/real-data.ts';
-import { parseRichText, reflow } from './rich-text.tsx';
+import { parseRichText, reflow, splitInitial } from './rich-text.tsx';
 
 const realGameText = realFrench?.puzzles['1']?.question;
 
@@ -45,5 +45,27 @@ describe('reflow : coupures de la DS', () => {
     const q = reflow(realGameText ?? '');
     expect(q).toContain('représentent un chien.');
     expect(q).toContain('\n\n');
+  });
+});
+
+describe('splitInitial : lettrine dans son propre élément', () => {
+  it('isole la première lettre, même en rouge ou après des espaces', () => {
+    expect(splitInitial(parseRichText('Aux échecs'))).toEqual([
+      { text: 'A', red: false, initial: true },
+      { text: 'ux échecs', red: false },
+    ]);
+    expect(splitInitial(parseRichText('#rÊtes#x-vous'))).toEqual([
+      { text: 'Ê', red: true, initial: true },
+      { text: 'tes', red: true },
+      { text: '-vous', red: false },
+    ]);
+    expect(splitInitial([{ text: '\n B', red: false }])).toEqual([
+      { text: '\n ', red: false },
+      { text: 'B', red: false, initial: true },
+    ]);
+  });
+
+  it('texte vide : rien à isoler', () => {
+    expect(splitInitial([])).toEqual([]);
   });
 });

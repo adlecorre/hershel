@@ -229,6 +229,7 @@ export const mechanic: Mechanic = {
       if (!start || !pose || !samePose(pose, start)) return true;
       if (movedCount(def, poses) < def.moves) return true;
       message = `Vous ne pouvez déplacer que ${def.moves} allumette${def.moves > 1 ? 's' : ''}.`;
+      ctx.refuse();
       return false;
     };
 
@@ -246,6 +247,7 @@ export const mechanic: Mechanic = {
     };
 
     const draw = () => {
+      ctx.setRetryEnabled(past.size > 0);
       const remaining = Math.max(0, def.moves - movedCount(def, poses));
       const digitFrame = digits?.frames[digits.animations[String(remaining)]?.[0] ?? -1];
       render(

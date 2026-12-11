@@ -40,3 +40,15 @@ sur le cône, fléau pivotant en haut de la colonne, plateaux sur les bouts du f
   la balance à l'équilibre (la pesée affichée ne serait plus vraie).
 - Poids : glisser-déposer, ou toucher un poids puis une zone (plateau, Réponse, table).
   6 poids par rangée sur un plateau, la 2e rangée à demi-hauteur.
+
+## Animation
+- Fléau et plateaux bougent en 0,6 s (`rotate` et `translate`) ; les poids posés reçoivent
+  la même descente que leur plateau, au même rythme (plus de décalage entre poids et
+  plateau).
+- Équilibre : `oScaleObject::DoFakeBalance` fait hésiter le fléau quand la pesée tombe à
+  niveau. Plateaux à 1 px par image (60 i/s) : départ (-1, +1), gauche jusqu'à -9 px en
+  8 images, puis bascule jusqu'à +7 px en 16 images, puis retour à 0 en 8 images
+  (33 images, 0,55 s) ; `PlaySound(0x9f)` (SE_159, rôle `balance`) vers la 5e image. Le
+  site reprend ces valeurs en images clés CSS, après le retour à plat si la balance
+  penchait avant. Quel sens est « haut » (signe du champ `+0xa8`) est une **hypothèse** :
+  l'animation est symétrique, seul le côté de départ en dépend.

@@ -95,6 +95,8 @@ export const mechanic: Mechanic = {
     });
     const sizes = pieces.map((p) => ({ w: p.w, h: p.h }));
     let pos: Positions = startPositions(def);
+    /** État de départ, pour griser Annuler tant que rien n'a bougé. */
+    const START = JSON.stringify(pos);
     let drag: { piece: number; dx: number; dy: number } | null = null;
 
     /** L'objet reste entièrement dans la scène. */
@@ -116,7 +118,8 @@ export const mechanic: Mechanic = {
       };
     };
 
-    const draw = () =>
+    const draw = () => {
+      ctx.setRetryEnabled(JSON.stringify(pos) !== START);
       render(
         <DragView
           def={def}
@@ -151,6 +154,7 @@ export const mechanic: Mechanic = {
         />,
         stage,
       );
+    };
     draw();
 
     return {

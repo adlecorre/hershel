@@ -52,7 +52,8 @@ piquets, épingles et intersections de grille tombent juste.
 - La zone d'accroche d'un point fait la moitié de l'écart minimal entre deux points (au
   plus 28 px de scène). Deux zones ne se chevauchent donc jamais, même sur la grille
   serrée de 81.
-- Un appui sur un trait (à 10 px près) l'efface. Le jeu n'a qu'un Annuler qui recommence
+- Un appui sur un trait (à 10 px près) l'efface : il rétrécit vers son milieu en
+  s'estompant (0,25 s, choix du portage ; aussi pour Annuler). Le jeu n'a qu'un Annuler qui recommence
   tout (`qDivideObject::Do`). **Choix de l'appli** : Annuler défait le dernier coup (`undo`), jugé indispensable ;
   Réessayer après un échec repart de zéro.
 - « Réessayer » après un échec garde les traits, comme pour les autres mécaniques.

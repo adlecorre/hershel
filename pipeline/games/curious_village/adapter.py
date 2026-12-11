@@ -14,11 +14,11 @@ from typing import Any
 
 from pipeline.common import cri, spr
 from pipeline.common.gds import Command, parse
+from pipeline.games.curious_village import board as board_parts
 from pipeline.games.curious_village import card as card_parts
-from pipeline.games.curious_village import corrections
-from pipeline.games.curious_village import emblem
+from pipeline.games.curious_village import corrections, emblem, numbering
 from pipeline.games.curious_village import judgement as judge
-from pipeline.games.curious_village import numbering
+from pipeline.games.curious_village import thumbnail as thumb_parts
 
 GAME_ID = "curious-village"
 GAME_TITLE = "Professeur Layton et l'Étrange Village HD"
@@ -157,6 +157,12 @@ SOUNDS: dict[str, str] = {
     "type": "SE_041",
     # Toucher qui lance l'énigme : qBaseObject::DoWaitTouch (PlaySound(13)).
     "touch": "SE_013",
+    # Geste refusé (pièce de trop, radeau vide…) : le jeu n'a pas de son dédié repéré ;
+    # le portage prend le son court de Quitter (**hypothèse**, docs/audio.md).
+    "refuse": "SE_003",
+    # Balance en équilibre : oScaleObject::DoFakeBalance joue PlaySound(0x9f) pendant
+    # l'hésitation du fléau.
+    "balance": "SE_159",
 }
 
 # Assets d'interface par rôle (écran titre du jeu) : boutons « Débuter » et « Continuer »
@@ -182,8 +188,16 @@ UI: dict[str, str] = {
     "touchPrompt": "ani/qend_touch.png",
     # chapeau de Layton dans son cercle, découpé du fond des picarats (sans texte)
     "emblem": "bg/picarat_bg_wifi.emblem.png",
+    # le même chapeau sans son cercle, posé sur le H du logo du site
+    "hat": "bg/picarat_bg_wifi.hat.png",
     # cadre de réponse de « Inscrire la réponse » (1 à 8 cases, plume), posé sur le plateau
     "answerFrame": "ani/nazo_input_frame.png",
+    # tableaux de l'écran des indices (un par onglet, encoche à sa place), 768×626
+    "hintBoard1": "bg/hint_1.png",
+    "hintBoard2": "bg/hint_2.png",
+    "hintBoard3": "bg/hint_3.png",
+    # panneau de progression du menu (résolues, score, temps…), libellés traduits, 640×567
+    "progressBoard": "bg/menutop2.board.png",
 }
 
 
@@ -289,6 +303,9 @@ DERIVED = {
     ".word.png": card_parts.word,
     ".skyline.png": card_parts.skyline,
     ".emblem.png": emblem.emblem,
+    ".hat.png": emblem.hat,
+    ".thumb.png": thumb_parts.thumbnail,
+    ".board.png": board_parts.board,
 }
 
 
@@ -307,7 +324,9 @@ def transform_of(logical: str):  # noqa: ANN201
     return None
 
 
-TRANSFORM_VERSION = f"{card_parts.VERSION}+{emblem.VERSION}"
+TRANSFORM_VERSION = (
+    f"{card_parts.VERSION}+{emblem.VERSION}+{thumb_parts.VERSION}+{board_parts.VERSION}"
+)
 
 
 def crop_of(logical: str) -> tuple[int, int, int, int] | None:
@@ -345,9 +364,8 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
     }
     ids = sorted(int(i) for i in titles_ref if only is None or int(i) in only)
     # Numéro affiché (ordre de l'histoire) et valeur en picarats.
-    shown_number = numbering.numbers(
-        (int(i) for i in titles_ref), numbering.story_order(apk.z.read(numbering.LIB))
-    )
+    story = numbering.story_order(apk.z.read(numbering.LIB))
+    shown_number = numbering.numbers((int(i) for i in titles_ref), story)
     values = numbering.picarats(apk.gds("assets/data/script/pcarot/pscript.gds"))
 
     puzzles: list[dict[str, Any]] = []
@@ -384,11 +402,18 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         if apk.common(thumbnail):
             assets["thumbnail"] = thumbnail
             all_files.add(thumbnail)
+        elif background := assets.get("background"):
+            # Pas d'illustration d'index (163) : vignette tirée du fond de l'énigme.
+            derived = background.removesuffix(".png") + ".thumb.png"
+            assets["thumbnail"] = derived
+            all_files.add(derived)
         puzzles.append(
             {
                 "id": pid,
                 "number": shown_number[pid],
                 **({"picarats": values[pid]} if pid in values else {}),
+                # Hors de la table de l'histoire : énigme bonus (0 picarat dans le jeu).
+                **({"bonus": True} if pid not in story else {}),
                 "mechanic": mechanic,
                 "params": [
                     {"op": c.opcode, "args": _fixed_args(pid, c.opcode, c.args)}

@@ -72,9 +72,11 @@ def test_pieces_9_fond_du_moteur(data: Extraction) -> None:
 
 
 def test_vignettes_de_l_index(data: Extraction) -> None:
-    # 162 illustrations « jiten » : toutes les énigmes sauf la 163, qui n'en a pas.
+    # 162 illustrations « jiten » ; la 163 n'en a pas : vignette tirée de son fond.
     with_thumb = [p["id"] for p in data.game["puzzles"] if "thumbnail" in p["assets"]]
-    assert len(with_thumb) == 162 and 163 not in with_thumb
+    assert len(with_thumb) == 163
+    assert puzzle(data, 163)["assets"]["thumbnail"] == "bg/q163_bg.thumb.png"
+    assert "bg/q163_bg.thumb.png" in data.game["files"]
     p2 = puzzle(data, 2)["assets"]
     assert p2["thumbnail"] == "bg/jiten_q2.png"
     assert p2["thumbnail"] not in p2["files"]
@@ -158,3 +160,11 @@ def test_correction_des_cibles_de_163(data: Extraction) -> None:
     # Cibles recalées sur les villages du fond HD (décalage mesuré, voir adapter.py).
     targets = [x["args"] for x in puzzle(data, 163)["params"] if x["op"] == 212]
     assert targets == [[536, 171, 30.0, "true"], [266, 171, 30.0, "false"]]
+
+
+def test_enigmes_bonus(data: Extraction) -> None:
+    # 28 énigmes hors de l'histoire (136 à 163 affichées) : marquées bonus, à 0 picarat.
+    bonus = [p for p in data.game["puzzles"] if p.get("bonus")]
+    assert len(bonus) == 28
+    assert sorted(p["number"] for p in bonus) == list(range(136, 164))
+    assert all(max(p.get("picarats", [0])) == 0 for p in bonus)

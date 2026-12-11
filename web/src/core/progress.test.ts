@@ -1,5 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { markSolved, resetProgressCache, solvedIds } from './progress.ts';
+import {
+  addPlayTime,
+  currentValue,
+  journal,
+  markOpened,
+  totalScore,
+  failureCount,
+  markFailed,
+  markSolved,
+  resetProgressCache,
+  solvedIds,
+} from './progress.ts';
 
 describe('progression', () => {
   beforeEach(() => {
@@ -22,5 +33,49 @@ describe('progression', () => {
     expect(solvedIds('cv').size).toBe(0);
     localStorage.setItem('hershel:cv2:solved', '[1,"x",2.5,4]');
     expect([...solvedIds('cv2')]).toEqual([1, 4]);
+  });
+
+  it('compte les échecs, plus après la résolution', () => {
+    markFailed('cv', 7);
+    markFailed('cv', 7);
+    expect(failureCount('cv', 7)).toBe(2);
+    resetProgressCache();
+    expect(failureCount('cv', 7)).toBe(2);
+    markSolved('cv', 7);
+    markFailed('cv', 7);
+    expect(failureCount('cv', 7)).toBe(2);
+    expect(failureCount('cv', 8)).toBe(0);
+  });
+
+  it('la valeur baisse à chaque échec, deux fois au plus (opcode 195)', () => {
+    const p = [30, 27, 24];
+    expect([0, 1, 2, 3, 9].map((f) => currentValue(p, f))).toEqual([30, 27, 24, 24, 24]);
+    expect(currentValue([], 1)).toBeUndefined();
+  });
+
+  it('carnet : énigmes découvertes, dernière ouverte, temps de jeu, gardés', () => {
+    markOpened('g', 12);
+    markOpened('g', 3);
+    markOpened('g', 12);
+    addPlayTime('g', 90_000);
+    addPlayTime('g', -5);
+    resetProgressCache();
+    expect(journal('g')).toEqual({ opened: [3, 12], last: 12, playMs: 90_000 });
+    expect(journal('autre')).toEqual({ opened: [], playMs: 0 });
+  });
+
+  it('score total : la valeur de chaque énigme résolue, après ses échecs', () => {
+    const puzzles = [
+      { id: 1, picarats: [30, 27, 24] },
+      { id: 2, picarats: [20, 18, 15] },
+      { id: 3, picarats: [0, 0, 0] },
+      { id: 4 },
+    ];
+    markFailed('g', 1);
+    markSolved('g', 1);
+    markSolved('g', 3);
+    markSolved('g', 4);
+    markFailed('g', 2);
+    expect(totalScore('g', puzzles)).toBe(27);
   });
 });

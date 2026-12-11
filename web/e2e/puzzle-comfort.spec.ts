@@ -95,3 +95,13 @@ test('pas de menu du clic droit, sauf dans un champ de saisie', async ({ page })
   expect(await prevented('.stage__image')).toBe(true);
   expect(await prevented('.draw-input__field')).toBe(false);
 });
+
+test('Annuler : grisé tant qu’il n’y a rien à annuler, comme dans le jeu', async ({ page }) => {
+  await page.goto('/#/puzzle/16');
+  const undo = page.getByRole('button', { name: /^Annuler/ });
+  await expect(undo).toBeDisabled();
+  await page.getByRole('gridcell', { name: /^Case a4(,|$)/ }).click();
+  await expect(undo).toBeEnabled();
+  await undo.click();
+  await expect(undo).toBeDisabled();
+});

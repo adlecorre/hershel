@@ -140,6 +140,7 @@ export const mechanic: Mechanic = {
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const draw = () => {
+      ctx.setRetryEnabled(history.length > 0);
       render(
         <CupView
           def={def}
@@ -161,7 +162,7 @@ export const mechanic: Mechanic = {
                   clearTimeout(timer);
                   timer = setTimeout(ctx.submit, AUTO_SUBMIT_MS);
                 }
-              }
+              } else ctx.refuse(); // verre plein, ou rien à verser
               lifted = null;
             }
             draw();

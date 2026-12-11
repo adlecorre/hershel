@@ -2,7 +2,7 @@ import { expect, test } from './fixtures.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 
-test('liste : une vignette par énigme, une icône à défaut', async ({ page }) => {
+test('liste : une vignette par énigme, la 163 tirée de son fond', async ({ page }) => {
   await page.goto('/#/enigmes');
   const thumb = (id: number) => page.locator(`.card[href="#/puzzle/${id}"] .card__thumb`);
   await expect(thumb(2).locator('img')).toHaveAttribute('loading', 'lazy');
@@ -12,9 +12,9 @@ test('liste : une vignette par énigme, une icône à défaut', async ({ page })
       .locator('img')
       .evaluate((i: HTMLImageElement) => i.naturalWidth),
   ).toBe(240);
-  // L'énigme 163 n'a pas d'illustration dans le jeu : icône de sa façon de jouer.
-  await expect(thumb(163).locator('svg')).toBeVisible();
-  await expect(page.locator('.card__thumb img')).toHaveCount(162);
+  // L'énigme 163 n'a pas d'illustration dans le jeu : vignette tirée de son fond.
+  await expect(thumb(163).locator('img')).toHaveAttribute('src', /q163_bg\.thumb/);
+  await expect(page.locator('.card__thumb img')).toHaveCount(163);
 });
 
 test('liste : filtrer par façon de jouer, puis revenir à toutes', async ({ page }) => {
@@ -81,4 +81,31 @@ test('liste : « Au hasard » ouvre une énigme de la liste affichée', async ({
   await page.getByRole('button', { name: 'Au hasard' }).click();
   await expect(page.locator('.puzzle__number')).toBeVisible();
   expect(ids).toContain(new URL(page.url()).hash);
+});
+
+test('liste : une énigme cachée sous les rideaux ne s’ouvre pas', async ({ page }) => {
+  await page.goto('/#/enigmes');
+  const card = page.locator('.card[href="#/puzzle/24"]');
+  await expect(card).toBeVisible();
+  // On fait défiler jusqu'à ce que la carte passe sous le lambrequin (haut de l'écran).
+  const box = await card.boundingBox();
+  if (!box) throw new Error('carte absente');
+  await page.mouse.wheel(0, box.y - 10);
+  await expect.poll(async () => (await card.boundingBox())?.y ?? 0).toBeLessThan(20);
+  const under = await card.boundingBox();
+  if (!under) throw new Error('carte absente');
+  await page.mouse.click(under.x + under.width / 2, 15);
+  await expect(page).toHaveURL(/#\/enigmes$/);
+  // Hors des rideaux, la même carte s'ouvre.
+  await page.mouse.click(under.x + under.width / 2, under.y + under.height - 20);
+  await expect(page).toHaveURL(/#\/puzzle\/24$/);
+});
+
+test('liste : les 28 énigmes bonus, marquées et filtrables', async ({ page }) => {
+  await page.goto('/#/enigmes');
+  await expect(page.locator('.card__badge--bonus')).toHaveCount(28);
+  await page.getByRole('link', { name: /^Bonus 28$/ }).click();
+  await expect(page).toHaveURL(/#\/enigmes\?type=bonus$/);
+  await expect(page.locator('.card')).toHaveCount(28);
+  await expect(page.locator('.card__number').first()).toHaveText(/136/);
 });

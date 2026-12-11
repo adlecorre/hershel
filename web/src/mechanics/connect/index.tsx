@@ -148,6 +148,7 @@ export const mechanic: Mechanic = {
     };
 
     const draw = () => {
+      ctx.setRetryEnabled(paths.size > 0);
       const total = def.ends.size;
       const done = [...def.ends.keys()].filter((l) => isDone(def, l, paths.get(l))).length;
       render(

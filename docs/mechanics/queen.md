@@ -18,6 +18,15 @@
   `q2` (rouge) et `red` (case rouge) ne sont pas utilisés : rôle supposé « menace », non
   affiché pour ne pas donner la réponse.
 
+## Casier des dames à poser
+Lu dans `oChessboardObject::Draw` (libll1.so) : les dames pas encore posées attendent à
+droite du plateau, en deux colonnes, à x = 562 + (i & 1) × 58, y = 192 + (i >> 1) × 56
+(repère de l'image du fond, **sans** le décalage de 17 px des paramètres : superposées au
+fond, les dames tombent au milieu des cases de 58 × 56), sprite `q1`. Le portage les affiche,
+décoratives : poser une dame en retire une du casier, la retirer l'y remet.
+Sons du jeu repérés au même endroit : SE_175 et SE_176 (rôle exact non vérifié, hypothèse :
+poser / retirer).
+
 ## Choix du portage
 - Toucher une case pose ou retire une dame. Au-delà de k dames, un message demande d'en
   retirer une.

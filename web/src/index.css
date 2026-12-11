@@ -365,6 +365,12 @@ textarea {
   color: var(--ink-soft);
 }
 
+.card__badge.card__badge--bonus {
+  background: #b8862f;
+  color: #2a1608;
+  font-weight: 700;
+}
+
 .card__badge {
   position: absolute;
   top: 0.45rem;
@@ -541,8 +547,12 @@ textarea {
     grid-template-columns: minmax(300px, 1fr) minmax(0, var(--board-w)) var(--cmd-w);
     align-items: start;
   }
+}
 
-  /* Le bouton du son est fixé en haut à droite : les commandes commencent dessous. */
+/* Le bouton du son est fixé en haut à droite. La colonne commence avec le plateau, déjà
+   sous le bouton (77 à 130 px du haut mesurés de 720 à 1080 px de haut) ; sur un écran bas,
+   le plateau remonte jusqu'au bouton : la colonne descend alors pour le laisser libre. */
+@media (min-width: 900px) and (max-height: 660px) {
   .theatre--bare .puzzle:not(.puzzle--end) .puzzle__commands {
     padding-top: 2.9rem;
   }
@@ -676,7 +686,7 @@ textarea {
 
 /* Initiale en relief : grande, à l'encre rouge, posée sur la première ligne (le texte
    suit sur la même ligne de base, rien ne s'enroule autour). */
-.puzzle__question::first-letter {
+.puzzle__question .rich-text__initial {
   margin-right: 0.03em;
   font-size: 2.2em;
   font-weight: 700;
@@ -908,21 +918,21 @@ textarea {
   position: absolute;
   inset: 0;
   z-index: 7;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 3%;
-  padding: 4%;
-  background: rgb(40 22 10 / 0.82);
+  overflow: hidden;
+  background: rgb(40 22 10 / 0.6);
   font-size: clamp(0.95rem, 2.5cqw, 1.25rem);
 }
 
-.hints-sheet__tabs {
-  display: flex;
-  gap: 2%;
+/* Tableau du jeu (bg/hint_N) et boutons posés aux coordonnées du jeu (hints.tsx). */
+.hints-sheet__board,
+.hints-sheet__slot,
+.hints-sheet__body {
+  position: absolute;
 }
 
-.hints-sheet__tab {
-  width: 24%;
+.hints-sheet__board {
+  max-width: none;
+  pointer-events: none;
 }
 
 .hints-sheet__tab.is-current {
@@ -932,20 +942,19 @@ textarea {
 .hints-sheet__body {
   overflow: auto;
   margin: 0;
+  color: var(--ink);
+  line-height: 1.45;
 }
 
 .hints-sheet__title {
   margin: 0 0 0.5rem;
+  font-family: var(--font-title);
 }
 
 .hints-sheet__locked {
+  margin: 0;
   color: var(--ink-soft);
   font-style: italic;
-}
-
-.hints-sheet__close {
-  justify-self: end;
-  width: 22%;
 }
 
 /* Draw Input2 */
@@ -1170,6 +1179,26 @@ textarea {
   stroke-linecap: round;
 }
 
+.cut-puzzle__line--out {
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+  animation: cut-line-out 0.25s ease-in forwards;
+}
+
+@keyframes cut-line-out {
+  to {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cut-puzzle__line--out {
+    display: none;
+  }
+}
+
 .cut-puzzle__line--rubber {
   opacity: 0.6;
   stroke-dasharray: 10 8;
@@ -1330,6 +1359,26 @@ textarea {
 
 .queen__cell:hover:not(:disabled) {
   box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.6);
+}
+
+.queen__spare {
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  animation: queen-spare-in 0.2s ease-out;
+}
+
+@keyframes queen-spare-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .queen__spare {
+    animation: none;
+  }
 }
 
 .queen__cell--fixed {
@@ -1510,13 +1559,82 @@ textarea {
   pointer-events: none;
 }
 
+.scale {
+  /* Un pixel de la scène 768×568 */
+  --scale-px: calc(100cqw / 768);
+}
+
+/* Fléau et plateaux bougent ensemble, au même rythme ; les poids posés suivent leur
+   plateau (même translate, même durée). */
 .scale__beam {
   transform-origin: 50% 42%;
-  transition: transform 0.6s ease-in-out;
+  transition: rotate 0.6s ease-in-out;
 }
 
 .scale__pan {
-  transition: transform 0.6s ease-in-out;
+  transition: translate 0.6s ease-in-out;
+}
+
+/* Équilibre : le fléau hésite puis se stabilise, comme oScaleObject::DoFakeBalance
+   (33 images à 60 i/s, 1 px par image : plateau gauche à -9 px, puis +7 px, puis 0 ;
+   le droit à l'opposé). Deux jeux de classes (a, b) pour relancer l'animation. */
+.scale__on-right {
+  --wobble-dir: -1;
+}
+
+.scale--wobble-a .scale__on-left,
+.scale--wobble-a .scale__on-right {
+  animation: scale-wobble-a 0.55s linear var(--wobble-delay, 0s);
+}
+
+.scale--wobble-b .scale__on-left,
+.scale--wobble-b .scale__on-right {
+  animation: scale-wobble-b 0.55s linear var(--wobble-delay, 0s);
+}
+
+.scale--wobble-a .scale__beam {
+  animation: scale-beam-a 0.55s linear var(--wobble-delay, 0s);
+}
+
+.scale--wobble-b .scale__beam {
+  animation: scale-beam-b 0.55s linear var(--wobble-delay, 0s);
+}
+
+@keyframes scale-wobble-a {
+  27% {
+    transform: translateY(calc(var(--wobble-dir, 1) * -9 * var(--scale-px)));
+  }
+  76% {
+    transform: translateY(calc(var(--wobble-dir, 1) * 7 * var(--scale-px)));
+  }
+}
+
+@keyframes scale-wobble-b {
+  27% {
+    transform: translateY(calc(var(--wobble-dir, 1) * -9 * var(--scale-px)));
+  }
+  76% {
+    transform: translateY(calc(var(--wobble-dir, 1) * 7 * var(--scale-px)));
+  }
+}
+
+/* Angle du fléau : 6° pour 16 px de plateau. */
+@keyframes scale-beam-a {
+  27% {
+    transform: rotate(3.375deg);
+  }
+  76% {
+    transform: rotate(-2.625deg);
+  }
+}
+
+@keyframes scale-beam-b {
+  27% {
+    transform: rotate(3.375deg);
+  }
+  76% {
+    transform: rotate(-2.625deg);
+  }
 }
 
 .scale__weigh,
@@ -1556,7 +1674,8 @@ textarea {
   touch-action: none;
   transition:
     left 0.3s ease-out,
-    top 0.3s ease-out;
+    top 0.3s ease-out,
+    translate 0.6s ease-in-out;
 }
 
 .scale__weight--drag {
@@ -1583,6 +1702,10 @@ textarea {
   .scale__pan,
   .scale__weight {
     transition: none;
+  }
+
+  .scale[class*='scale--wobble'] * {
+    animation: none;
   }
 }
 
@@ -2070,6 +2193,12 @@ textarea {
 }
 
 /* « Correct ! » reste pour les lecteurs d'écran : le mot de la carte le dit à l'œil. */
+.result__value {
+  margin: 0.75rem 0 0;
+  font-weight: 700;
+  color: var(--accent);
+}
+
 .result__title--card {
   position: absolute;
   width: 1px;
@@ -2283,6 +2412,13 @@ textarea {
   margin: 0 0.08em;
   color: #b8954a;
   font-weight: 400;
+}
+
+.puzzle-intro__value--bonus .puzzle-intro__unit {
+  padding: 0.3rem 0.9rem 0.3rem 1.2rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: clamp(1.1rem, 2.6vw, 1.5rem);
 }
 
 .puzzle-intro__unit {

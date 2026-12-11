@@ -15,3 +15,29 @@ Layton, tirée de l'index des énigmes du jeu : `ani/jiten_prize.png` (rôle d'i
 **Hypothèse (non vérifiée dans le code du jeu)** : or, argent et bronze distingueraient
 la façon dont l'énigme a été résolue (picarats restants ou nombre d'essais), `normal` une
 énigme pas encore résolue. Le site n'utilise que `gold` pour toute énigme résolue.
+
+## Picarats après un échec
+- Les paramètres de l'énigme (`pscript.gds`, opcode 195) donnent `[id, départ, après 1
+  échec, après 2 échecs]` : la valeur baisse au plus deux fois (ex. 25 → 22 → 20).
+- Le site compte les échecs par énigme (`hershel:<jeu>:failures` dans localStorage) ; plus
+  rien ne change une fois l'énigme résolue.
+- La valeur actuelle s'affiche sur l'écran d'ouverture (« 22/25 picarats ») ; l'écran
+  d'échec annonce la nouvelle valeur quand elle vient de baisser.
+- Énigmes bonus (136 à 163) : 0 picarat dans le jeu ; leur présentation est à décider.
+
+## Énigmes bonus
+Les 28 énigmes hors de la table de l'histoire (affichées 136 à 163) valent 0 picarat dans
+le jeu (opcode 195). Le pipeline les marque `bonus: true` ; le front ne leur invente pas
+de valeur : badge « Bonus » dans la liste, filtre « Bonus », et « Bonus » à la place de la
+valeur sur l'écran d'ouverture (validé par l'utilisateur le 11/12/2026).
+
+## Panneau de l'accueil
+Le panneau du menu du jeu (`bg/menutop2`, découpé par le pipeline en `menutop2.board`,
+libellés traduits) est rempli avec ce que garde le navigateur (`hershel:<jeu>:journal`) :
+- Énigmes résolues : les énigmes marquées résolues.
+- Énigmes découvertes : celles ouvertes au moins une fois (choix du portage ; dans le jeu,
+  une énigme est découverte quand on la rencontre dans l'histoire).
+- Score total : la valeur de chaque énigme résolue, après ses échecs.
+- Pièces S.O.S. : « ∞ », les indices sont gratuits ici.
+- Temps de jeu : le temps passé sur l'écran d'énigme, onglet visible.
+- Position actuelle : la dernière énigme ouverte ; le bouton Continuer la rouvre.

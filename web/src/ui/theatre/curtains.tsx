@@ -327,6 +327,8 @@ export function Curtains({ state }: { state: CurtainState }) {
         draw(buf, L, t, Math.min(1, pos), Math.max(0, pos - 1));
         g.putImageData(image, 0, 0);
       }
+      // Repère pour les tests : rideaux en mouvement (ouverture, fermeture, retrait).
+      c.toggleAttribute('data-moving', pos !== target.current);
       // Rien ne bouge une fois le rideau retiré (ou figé) : la boucle s'arrête.
       const still = reduced.matches || pos >= POSITION.away;
       if (pos !== target.current || !still) schedule();
@@ -338,10 +340,28 @@ export function Curtains({ state }: { state: CurtainState }) {
     const onVisibility = () => schedule();
 
     resize();
+    // Le canvas laisse passer le pointeur (pointer-events: none, sa forme est irrégulière) :
+    // un appui sur du tissu est arrêté ici, avant d'atteindre l'énigme cachée dessous.
+    // Seul le bouton du son est dessiné au-dessus des rideaux.
+    const onTissue = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest('.sound')) return false;
+      const x = Math.floor((e.clientX / innerWidth) * L.w);
+      const y = Math.floor((e.clientY / innerHeight) * L.h);
+      if (x < 0 || y < 0 || x >= L.w || y >= L.h) return false;
+      return (buf[y * L.w + x] ?? 0) !== 0;
+    };
+    const block = (e: MouseEvent) => {
+      if (!onTissue(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    const BLOCKED = ['pointerdown', 'mousedown', 'click', 'dblclick', 'contextmenu'] as const;
+    for (const type of BLOCKED) document.addEventListener(type, block, true);
     addEventListener('resize', resize);
     document.addEventListener('visibilitychange', onVisibility);
     reduced.addEventListener('change', schedule);
     return () => {
+      for (const type of BLOCKED) document.removeEventListener(type, block, true);
       cancelAnimationFrame(raf);
       removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);

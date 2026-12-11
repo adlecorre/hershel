@@ -148,6 +148,7 @@ export const mechanic: Mechanic = {
       const untouched = s && p && Math.hypot(p.x - s.x, p.y - s.y) <= SAME;
       if (!untouched || movedCount(def, pos) < def.moves) return true;
       message = `Vous ne pouvez déplacer que ${def.moves} pièce${def.moves > 1 ? 's' : ''}.`;
+      ctx.refuse();
       return false;
     };
     /** Pose une pièce ; `mergeKey` regroupe les pas du clavier en un seul coup. */
@@ -159,6 +160,7 @@ export const mechanic: Mechanic = {
     };
 
     const draw = () => {
+      ctx.setRetryEnabled(past.size > 0);
       render(
         <CoinView
           def={def}

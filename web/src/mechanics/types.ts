@@ -9,6 +9,16 @@ export interface MechanicContext {
   sprite: (logical: string) => SpriteSheet | undefined;
   /** À appeler quand le joueur valide depuis la mécanique (ex. touche Entrée). */
   submit: () => void;
+  /**
+   * Active ou grise le bouton Annuler, comme `qBaseObject::SetRetryButtonEnable` du jeu :
+   * gris tant qu'il n'y a rien à annuler. Une mécanique qui ne l'appelle jamais garde un
+   * bouton actif.
+   */
+  setRetryEnabled: (enabled: boolean) => void;
+  /** Geste refusé (pièce de trop, radeau vide…) : bruitage seul, rien d'écrit à l'écran. */
+  refuse: () => void;
+  /** Joue un bruitage du jeu par son rôle (`game.sounds`) ; sans effet s'il manque. */
+  play: (role: string) => void;
 }
 
 /** Zones où une mécanique peut dessiner. */

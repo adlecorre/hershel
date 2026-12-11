@@ -185,6 +185,8 @@ export const mechanic: Mechanic = {
     const art: Art = { asset: ctx.asset, sprite: ctx.sprite };
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let state = startState(def);
+    /** État de départ, pour griser Annuler tant que rien n'a bougé. */
+    const START = JSON.stringify(state);
     let seats = new Map<number, number>();
     let phase: Phase = 'play';
     let eaten: number[] = [];
@@ -220,6 +222,7 @@ export const mechanic: Mechanic = {
       const next = toggle(def, state, i);
       if (next === state) {
         message = 'Le radeau n’est pas de ce côté, ou il est plein.';
+        ctx.refuse();
       } else {
         if (next.where[i] === 'raft') {
           const taken = new Set(seats.values());
@@ -241,6 +244,7 @@ export const mechanic: Mechanic = {
           def.driver === 'man'
             ? 'Seul le passeur peut mener le radeau.'
             : 'Le radeau ne part pas à vide.';
+        ctx.refuse();
         draw();
         return;
       }
@@ -280,6 +284,7 @@ export const mechanic: Mechanic = {
     };
 
     const draw = () => {
+      ctx.setRetryEnabled(JSON.stringify(state) !== START);
       render(
         <RiverView
           def={def}

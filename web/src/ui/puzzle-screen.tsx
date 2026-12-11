@@ -11,7 +11,14 @@ import { debugEnabled } from '../core/debug.ts';
 import { Picture, preloadImage } from '../core/picture.tsx';
 import { RichText } from '../core/rich-text.tsx';
 import { music } from '../core/music.ts';
-import { markSolved } from '../core/progress.ts';
+import {
+  addPlayTime,
+  currentValue,
+  failureCount,
+  markFailed,
+  markOpened,
+  markSolved,
+} from '../core/progress.ts';
 import { hrefFor } from '../core/router.ts';
 import { lastListHref } from '../core/list-memory.ts';
 import { loadMechanic } from '../mechanics/registry.ts';
@@ -83,6 +90,30 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const index = ids.indexOf(id);
   const nextId = index >= 0 && index < ids.length - 1 ? ids[index + 1] : undefined;
 
+  // Carnet de l'accueil : énigme découverte, position actuelle, et temps passé dessus
+  // (onglet visible seulement).
+  useEffect(() => {
+    if (!puzzle) return;
+    const game = catalog.game.game.id;
+    markOpened(game, puzzle.id);
+    let since = document.hidden ? 0 : performance.now();
+    const flush = () => {
+      if (since) addPlayTime(game, performance.now() - since);
+      since = 0;
+    };
+    const onVisibility = () => {
+      if (document.hidden) flush();
+      else since = performance.now();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      flush();
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', flush);
+    };
+  }, [catalog, puzzle]);
+
   // Chargement du plugin de la mécanique.
   useEffect(() => {
     if (!puzzle) return;
@@ -99,6 +130,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
   /** La mécanique montée sait-elle afficher sa bonne réponse (mode débug) ? */
   const [solvable, setSolvable] = useState(false);
   const [canUndo, setCanUndo] = useState(false);
+  const [retryEnabled, setRetryEnabled] = useState(true);
 
   // Notes (mémo) : ouvertes, elles recouvrent le plateau ; valider les referme.
   const [memoOpen, setMemoOpen] = useState(false);
@@ -141,6 +173,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
     if (result === null) return;
     const ending: Phase = result ? 'correct' : 'fail';
     if (result) markSolved(catalog.game.game.id, id);
+    else markFailed(catalog.game.game.id, id);
     const outcome: Outcome = result ? 'correct' : 'wrong';
     const seq = judgeRef.current?.[outcome];
     if (seq && !reducedMotion()) {
@@ -194,6 +227,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
   useLayoutEffect(() => {
     if (mech.status !== 'ready' || !puzzle || !stageRef.current || !panelRef.current) return;
     let instance: MechanicInstance;
+    setRetryEnabled(true);
     try {
       instance = mech.mechanic.mount(
         { stage: stageRef.current, panel: panelRef.current },
@@ -202,6 +236,9 @@ export function PuzzleScreen({ catalog, id }: Props) {
           asset: (name) => assetRef(catalog, name),
           sprite: (name) => spriteSheet(catalog, name),
           submit,
+          setRetryEnabled,
+          refuse: () => music.play('refuse'),
+          play: (role) => music.play(role),
         },
       );
     } catch (error) {
@@ -247,6 +284,13 @@ export function PuzzleScreen({ catalog, id }: Props) {
   // Sans image de fin dédiée (dames, boules perdues…), le jeu garde la position du joueur :
   // le plateau reste affiché, figé.
   const showBoard = phase === 'play' || !ending;
+  // Après un échec : la nouvelle valeur, si elle vient de baisser (deux fois au plus).
+  const fails = failureCount(catalog.game.game.id, puzzle.id);
+  const picarats = puzzle.picarats ?? [];
+  const lowered =
+    phase === 'fail' && (picarats[0] ?? 0) > 0 && fails > 0 && fails < picarats.length
+      ? currentValue(picarats, fails)
+      : undefined;
 
   const reset = () => {
     instanceRef.current?.reset();
@@ -323,6 +367,9 @@ export function PuzzleScreen({ catalog, id }: Props) {
             {phase === 'fail' && (
               <div class="result result--fail">
                 <RichText text={text.fail} />
+                {lowered !== undefined && (
+                  <p class="result__value">Cette énigme vaut maintenant {lowered} picarats.</p>
+                )}
               </div>
             )}
           </div>
@@ -451,9 +498,10 @@ export function PuzzleScreen({ catalog, id }: Props) {
                 <CommandButton
                   catalog={catalog}
                   sheet="buttons"
-                  anim="modosu"
+                  anim={retryEnabled ? 'modosu' : 'erase'}
                   sound="back"
                   label={canUndo ? 'Annuler le dernier coup' : 'Annuler : recommencer l’énigme'}
+                  disabled={!retryEnabled}
                   onClick={undo}
                 />
               )}
@@ -490,8 +538,9 @@ export function PuzzleScreen({ catalog, id }: Props) {
           number={numberLabel(puzzle)}
           title={text.title}
           // Valeur actuelle = maximale tant que les échecs ne sont pas comptés.
-          value={puzzle.picarats?.[0]}
+          value={currentValue(puzzle.picarats ?? [], failureCount(catalog.game.game.id, puzzle.id))}
           max={puzzle.picarats?.[0]}
+          bonus={puzzle.bonus}
           sky={assetRef(catalog, judge?.correct.cardParts?.skyline)?.src}
           emblem={assetRef(catalog, catalog.game.ui?.emblem)?.src}
           onOpen={openPuzzle}
