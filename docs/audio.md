@@ -67,8 +67,9 @@ clic par `oButtonObject::Clicked`, 0 = aucun). **Le nombre est le numéro de la 
 | Notes : trait de crayon | SE_205 |
 | Tutoriel (`tuto_on`) | SE_020 |
 
-Le jeu n'a pas de bouton « Annuler » sur l'écran d'énigme HD ; le portage prend `modosu`
-(sprite) et lui donne SE_009, le son de Retour (choix du portage).
+Le bouton Annuler est le « Réessayer » du jeu (`nazo_command`, animations `retry` et
+`retry_gray`, activé par `qBaseObject::SetRetryButtonEnable`). Son son n'est pas encore
+repéré : le portage lui donne SE_009, le son de Retour (**hypothèse**).
 
 ### Mécaniques
 | Objet du jeu | Sons |
