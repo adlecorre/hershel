@@ -14,6 +14,7 @@ from typing import Any
 
 from pipeline.common import cri, spr
 from pipeline.common.gds import Command, parse
+from pipeline.games.curious_village import board as board_parts
 from pipeline.games.curious_village import card as card_parts
 from pipeline.games.curious_village import corrections, emblem, numbering
 from pipeline.games.curious_village import judgement as judge
@@ -195,6 +196,8 @@ UI: dict[str, str] = {
     "hintBoard1": "bg/hint_1.png",
     "hintBoard2": "bg/hint_2.png",
     "hintBoard3": "bg/hint_3.png",
+    # panneau de progression du menu (résolues, score, temps…), libellés traduits, 640×567
+    "progressBoard": "bg/menutop2.board.png",
 }
 
 
@@ -302,6 +305,7 @@ DERIVED = {
     ".emblem.png": emblem.emblem,
     ".hat.png": emblem.hat,
     ".thumb.png": thumb_parts.thumbnail,
+    ".board.png": board_parts.board,
 }
 
 
@@ -320,7 +324,9 @@ def transform_of(logical: str):  # noqa: ANN201
     return None
 
 
-TRANSFORM_VERSION = f"{card_parts.VERSION}+{emblem.VERSION}+{thumb_parts.VERSION}"
+TRANSFORM_VERSION = (
+    f"{card_parts.VERSION}+{emblem.VERSION}+{thumb_parts.VERSION}+{board_parts.VERSION}"
+)
 
 
 def crop_of(logical: str) -> tuple[int, int, int, int] | None:

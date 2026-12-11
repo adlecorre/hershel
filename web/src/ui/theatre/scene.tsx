@@ -3,6 +3,9 @@ import { assetRef, type AssetRef, type Catalog } from '../../core/data.ts';
 import { hrefFor, type Route } from '../../core/router.ts';
 import { music } from '../../core/music.ts';
 import { Logo } from './logo.tsx';
+import { ProgressBoard } from './progress-board.tsx';
+import { journal, useSolved } from '../../core/progress.ts';
+import { numberLabel } from '../../core/data.ts';
 import licenseUrl from '../../assets/fonts/professor-layton/license.txt?url';
 import readmeUrl from '../../assets/fonts/professor-layton/readme.txt?url';
 
@@ -66,14 +69,22 @@ function PuppetButton({
   children,
   onClick,
   sway = 0,
+  small = false,
 }: {
   href: string;
   children: ComponentChildren;
   onClick?: () => void;
   sway?: number;
+  /** Bouton secondaire, plus petit (Crédits). */
+  small?: boolean;
 }) {
   return (
-    <a class="puppet-button" href={href} onClick={onClick} style={{ '--sway-seed': sway }}>
+    <a
+      class={`puppet-button${small ? ' puppet-button--small' : ''}`}
+      href={href}
+      onClick={onClick}
+      style={{ '--sway-seed': sway }}
+    >
       <span class="puppet-button__plank">{children}</span>
     </a>
   );
@@ -99,6 +110,10 @@ export function Scene({
   const logo = catalog && assetRef(catalog, catalog.game.ui?.logo);
   const poster = catalog && assetRef(catalog, catalog.game.ui?.poster);
   const hat = catalog && assetRef(catalog, catalog.game.ui?.hat);
+  // Abonné à la progression : le panneau et Continuer suivent la dernière énigme ouverte.
+  useSolved(catalog?.game.game.id ?? '');
+  const lastId = catalog && journal(catalog.game.game.id).last;
+  const last = catalog?.game.puzzles.find((p) => p.id === lastId);
   const set = (name: Shot) => ({
     class: `set set--${name}`,
     style: { left: `${SHOTS[name][0] * 100}%`, top: `${SHOTS[name][1] * 100}%` },
@@ -114,16 +129,32 @@ export function Scene({
           <h1 class="home__title">
             <Logo hat={hat?.src} />
           </h1>
-          <nav class="home__menu" aria-label="Menu principal">
-            <PuppetButton href={hrefFor.games()} onClick={() => music.unlock()} sway={1}>
-              {catalog && <GameIcon catalog={catalog} icon="hat" />}
-              Jouer
-            </PuppetButton>
-            <PuppetButton href={hrefFor.credits()} onClick={() => music.unlock()} sway={2}>
-              {catalog && <GameIcon catalog={catalog} icon="scroll" />}
-              Crédits
-            </PuppetButton>
-          </nav>
+          <div class="home__body">
+            {catalog && <ProgressBoard catalog={catalog} />}
+            <nav class="home__menu" aria-label="Menu principal">
+              <PuppetButton href={hrefFor.games()} onClick={() => music.unlock()} sway={1}>
+                {catalog && <GameIcon catalog={catalog} icon="hat" />}
+                Jouer
+              </PuppetButton>
+              {/* Comme le bouton « Continuer » du jeu (son icône de parchemin). */}
+              {last && (
+                <PuppetButton
+                  href={hrefFor.puzzle(last.id)}
+                  onClick={() => music.unlock()}
+                  sway={3}
+                >
+                  {catalog && <GameIcon catalog={catalog} icon="scroll" />}
+                  <span class="puppet-button__text">
+                    Continuer
+                    <small class="puppet-button__sub">Énigme {numberLabel(last)}</small>
+                  </span>
+                </PuppetButton>
+              )}
+              <PuppetButton href={hrefFor.credits()} onClick={() => music.unlock()} sway={2} small>
+                Crédits
+              </PuppetButton>
+            </nav>
+          </div>
         </section>
 
         <section {...set('games')} aria-label="Choix du jeu">

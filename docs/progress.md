@@ -30,3 +30,14 @@ Les 28 énigmes hors de la table de l'histoire (affichées 136 à 163) valent 0 
 le jeu (opcode 195). Le pipeline les marque `bonus: true` ; le front ne leur invente pas
 de valeur : badge « Bonus » dans la liste, filtre « Bonus », et « Bonus » à la place de la
 valeur sur l'écran d'ouverture (validé par l'utilisateur le 11/12/2026).
+
+## Panneau de l'accueil
+Le panneau du menu du jeu (`bg/menutop2`, découpé par le pipeline en `menutop2.board`,
+libellés traduits) est rempli avec ce que garde le navigateur (`hershel:<jeu>:journal`) :
+- Énigmes résolues : les énigmes marquées résolues.
+- Énigmes découvertes : celles ouvertes au moins une fois (choix du portage ; dans le jeu,
+  une énigme est découverte quand on la rencontre dans l'histoire).
+- Score total : la valeur de chaque énigme résolue, après ses échecs.
+- Pièces S.O.S. : « ∞ », les indices sont gratuits ici.
+- Temps de jeu : le temps passé sur l'écran d'énigme, onglet visible.
+- Position actuelle : la dernière énigme ouverte ; le bouton Continuer la rouvre.

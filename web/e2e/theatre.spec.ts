@@ -23,6 +23,23 @@ test('accueil : Jouer mène au choix du jeu, puis à la liste ; Crédits et reto
   await expect(page).toHaveURL(/#\/$/);
 });
 
+test('accueil : panneau de progression du jeu, et Continuer rouvre la dernière énigme', async ({
+  page,
+}) => {
+  await page.goto('/#/');
+  const board = page.getByRole('region', { name: 'Votre progression' });
+  await expect(board.getByLabel('0 énigmes découvertes')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Continuer/ })).toHaveCount(0);
+
+  await page.goto('/#/puzzle/16');
+  await expect(page.getByRole('heading', { name: 'Dames en folie (1)' })).toBeVisible();
+  await page.goto('/#/');
+  await expect(board.getByLabel('1 énigmes découvertes')).toBeVisible();
+  await expect(board.getByText('Dames en folie (1)')).toBeVisible();
+  await page.getByRole('link', { name: /Continuer/ }).click();
+  await expect(page).toHaveURL(/#\/puzzle\/16$/);
+});
+
 test('bouton du son : le choix est retenu après rechargement', async ({ page }) => {
   await page.goto('/#/');
   const sound = page.getByRole('button', { name: /le son/ });

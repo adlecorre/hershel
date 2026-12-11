@@ -11,7 +11,14 @@ import { debugEnabled } from '../core/debug.ts';
 import { Picture, preloadImage } from '../core/picture.tsx';
 import { RichText } from '../core/rich-text.tsx';
 import { music } from '../core/music.ts';
-import { currentValue, failureCount, markFailed, markSolved } from '../core/progress.ts';
+import {
+  addPlayTime,
+  currentValue,
+  failureCount,
+  markFailed,
+  markOpened,
+  markSolved,
+} from '../core/progress.ts';
 import { hrefFor } from '../core/router.ts';
 import { lastListHref } from '../core/list-memory.ts';
 import { loadMechanic } from '../mechanics/registry.ts';
@@ -82,6 +89,30 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const ids = catalog.game.puzzles.map((p) => p.id);
   const index = ids.indexOf(id);
   const nextId = index >= 0 && index < ids.length - 1 ? ids[index + 1] : undefined;
+
+  // Carnet de l'accueil : énigme découverte, position actuelle, et temps passé dessus
+  // (onglet visible seulement).
+  useEffect(() => {
+    if (!puzzle) return;
+    const game = catalog.game.game.id;
+    markOpened(game, puzzle.id);
+    let since = document.hidden ? 0 : performance.now();
+    const flush = () => {
+      if (since) addPlayTime(game, performance.now() - since);
+      since = 0;
+    };
+    const onVisibility = () => {
+      if (document.hidden) flush();
+      else since = performance.now();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', flush);
+    return () => {
+      flush();
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', flush);
+    };
+  }, [catalog, puzzle]);
 
   // Chargement du plugin de la mécanique.
   useEffect(() => {

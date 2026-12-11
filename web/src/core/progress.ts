@@ -90,10 +90,88 @@ export function currentValue(picarats: readonly number[], failures: number): num
   return picarats[Math.min(failures, picarats.length - 1)];
 }
 
+/**
+ * Carnet de jeu, pour le panneau de l'accueil (`bg/menutop2` du jeu) : énigmes ouvertes au
+ * moins une fois (« découvertes »), la dernière ouverte (« Position actuelle », reprise
+ * par Continuer) et le temps passé sur les énigmes.
+ */
+export interface Journal {
+  opened: number[];
+  last?: number | undefined;
+  playMs: number;
+}
+
+const journalKey = (game: string) => `hershel:${game}:journal`;
+const journalMemory = new Map<string, Journal>();
+
+function readJournal(game: string): Journal {
+  const cached = journalMemory.get(game);
+  if (cached) return cached;
+  const j: Journal = { opened: [], playMs: 0 };
+  try {
+    const raw = localStorage.getItem(journalKey(game));
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    if (parsed && typeof parsed === 'object') {
+      const o = parsed as Record<string, unknown>;
+      if (Array.isArray(o.opened)) j.opened = o.opened.filter((n) => Number.isInteger(n));
+      if (Number.isInteger(o.last)) j.last = o.last as number;
+      if (typeof o.playMs === 'number' && o.playMs >= 0) j.playMs = o.playMs;
+    }
+  } catch {
+    // stockage indisponible ou abîmé : on repart de zéro
+  }
+  journalMemory.set(game, j);
+  return j;
+}
+
+function saveJournal(game: string, j: Journal): void {
+  try {
+    localStorage.setItem(journalKey(game), JSON.stringify(j));
+  } catch {
+    // quota ou stockage refusé : reste en mémoire
+  }
+  for (const l of listeners) l();
+}
+
+export function journal(game: string): Readonly<Journal> {
+  return readJournal(game);
+}
+
+/** Une énigme vient d'être ouverte : découverte, et nouvelle position actuelle. */
+export function markOpened(game: string, id: number): void {
+  const j = readJournal(game);
+  if (!j.opened.includes(id)) j.opened = [...j.opened, id].sort((a, b) => a - b);
+  j.last = id;
+  saveJournal(game, j);
+}
+
+/** Temps passé sur une énigme, ajouté au temps de jeu. */
+export function addPlayTime(game: string, ms: number): void {
+  if (!(ms > 0)) return;
+  const j = readJournal(game);
+  j.playMs += ms;
+  saveJournal(game, j);
+}
+
+/** Score total : la valeur de chaque énigme résolue au moment de sa résolution. */
+export function totalScore(
+  game: string,
+  puzzles: readonly { id: number; picarats?: number[] | undefined }[],
+): number {
+  const solved = read(game);
+  let sum = 0;
+  for (const p of puzzles) {
+    if (!solved.has(p.id)) continue;
+    sum += currentValue(p.picarats ?? [], failureCount(game, p.id)) ?? 0;
+  }
+  return sum;
+}
+
 /** Pour les tests : oublie la copie en mémoire. */
 export function resetProgressCache(): void {
   memory.clear();
   failMemory.clear();
+  journalMemory.clear();
 }
 
 /** Énigmes résolues de ce jeu, à jour quand une énigme est résolue. */

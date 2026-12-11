@@ -415,13 +415,75 @@
 }
 
 /* --- Boutons sur tige -------------------------------------------------------------- */
-.home__menu {
+/* Sous le logo : le panneau de progression du jeu et le menu, côte à côte sur un grand
+   écran, l'un sous l'autre sur un téléphone. */
+.home__body {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: clamp(1rem, 6vw, 5rem);
-  margin-top: auto;
-  margin-bottom: var(--stage-bottom);
+  gap: clamp(1rem, 4vw, 3.5rem);
+  margin: auto 0 var(--stage-bottom);
+  padding-top: 1rem;
+}
+
+.home__menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.9rem, 2.4vh, 1.6rem);
+}
+
+/* --- Panneau de progression (bg/menutop2 du jeu) ------------------------------------ */
+.progress-board {
+  position: relative;
+  width: clamp(260px, min(34vw, 52vh), 420px);
+  background-size: 100% 100%;
+  border-radius: 6px;
+  /* Tailles des valeurs en largeur du panneau. */
+  container-type: inline-size;
+  filter: drop-shadow(0 12px 14px rgb(0 0 0 / 0.5));
+  animation: bob 4.3s ease-in-out infinite alternate;
+}
+
+.progress-board__value {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  font:
+    700 8cqi/1 Alegreya,
+    Georgia,
+    serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: #4a2a10;
+}
+
+.progress-board__value--hours,
+.progress-board__value--minutes {
+  font-size: 5.5cqi;
+  padding-right: 1cqi;
+}
+
+.progress-board__value--coins {
+  font-size: 10cqi;
+}
+
+.progress-board__place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 4.4cqi;
+  text-align: center;
+}
+
+.progress-board__title {
+  max-width: 100%;
+  margin-top: 0.15em;
+  overflow: hidden;
+  font-weight: 400;
+  font-style: italic;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .puppet-button {
@@ -437,8 +499,14 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
-  padding: 0.3em 0.85em 0.35em;
-  font: 400 clamp(1.3rem, 3.4vw, 2.3rem) var(--font-title);
+  padding: 0.25em 0.9em 0.3em;
+  /* Alegreya en petites capitales : lisible, dans le ton du texte des énigmes. */
+  font:
+    700 clamp(1.25rem, 2.6vw, 2rem) Alegreya,
+    Georgia,
+    serif;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
   color: var(--cream);
   text-shadow:
     2px 0 #3a1d0c,
@@ -460,6 +528,26 @@
   transition:
     transform 0.18s ease,
     filter 0.18s ease;
+}
+
+.puppet-button--small .puppet-button__plank {
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+}
+
+.puppet-button__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.puppet-button__sub {
+  margin-top: 0.15em;
+  font-size: 0.5em;
+  font-weight: 400;
+  font-style: italic;
+  font-variant: normal;
+  letter-spacing: 0.02em;
 }
 
 .puppet-button__icon {
@@ -815,6 +903,7 @@ a.game-card::after {
 
   .home__title,
   .home__title .logo,
+  .progress-board,
   .hang,
   .puppet-button {
     animation: none;
