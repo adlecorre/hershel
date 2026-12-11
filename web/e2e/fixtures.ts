@@ -64,6 +64,8 @@ export async function retry(page: import('@playwright/test').Page) {
  * énoncé qui s'écrit ; un toucher lance l'énigme.
  */
 export async function passIntro(page: Page) {
+  // Les rideaux arrêtent les clics sur ce qu'ils couvrent : attendre qu'ils soient immobiles.
+  await expect(page.locator('.curtains[data-moving]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Commencer', exact: true }).click();
   await page.getByRole('button', { name: 'Commencer l’énigme', exact: true }).click();
   await expect(page.locator('.puzzle-intro')).toHaveCount(0);
