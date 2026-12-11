@@ -35,5 +35,6 @@
 - Toucher un verre le soulève, toucher un autre verse, retoucher le même le repose
   (Échap aussi). Soulever et reposer ne compte pas comme une opération.
 - Le liquide monte et descend en 0,5 s (coupé avec `prefers-reduced-motion`).
-- « Annuler le dernier transvasement » ; le but atteint valide tout seul.
+- Le but atteint valide tout seul. Le jeu n'a pas d'« annuler le dernier coup » : son bouton Annuler (`SetRetryButtonEnable`) remet tout à zéro, grisé tant qu'aucun coup n'est joué (`qCupObject::Do`). Annuler recommence donc
+  l'énigme ; `oCupObject::MoveBack` existe mais n'est appelé par aucun code repéré.
 - Mode débug : la plus courte solution est rejouée dans l'historique (compteur juste).

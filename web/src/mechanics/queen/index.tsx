@@ -85,13 +85,11 @@ export const mechanic: Mechanic = {
         stage,
       );
       render(
-        <div class="cut-puzzle__panel">
-          <span class="cut-puzzle__count">
+        <div class="mechanic-status">
+          <span>
             Dames : {placed.length} / {def.count}
           </span>
-          <span class="cut-puzzle__message" role="status">
-            {message}
-          </span>
+          <span role="status">{message}</span>
         </div>,
         panel,
       );

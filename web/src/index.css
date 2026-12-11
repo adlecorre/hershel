@@ -530,14 +530,6 @@ textarea {
   --cmd-w: clamp(84px, 7.5vw, 118px);
 }
 
-/* Sans rideaux, le panneau de la mécanique (compteurs, boutons) repose sur du papier. */
-.theatre--bare .puzzle__panel:not(:empty) {
-  padding: 0.5rem 0.75rem;
-  background: var(--paper);
-  border: 2px solid var(--paper-edge);
-  border-radius: 10px;
-}
-
 .puzzle__layout {
   display: grid;
   gap: 1rem;
@@ -799,10 +791,6 @@ textarea {
   place-items: center;
   height: 100%;
   color: var(--ink-soft);
-}
-
-.puzzle__panel:not(:empty) {
-  margin-top: 0.75rem;
 }
 
 .puzzle__need-answer {
@@ -1193,19 +1181,15 @@ textarea {
   pointer-events: none;
 }
 
-.cut-puzzle__panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.cut-puzzle__count {
-  font-weight: bold;
-}
-
-.cut-puzzle__message {
-  color: #8a1c0c;
+/* Compteurs et messages d'une mécanique : le plateau les montre déjà (chiffres du jeu,
+   pièces posées) ; ils restent pour les lecteurs d'écran. */
+.mechanic-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Mode débug (?debug) */
@@ -1720,6 +1704,7 @@ textarea {
   cursor: var(--cursor-hand);
 }
 
+.river__raft,
 .river__item {
   padding: 0;
   border: 0;
@@ -1731,10 +1716,12 @@ textarea {
   transition-duration: 0.25s;
 }
 
+.river__raft:disabled,
 .river__item:disabled {
   cursor: var(--cursor-arrow);
 }
 
+.river__raft:focus-visible,
 .river__item:focus-visible {
   outline: 3px dashed var(--ink);
   outline-offset: 2px;

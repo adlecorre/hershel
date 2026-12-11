@@ -29,6 +29,7 @@ hampe (411, 297) — mais la flèche ne se distingue pas à l'œil dans les trai
 Si un contour visiblement juste était refusé, c'est ce repère qu'il faudrait revoir.
 
 ## Choix du portage
-- Un seul trait ; un nouveau trait remplace le précédent ; « Effacer ».
+- Un seul trait ; un nouveau trait remplace le précédent ; Annuler efface
+  (le jeu active son bouton Annuler dans `qTraceObject`).
 - Moins de 8 points (clic, trait accidentel) : pas une réponse.
 - Pas d'équivalent clavier pour l'instant (dessin à main levée).

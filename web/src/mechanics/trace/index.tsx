@@ -53,19 +53,8 @@ function TraceView({ def, loop, drawing, onDown, onMove, onUp }: ViewProps) {
   );
 }
 
-function Panel({ canErase, onErase }: { canErase: boolean; onErase: () => void }) {
-  return (
-    <div class="cut-puzzle__panel">
-      <span class="cut-puzzle__count">Tracez le contour d'un seul trait.</span>
-      <button type="button" class="button button--ghost" disabled={!canErase} onClick={onErase}>
-        Effacer
-      </button>
-    </div>
-  );
-}
-
 export const mechanic: Mechanic = {
-  mount({ stage, panel }, ctx): MechanicInstance {
+  mount({ stage }, ctx): MechanicInstance {
     const def = parseTrace(ctx.puzzle);
     let loop: Point[] = [];
     let drawing = false;
@@ -106,16 +95,6 @@ export const mechanic: Mechanic = {
         />,
         stage,
       );
-      render(
-        <Panel
-          canErase={loop.length > 0}
-          onErase={() => {
-            loop = [];
-            draw();
-          }}
-        />,
-        panel,
-      );
     };
     draw();
 
@@ -134,7 +113,6 @@ export const mechanic: Mechanic = {
       },
       destroy() {
         render(null, stage);
-        render(null, panel);
       },
     };
   },

@@ -114,18 +114,8 @@ function SlideView(props: ViewProps) {
   );
 }
 
-function Panel({ canUndo, onUndo }: { canUndo: boolean; onUndo: () => void }) {
-  return (
-    <div class="cut-puzzle__panel">
-      <button type="button" class="button button--ghost" disabled={!canUndo} onClick={onUndo}>
-        Annuler le dernier déplacement
-      </button>
-    </div>
-  );
-}
-
 export const mechanic: Mechanic = {
-  mount({ stage, panel }, ctx): MechanicInstance {
+  mount({ stage }, ctx): MechanicInstance {
     const def = parseSlide(ctx.puzzle, ctx.sprite);
     const sheet = ctx.asset(def.sheet);
     let pos: Positions = startPositions(def);
@@ -279,21 +269,6 @@ export const mechanic: Mechanic = {
         />,
         stage,
       );
-      render(
-        <Panel
-          canUndo={history.length > 0}
-          onUndo={() => {
-            const last = history[history.length - 1];
-            if (!last) return;
-            // La pièce refait son chemin à l'envers.
-            pending.set(last.piece, [...last.trail].reverse());
-            pos = last.before;
-            history = history.slice(0, -1);
-            draw();
-          }}
-        />,
-        panel,
-      );
       animate(starts);
     };
     draw();
@@ -313,7 +288,7 @@ export const mechanic: Mechanic = {
         const found = solveSlide(def);
         if (!found) return;
         clearTimeout(timer);
-        // Rejoue la solution : le compteur et « Annuler » restent justes. Les pas successifs
+        // Rejoue la solution : le compteur reste juste. Les pas successifs
         // d'une même pièce font un seul déplacement, comme un glisser du joueur.
         pos = startPositions(def);
         history = [];
@@ -335,7 +310,6 @@ export const mechanic: Mechanic = {
       destroy() {
         clearTimeout(timer);
         render(null, stage);
-        render(null, panel);
       },
     };
   },

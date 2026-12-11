@@ -52,6 +52,6 @@ exactement les nombres que donnent les textes du jeu.
 - Bandeau d'échec centré en y = 190, puis retour au départ après 2,2 s.
 
 ## Interface
-Toucher un animal le fait monter ou descendre ; toucher le radeau, ou « Traverser »,
+Toucher un animal le fait monter ou descendre ; toucher le radeau (bouton « Traverser »)
 fait la traversée (0,9 s, sans animation si l'utilisateur a choisi de réduire les
 animations). Au clavier, chaque élément est un bouton.

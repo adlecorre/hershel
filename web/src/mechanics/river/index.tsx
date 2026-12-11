@@ -4,7 +4,6 @@ import { frameStyle } from '../../core/sprite.ts';
 import { STAGE_WIDTH, percentBox } from '../stage.ts';
 import type { Mechanic, MechanicInstance } from '../types.ts';
 import {
-  aboard,
   canCross,
   checkRiver,
   cross,
@@ -113,9 +112,11 @@ function RiverView({ def, art, state, seats, phase, eaten, tick, onItem, onRaft 
           />
         );
       })}
-      <div
+      <button
+        type="button"
         class="river__raft"
-        aria-hidden="true"
+        aria-label="Traverser"
+        disabled={phase !== 'play'}
         style={{ ...percentBox(raftX, RAFT.y, RAFT.w, RAFT.h), ...raft.style }}
         onClick={onRaft}
       />
@@ -168,16 +169,12 @@ function RiverView({ def, art, state, seats, phase, eaten, tick, onItem, onRaft 
   );
 }
 
-function Panel(props: { crossings: number; canGo: boolean; message: string; onCross: () => void }) {
+/** Compteur et messages pour les lecteurs d'écran : le plateau montre déjà le compteur du jeu. */
+function Status(props: { crossings: number; message: string }) {
   return (
-    <div class="cut-puzzle__panel">
-      <button type="button" class="button" disabled={!props.canGo} onClick={props.onCross}>
-        Traverser
-      </button>
-      <span class="cut-puzzle__count">Traversées : {props.crossings}</span>
-      <span class="cut-puzzle__message" role="status">
-        {props.message}
-      </span>
+    <div class="mechanic-status">
+      <span>Traversées : {props.crossings}</span>
+      <span role="status">{props.message}</span>
     </div>
   );
 }
@@ -297,15 +294,7 @@ export const mechanic: Mechanic = {
         />,
         stage,
       );
-      render(
-        <Panel
-          crossings={state.crossings}
-          canGo={phase === 'play' && aboard(state).length > 0}
-          message={message}
-          onCross={onCross}
-        />,
-        panel,
-      );
+      render(<Status crossings={state.crossings} message={message} />, panel);
     };
     draw();
 

@@ -180,13 +180,11 @@ interface PanelProps {
  */
 function Panel({ def, moved, message }: PanelProps) {
   return (
-    <div class="cut-puzzle__panel">
-      <span class="cut-puzzle__count">
+    <div class="mechanic-status">
+      <span>
         Allumettes déplacées : {moved} / {def.moves}
       </span>
-      <span class="cut-puzzle__message" role="status">
-        {message}
-      </span>
+      <span role="status">{message}</span>
     </div>
   );
 }

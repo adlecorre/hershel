@@ -129,18 +129,8 @@ function CupView({ def, sheet, sprites, levels, lifted, moves, onCup, onEscape }
   );
 }
 
-function Panel({ canUndo, onUndo }: { canUndo: boolean; onUndo: () => void }) {
-  return (
-    <div class="cut-puzzle__panel">
-      <button type="button" class="button button--ghost" disabled={!canUndo} onClick={onUndo}>
-        Annuler le dernier transvasement
-      </button>
-    </div>
-  );
-}
-
 export const mechanic: Mechanic = {
-  mount({ stage, panel }, ctx): MechanicInstance {
+  mount({ stage }, ctx): MechanicInstance {
     const def = parseCup(ctx.puzzle);
     const sheet = def.sheet ? ctx.asset(def.sheet) : undefined;
     const sprites = def.sheet ? ctx.sprite(def.sheet) : undefined;
@@ -183,21 +173,6 @@ export const mechanic: Mechanic = {
         />,
         stage,
       );
-      render(
-        <Panel
-          canUndo={history.length > 0}
-          onUndo={() => {
-            const last = history[history.length - 1];
-            if (!last) return;
-            clearTimeout(timer);
-            levels = last;
-            history = history.slice(0, -1);
-            lifted = null;
-            draw();
-          }}
-        />,
-        panel,
-      );
     };
     draw();
 
@@ -225,7 +200,6 @@ export const mechanic: Mechanic = {
       destroy() {
         clearTimeout(timer);
         render(null, stage);
-        render(null, panel);
       },
     };
   },

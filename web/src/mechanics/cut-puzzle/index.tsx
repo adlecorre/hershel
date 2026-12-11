@@ -117,25 +117,16 @@ function CutView({ def, pins, state, onDown, onMove, onUp }: ViewProps) {
   );
 }
 
-function Panel({ def, state, onUndo }: { def: CutDef; state: State; onUndo: () => void }) {
+/** Compteur et messages pour les lecteurs d'écran (un appui sur un trait l'efface). */
+function Status({ def, state }: { def: CutDef; state: State }) {
   return (
-    <div class="cut-puzzle__panel">
+    <div class="mechanic-status">
       {def.maxLines !== null && (
-        <span class="cut-puzzle__count">
+        <span>
           Traits : {state.lines.length} / {def.maxLines}
         </span>
       )}
-      <button
-        type="button"
-        class="button button--ghost"
-        disabled={state.lines.length === 0}
-        onClick={onUndo}
-      >
-        Annuler le dernier trait
-      </button>
-      <span class="cut-puzzle__message" role="status">
-        {state.message}
-      </span>
+      <span role="status">{state.message}</span>
     </div>
   );
 }
@@ -224,14 +215,7 @@ export const mechanic: Mechanic = {
         <CutView def={def} pins={pins} state={state} onDown={onDown} onMove={onMove} onUp={onUp} />,
         stage,
       );
-      render(
-        <Panel
-          def={def}
-          state={state}
-          onUndo={() => update({ lines: state.lines.slice(0, -1), start: null, message: '' })}
-        />,
-        panel,
-      );
+      render(<Status def={def} state={state} />, panel);
     };
     draw();
 

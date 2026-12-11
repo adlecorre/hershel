@@ -218,10 +218,8 @@ function ScaleView(props: ViewProps) {
 
 function Panel({ message }: { message: string }) {
   return (
-    <div class="cut-puzzle__panel">
-      <span class="cut-puzzle__message" role="status">
-        {message}
-      </span>
+    <div class="mechanic-status">
+      <span role="status">{message}</span>
     </div>
   );
 }

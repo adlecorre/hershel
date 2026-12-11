@@ -106,13 +106,11 @@ function CoinView({ def, pos, selected, drag, coins, digits, ...on }: ViewProps)
 
 function Panel({ def, moved, message }: { def: CoinDef; moved: number; message: string }) {
   return (
-    <div class="cut-puzzle__panel">
-      <span class="cut-puzzle__count">
+    <div class="mechanic-status">
+      <span>
         Pièces déplacées : {moved} / {def.moves}
       </span>
-      <span class="cut-puzzle__message" role="status">
-        {message}
-      </span>
+      <span role="status">{message}</span>
     </div>
   );
 }

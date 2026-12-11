@@ -38,7 +38,7 @@ piquets, épingles et intersections de grille tombent juste.
 - **Réponses alternatives.** Quand la solution a plus de segments que le nombre maximal de
   traits, chaque segment est une réponse juste à lui seul. Seul cas : 97, où les 3
   segments sont la même coupe sur chaque côté du triangle. **Hypothèse.**
-- **Trait refusé** (message dans le panneau, aucune erreur comptée) si :
+- **Trait refusé** (message pour les lecteurs d'écran, aucune erreur comptée) si :
   - il est en diagonale en mode 0 ;
   - le maximum de traits est atteint ;
   - le milieu d'un de ses morceaux sort des zones de type 1 ou entre dans une zone de
@@ -52,8 +52,8 @@ piquets, épingles et intersections de grille tombent juste.
 - La zone d'accroche d'un point fait la moitié de l'écart minimal entre deux points (au
   plus 28 px de scène). Deux zones ne se chevauchent donc jamais, même sur la grille
   serrée de 81.
-- Un appui sur un trait (à 10 px près) l'efface. « Annuler le dernier trait » dans le
-  panneau.
+- Un appui sur un trait (à 10 px près) l'efface. Annuler recommence l'énigme, comme le
+  jeu (`qDivideObject::Do` active son bouton Annuler).
 - « Réessayer » après un échec garde les traits, comme pour les autres mécaniques.
 
 ## Sprites

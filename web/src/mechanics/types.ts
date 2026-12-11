@@ -15,7 +15,10 @@ export interface MechanicContext {
 export interface MechanicTargets {
   /** Calque posé sur le fond (repère logique 768×568, en pourcentages). */
   stage: HTMLElement;
-  /** Panneau sous le fond (saisie, boutons propres à la mécanique). */
+  /**
+   * Zone hors du plateau, invisible : textes pour les lecteurs d'écran (compteurs, messages)
+   * que le plateau montre déjà en images. Tout ce qui se voit va sur `stage`.
+   */
   panel: HTMLElement;
 }
 

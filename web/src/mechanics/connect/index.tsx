@@ -84,13 +84,11 @@ function ConnectView({ def, paths, active, onDown, onMove, onUp, onPick, onKey }
 
 function Panel({ done, total, message }: { done: number; total: number; message: string }) {
   return (
-    <div class="cut-puzzle__panel">
-      <span class="cut-puzzle__count">
+    <div class="mechanic-status">
+      <span>
         Chemins reliés : {done} / {total}
       </span>
-      <span class="cut-puzzle__message" role="status">
-        {message}
-      </span>
+      <span role="status">{message}</span>
     </div>
   );
 }
