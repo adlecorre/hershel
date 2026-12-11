@@ -541,8 +541,12 @@ textarea {
     grid-template-columns: minmax(300px, 1fr) minmax(0, var(--board-w)) var(--cmd-w);
     align-items: start;
   }
+}
 
-  /* Le bouton du son est fixé en haut à droite : les commandes commencent dessous. */
+/* Le bouton du son est fixé en haut à droite. La colonne commence avec le plateau, déjà
+   sous le bouton (77 à 130 px du haut mesurés de 720 à 1080 px de haut) ; sur un écran bas,
+   le plateau remonte jusqu'au bouton : la colonne descend alors pour le laisser libre. */
+@media (min-width: 900px) and (max-height: 660px) {
   .theatre--bare .puzzle:not(.puzzle--end) .puzzle__commands {
     padding-top: 2.9rem;
   }
