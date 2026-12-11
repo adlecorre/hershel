@@ -25,7 +25,7 @@ test('Cup : énigme 14, soulever, verser, annuler, puis résoudre en 7 opératio
   await pour(8, 3);
   await expect(cup(3)).toHaveAccessibleName(/contient 3 litres/);
   await expect(counter).toHaveText('1');
-  await page.getByRole('button', { name: 'Annuler : recommencer l’énigme' }).click();
+  await page.getByRole('button', { name: 'Annuler le dernier coup' }).click();
   await expect(counter).toHaveText('0');
   await expect(cup(8)).toHaveAccessibleName(/contient 8 litres/);
 

@@ -282,6 +282,15 @@ export const mechanic: Mechanic = {
         drag = null;
         draw();
       },
+      undo() {
+        const last = history[history.length - 1];
+        if (!last) return;
+        // La pièce refait son chemin à l'envers.
+        pending.set(last.piece, [...last.trail].reverse());
+        pos = last.before;
+        history = history.slice(0, -1);
+        draw();
+      },
       getState: () => pos,
       validate: () => checkSlide(def, pos),
       solve() {

@@ -24,6 +24,11 @@ export interface MechanicTargets {
 
 export interface MechanicInstance {
   reset(): void;
+  /**
+   * Défait le dernier coup (transvasement, déplacement, trait). Facultatif : sans lui, le
+   * bouton Annuler recommence l'énigme (`reset`), comme le bouton du jeu.
+   */
+  undo?(): void;
   getState(): unknown;
   /**
    * true : réponse juste ; false : réponse fausse ;

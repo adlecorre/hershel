@@ -98,6 +98,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const [needAnswer, setNeedAnswer] = useState(false);
   /** La mécanique montée sait-elle afficher sa bonne réponse (mode débug) ? */
   const [solvable, setSolvable] = useState(false);
+  const [canUndo, setCanUndo] = useState(false);
 
   // Notes (mémo) : ouvertes, elles recouvrent le plateau ; valider les referme.
   const [memoOpen, setMemoOpen] = useState(false);
@@ -210,6 +211,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
     }
     instanceRef.current = instance;
     setSolvable(typeof instance.solve === 'function');
+    setCanUndo(typeof instance.undo === 'function');
     return () => {
       instance.destroy();
       instanceRef.current = null;
@@ -248,6 +250,13 @@ export function PuzzleScreen({ catalog, id }: Props) {
 
   const reset = () => {
     instanceRef.current?.reset();
+    setNeedAnswer(false);
+  };
+  /** Annuler : le dernier coup si la mécanique sait le défaire, sinon tout. */
+  const undo = () => {
+    const instance = instanceRef.current;
+    if (instance?.undo) instance.undo();
+    else instance?.reset();
     setNeedAnswer(false);
   };
   /** Réessayer : l'énigme repart de zéro, comme à la première ouverture. */
@@ -444,8 +453,8 @@ export function PuzzleScreen({ catalog, id }: Props) {
                   sheet="buttons"
                   anim="modosu"
                   sound="back"
-                  label="Annuler : recommencer l’énigme"
-                  onClick={reset}
+                  label={canUndo ? 'Annuler le dernier coup' : 'Annuler : recommencer l’énigme'}
+                  onClick={undo}
                 />
               )}
               <CommandButton

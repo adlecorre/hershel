@@ -53,7 +53,7 @@ test('Slide Puzzle : énigme 98, glisser une tuile puis annuler', async ({ page 
   await tile.press('ArrowRight');
   await expect(tile).toHaveAccessibleName(/colonne 2, ligne 3/);
 
-  await page.getByRole('button', { name: 'Annuler : recommencer l’énigme' }).click();
+  await page.getByRole('button', { name: 'Annuler le dernier coup' }).click();
   await expect(tile).toHaveAccessibleName(/colonne 2, ligne 2/);
   await expect(page.getByLabel('Déplacements : 0')).toBeVisible();
 });

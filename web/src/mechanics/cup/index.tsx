@@ -184,6 +184,15 @@ export const mechanic: Mechanic = {
         lifted = null;
         draw();
       },
+      undo() {
+        const last = history[history.length - 1];
+        if (!last) return;
+        clearTimeout(timer);
+        levels = last;
+        history = history.slice(0, -1);
+        lifted = null;
+        draw();
+      },
       getState: () => levels,
       validate: () => checkCup(def, levels),
       solve() {

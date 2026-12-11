@@ -41,7 +41,8 @@ en cases. Les murs (`x`) et les sorties (`o`) ne sont pas dessinés : le fond le
   pour un déplacement, quelle que soit la distance.
 - **Clavier** : flèches sur la pièce qui a le focus (une case par appui).
 - **Compteur** dans la case noire des fonds, où le jeu l'affiche (position repérée à l'œil).
-- Le jeu n'a pas d'« annuler le dernier coup » : son bouton Annuler (`SetRetryButtonEnable`) remet tout à zéro, grisé tant qu'aucun coup n'est joué (`qSlidePuzzleObject::Do`).
+- Le jeu n'a pas d'« annuler le dernier coup » : son bouton Annuler (`SetRetryButtonEnable`) remet tout à zéro, grisé tant qu'aucun coup n'est joué (`qSlidePuzzleObject::Do`). **Choix de l'appli** : Annuler défait le dernier coup (`undo`), jugé indispensable ;
+  Réessayer après un échec repart de zéro.
 - **Mode débug** : recherche « meilleur d'abord » (estimation : distance des pièces à leurs
   buts). Les pièces interchangeables sont comptées sans ordre, ce qui réduit l'espace à
   explorer. Mesures : de 2 ms (98) à 2,6 s (124, 12 caisses).

@@ -55,6 +55,11 @@ test('Cut Puzzle : énigme 97, mauvais coup de couteau puis le bon', async ({ pa
   const [p0, p1] = [pins[0] ?? [], pins[1] ?? []];
   await drag(page, toPage, [...p0, ...p1]);
   await expect(page.getByText('Traits : 1 / 1')).toBeVisible();
+  // Annuler défait ce trait seul ; on le retrace.
+  await page.getByRole('button', { name: 'Annuler le dernier coup' }).click();
+  await expect(page.getByText('Traits : 0 / 1')).toBeVisible();
+  await drag(page, toPage, [...p0, ...p1]);
+  await expect(page.getByText('Traits : 1 / 1')).toBeVisible();
   // Limite atteinte : un deuxième trait est refusé.
   await drag(page, toPage, all(161)[0] ?? []);
   await expect(page.getByText('Pas plus de 1 trait.')).toBeVisible();

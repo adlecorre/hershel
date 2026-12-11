@@ -224,6 +224,9 @@ export const mechanic: Mechanic = {
         state = { lines: [], start: null, cursor: null, message: '' };
         draw();
       },
+      undo() {
+        update({ lines: state.lines.slice(0, -1), start: null, message: '' });
+      },
       getState: () => state.lines,
       validate: () => checkCut(def, state.lines),
       solve() {

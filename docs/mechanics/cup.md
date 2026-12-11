@@ -35,6 +35,7 @@
 - Toucher un verre le soulève, toucher un autre verse, retoucher le même le repose
   (Échap aussi). Soulever et reposer ne compte pas comme une opération.
 - Le liquide monte et descend en 0,5 s (coupé avec `prefers-reduced-motion`).
-- Le but atteint valide tout seul. Le jeu n'a pas d'« annuler le dernier coup » : son bouton Annuler (`SetRetryButtonEnable`) remet tout à zéro, grisé tant qu'aucun coup n'est joué (`qCupObject::Do`). Annuler recommence donc
-  l'énigme ; `oCupObject::MoveBack` existe mais n'est appelé par aucun code repéré.
+- Le but atteint valide tout seul. Le jeu n'a pas d'« annuler le dernier coup » : son bouton Annuler (`SetRetryButtonEnable`) remet tout à zéro, grisé tant qu'aucun coup n'est joué (`qCupObject::Do`). `oCupObject::MoveBack` existe mais
+  n'est appelé par aucun code repéré. **Choix de l'appli** : Annuler défait le dernier coup (`undo`), jugé indispensable ;
+  Réessayer après un échec repart de zéro.
 - Mode débug : la plus courte solution est rejouée dans l'historique (compteur juste).
