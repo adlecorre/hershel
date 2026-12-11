@@ -31,7 +31,7 @@ reçoit une allumette **distincte** dans sa tolérance (recherche de couplage).
   demi-longueur) affiche les flèches « rotate » aux deux bouts et la fait pivoter sur son
   centre en suivant le pointeur. La flèche à 4 directions dont l'utilisateur se souvient
   n'existe pas dans l'APK HD : le jeu HD utilise ce cercle.
-- **Rotation par pas de 15°** (boutons du panneau, molette, touche R / Maj+R) : tous les
+- **Rotation par pas de 15°** (poignées, molette, touche R / Maj+R ; plus de boutons « Tourner » depuis le 11/12/2026) : tous les
   angles attendus sont des multiples de 15°.
 - **Pas d'aimant vers la solution** (2026-12-10, demande de l'utilisateur) : la première
   version calait l'allumette sur une pose attendue proche, ce qui la faisait « se
