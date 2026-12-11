@@ -15,3 +15,12 @@ Layton, tirée de l'index des énigmes du jeu : `ani/jiten_prize.png` (rôle d'i
 **Hypothèse (non vérifiée dans le code du jeu)** : or, argent et bronze distingueraient
 la façon dont l'énigme a été résolue (picarats restants ou nombre d'essais), `normal` une
 énigme pas encore résolue. Le site n'utilise que `gold` pour toute énigme résolue.
+
+## Picarats après un échec
+- Les paramètres de l'énigme (`pscript.gds`, opcode 195) donnent `[id, départ, après 1
+  échec, après 2 échecs]` : la valeur baisse au plus deux fois (ex. 25 → 22 → 20).
+- Le site compte les échecs par énigme (`hershel:<jeu>:failures` dans localStorage) ; plus
+  rien ne change une fois l'énigme résolue.
+- La valeur actuelle s'affiche sur l'écran d'ouverture (« 22/25 picarats ») ; l'écran
+  d'échec annonce la nouvelle valeur quand elle vient de baisser.
+- Énigmes bonus (136 à 163) : 0 picarat dans le jeu ; leur présentation est à décider.

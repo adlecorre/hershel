@@ -2163,6 +2163,12 @@ textarea {
 }
 
 /* « Correct ! » reste pour les lecteurs d'écran : le mot de la carte le dit à l'œil. */
+.result__value {
+  margin: 0.75rem 0 0;
+  font-weight: 700;
+  color: var(--accent);
+}
+
 .result__title--card {
   position: absolute;
   width: 1px;

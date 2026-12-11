@@ -11,7 +11,7 @@ import { debugEnabled } from '../core/debug.ts';
 import { Picture, preloadImage } from '../core/picture.tsx';
 import { RichText } from '../core/rich-text.tsx';
 import { music } from '../core/music.ts';
-import { markSolved } from '../core/progress.ts';
+import { currentValue, failureCount, markFailed, markSolved } from '../core/progress.ts';
 import { hrefFor } from '../core/router.ts';
 import { lastListHref } from '../core/list-memory.ts';
 import { loadMechanic } from '../mechanics/registry.ts';
@@ -142,6 +142,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
     if (result === null) return;
     const ending: Phase = result ? 'correct' : 'fail';
     if (result) markSolved(catalog.game.game.id, id);
+    else markFailed(catalog.game.game.id, id);
     const outcome: Outcome = result ? 'correct' : 'wrong';
     const seq = judgeRef.current?.[outcome];
     if (seq && !reducedMotion()) {
@@ -252,6 +253,13 @@ export function PuzzleScreen({ catalog, id }: Props) {
   // Sans image de fin dédiée (dames, boules perdues…), le jeu garde la position du joueur :
   // le plateau reste affiché, figé.
   const showBoard = phase === 'play' || !ending;
+  // Après un échec : la nouvelle valeur, si elle vient de baisser (deux fois au plus).
+  const fails = failureCount(catalog.game.game.id, puzzle.id);
+  const picarats = puzzle.picarats ?? [];
+  const lowered =
+    phase === 'fail' && (picarats[0] ?? 0) > 0 && fails > 0 && fails < picarats.length
+      ? currentValue(picarats, fails)
+      : undefined;
 
   const reset = () => {
     instanceRef.current?.reset();
@@ -328,6 +336,9 @@ export function PuzzleScreen({ catalog, id }: Props) {
             {phase === 'fail' && (
               <div class="result result--fail">
                 <RichText text={text.fail} />
+                {lowered !== undefined && (
+                  <p class="result__value">Cette énigme vaut maintenant {lowered} picarats.</p>
+                )}
               </div>
             )}
           </div>
@@ -496,7 +507,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
           number={numberLabel(puzzle)}
           title={text.title}
           // Valeur actuelle = maximale tant que les échecs ne sont pas comptés.
-          value={puzzle.picarats?.[0]}
+          value={currentValue(puzzle.picarats ?? [], failureCount(catalog.game.game.id, puzzle.id))}
           max={puzzle.picarats?.[0]}
           sky={assetRef(catalog, judge?.correct.cardParts?.skyline)?.src}
           emblem={assetRef(catalog, catalog.game.ui?.emblem)?.src}
