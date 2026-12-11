@@ -104,6 +104,7 @@ export function App() {
         'type',
         'touch',
         'refuse',
+        'balance',
       ]);
     }
   }, [catalog]);

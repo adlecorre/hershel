@@ -1510,13 +1510,82 @@ textarea {
   pointer-events: none;
 }
 
+.scale {
+  /* Un pixel de la scène 768×568 */
+  --scale-px: calc(100cqw / 768);
+}
+
+/* Fléau et plateaux bougent ensemble, au même rythme ; les poids posés suivent leur
+   plateau (même translate, même durée). */
 .scale__beam {
   transform-origin: 50% 42%;
-  transition: transform 0.6s ease-in-out;
+  transition: rotate 0.6s ease-in-out;
 }
 
 .scale__pan {
-  transition: transform 0.6s ease-in-out;
+  transition: translate 0.6s ease-in-out;
+}
+
+/* Équilibre : le fléau hésite puis se stabilise, comme oScaleObject::DoFakeBalance
+   (33 images à 60 i/s, 1 px par image : plateau gauche à -9 px, puis +7 px, puis 0 ;
+   le droit à l'opposé). Deux jeux de classes (a, b) pour relancer l'animation. */
+.scale__on-right {
+  --wobble-dir: -1;
+}
+
+.scale--wobble-a .scale__on-left,
+.scale--wobble-a .scale__on-right {
+  animation: scale-wobble-a 0.55s linear var(--wobble-delay, 0s);
+}
+
+.scale--wobble-b .scale__on-left,
+.scale--wobble-b .scale__on-right {
+  animation: scale-wobble-b 0.55s linear var(--wobble-delay, 0s);
+}
+
+.scale--wobble-a .scale__beam {
+  animation: scale-beam-a 0.55s linear var(--wobble-delay, 0s);
+}
+
+.scale--wobble-b .scale__beam {
+  animation: scale-beam-b 0.55s linear var(--wobble-delay, 0s);
+}
+
+@keyframes scale-wobble-a {
+  27% {
+    transform: translateY(calc(var(--wobble-dir, 1) * -9 * var(--scale-px)));
+  }
+  76% {
+    transform: translateY(calc(var(--wobble-dir, 1) * 7 * var(--scale-px)));
+  }
+}
+
+@keyframes scale-wobble-b {
+  27% {
+    transform: translateY(calc(var(--wobble-dir, 1) * -9 * var(--scale-px)));
+  }
+  76% {
+    transform: translateY(calc(var(--wobble-dir, 1) * 7 * var(--scale-px)));
+  }
+}
+
+/* Angle du fléau : 6° pour 16 px de plateau. */
+@keyframes scale-beam-a {
+  27% {
+    transform: rotate(3.375deg);
+  }
+  76% {
+    transform: rotate(-2.625deg);
+  }
+}
+
+@keyframes scale-beam-b {
+  27% {
+    transform: rotate(3.375deg);
+  }
+  76% {
+    transform: rotate(-2.625deg);
+  }
 }
 
 .scale__weigh,
@@ -1556,7 +1625,8 @@ textarea {
   touch-action: none;
   transition:
     left 0.3s ease-out,
-    top 0.3s ease-out;
+    top 0.3s ease-out,
+    translate 0.6s ease-in-out;
 }
 
 .scale__weight--drag {
@@ -1583,6 +1653,10 @@ textarea {
   .scale__pan,
   .scale__weight {
     transition: none;
+  }
+
+  .scale[class*='scale--wobble'] * {
+    animation: none;
   }
 }
 

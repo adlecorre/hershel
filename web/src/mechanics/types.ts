@@ -17,6 +17,8 @@ export interface MechanicContext {
   setRetryEnabled: (enabled: boolean) => void;
   /** Geste refusé (pièce de trop, radeau vide…) : bruitage seul, rien d'écrit à l'écran. */
   refuse: () => void;
+  /** Joue un bruitage du jeu par son rôle (`game.sounds`) ; sans effet s'il manque. */
+  play: (role: string) => void;
 }
 
 /** Zones où une mécanique peut dessiner. */

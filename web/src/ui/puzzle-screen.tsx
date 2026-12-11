@@ -206,6 +206,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
           submit,
           setRetryEnabled,
           refuse: () => music.play('refuse'),
+          play: (role) => music.play(role),
         },
       );
     } catch (error) {

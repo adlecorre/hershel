@@ -69,11 +69,11 @@ function layout(def: ScaleDef, state: ScaleState): { x: number; y: number }[] {
       return { x: tableStart + col * TABLE.gap, y: TABLE.rowY[row] ?? TABLE.y };
     }
     // Plateau : 6 par rangée, la 2e rangée à demi-hauteur (place limitée en haut de scène).
+    // La descente du plateau est appliquée à part (translate), au même rythme que lui.
     const pan = PANS[place];
-    const drop = state.tilt === place ? TILT.drop : state.tilt === 'level' ? 0 : -TILT.drop;
     const col = k % 6;
     const row = Math.floor(k / 6);
-    return { x: pan.x + 8 + col * 34, y: PAN_TOP - W - row * 20 + drop };
+    return { x: pan.x + 8 + col * 34, y: PAN_TOP - W - row * 20 };
   });
 }
 
@@ -83,6 +83,10 @@ interface ViewProps {
   selected: number | null;
   drag: { weight: number; x: number; y: number } | null;
   pressed: boolean;
+  /** Pesées en équilibre jouées jusqu'ici : chacune relance l'hésitation du fléau. */
+  wobble: number;
+  /** L'équilibre suit une balance penchée : l'hésitation attend son retour à plat. */
+  wobbleAfterTilt: boolean;
   art: {
     scale: { sheet: AssetRef | undefined; sprites: SpriteSheet | undefined };
     weights: { sheet: AssetRef | undefined; sprites: SpriteSheet | undefined };
@@ -109,11 +113,19 @@ function piece(
 }
 
 function ScaleView(props: ViewProps) {
-  const { def, state, selected, drag, pressed, art } = props;
+  const { def, state, selected, drag, pressed, art, wobble } = props;
   const pos = layout(def, state);
   const angle = state.tilt === 'left' ? -TILT.angle : state.tilt === 'right' ? TILT.angle : 0;
-  const panDrop = (side: 'left' | 'right') =>
-    state.tilt === side ? TILT.drop : state.tilt === 'level' ? 0 : -TILT.drop;
+  const panDrop = (side: Place) =>
+    side === 'left' || side === 'right'
+      ? state.tilt === side
+        ? TILT.drop
+        : state.tilt === 'level'
+          ? 0
+          : -TILT.drop
+      : 0;
+  // Décalage en pixels de scène (1 px = 100cqw / 768, voir .scale).
+  const shift = (px: number) => `0 calc(${px} * var(--scale-px))`;
   const remaining = def.weighings - state.used;
   const beam = piece(art.scale, 'middle');
   const pillar = piece(art.scale, 'block');
@@ -122,7 +134,12 @@ function ScaleView(props: ViewProps) {
   const digit = piece(art.digits, String(remaining));
 
   return (
-    <div class="scale" role="group" aria-label="Balance">
+    <div
+      class={`scale${wobble > 0 ? ` scale--wobble-${wobble % 2 ? 'a' : 'b'}` : ''}`}
+      style={{ '--wobble-delay': props.wobbleAfterTilt ? '0.6s' : '0s' }}
+      role="group"
+      aria-label="Balance"
+    >
       <div
         class="scale__part"
         style={{ ...percentBox(PILLAR.x, PILLAR.y, 40, 82), ...pillar.style }}
@@ -130,11 +147,11 @@ function ScaleView(props: ViewProps) {
       {(['left', 'right'] as const).map((side) => (
         <div
           key={side}
-          class="scale__part scale__pan"
+          class={`scale__part scale__pan scale__on-${side}`}
           style={{
             ...percentBox(PANS[side].x, PANS[side].y, 220, 140),
             ...plate.style,
-            transform: `translateY(${(panDrop(side) / 140) * 100}%)`,
+            translate: shift(panDrop(side)),
           }}
         />
       ))}
@@ -143,7 +160,7 @@ function ScaleView(props: ViewProps) {
         style={{
           ...percentBox(BEAM.x, BEAM.y, 320, 60),
           ...beam.style,
-          transform: `rotate(${angle}deg)`,
+          rotate: `${angle}deg`,
         }}
       />
       {art.label?.width && art.label.height && (
@@ -196,10 +213,14 @@ function ScaleView(props: ViewProps) {
           <button
             key={`w${i}`}
             type="button"
-            class={`scale__weight${selected === i ? ' scale__weight--selected' : ''}${drag?.weight === i ? ' scale__weight--drag' : ''}`}
+            class={`scale__weight${place === 'left' || place === 'right' ? ` scale__on-${place}` : ''}${selected === i ? ' scale__weight--selected' : ''}${drag?.weight === i ? ' scale__weight--drag' : ''}`}
             aria-pressed={selected === i}
             aria-label={`Poids ${i + 1}, ${ZONES[place].label.toLowerCase()}`}
-            style={{ ...percentBox(at.x, at.y, W, W), ...w.style }}
+            style={{
+              ...percentBox(at.x, at.y, W, W),
+              ...w.style,
+              translate: drag?.weight === i ? undefined : shift(panDrop(place)),
+            }}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               props.onWeightDown(i, e);
@@ -247,6 +268,9 @@ export const mechanic: Mechanic = {
       moved: boolean;
     } | null = null;
     let pressed = false;
+    let wobble = 0;
+    let wobbleAfterTilt = false;
+    let wobbleSound: ReturnType<typeof setTimeout> | undefined;
     let message = 'Posez des poids sur les plateaux, puis pesez.';
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -276,6 +300,8 @@ export const mechanic: Mechanic = {
         <ScaleView
           def={def}
           state={state}
+          wobble={wobble}
+          wobbleAfterTilt={wobbleAfterTilt}
           selected={selected}
           drag={drag?.moved ? drag : null}
           pressed={pressed}
@@ -321,7 +347,16 @@ export const mechanic: Mechanic = {
           }}
           onWeigh={() => {
             if (!canWeigh(def, state)) return;
+            const before = state.tilt;
             state = weigh(def, state, secret);
+            if (state.tilt === 'level') {
+              // Équilibre : le fléau hésite puis se stabilise (oScaleObject::DoFakeBalance),
+              // son SE_159 à la 5e image de l'hésitation.
+              wobble += 1;
+              wobbleAfterTilt = before !== 'level';
+              clearTimeout(wobbleSound);
+              wobbleSound = setTimeout(() => ctx.play('balance'), (wobbleAfterTilt ? 600 : 0) + 80);
+            }
             const left = def.weighings - state.used;
             message = `${TILT_TEXT[state.tilt]} ${left ? `Encore ${left} pesée${left > 1 ? 's' : ''}.` : 'Plus de pesée.'}`;
             pressed = true;
@@ -341,6 +376,8 @@ export const mechanic: Mechanic = {
 
     return {
       reset() {
+        clearTimeout(wobbleSound);
+        wobble = 0;
         // Réessayer garde le même poids différent : sinon, on pourrait tirer au sort.
         state = startState(def);
         selected = null;
@@ -357,6 +394,7 @@ export const mechanic: Mechanic = {
         draw();
       },
       destroy() {
+        clearTimeout(wobbleSound);
         clearTimeout(timer);
         render(null, stage);
         render(null, panel);

@@ -159,6 +159,9 @@ SOUNDS: dict[str, str] = {
     # Geste refusé (pièce de trop, radeau vide…) : le jeu n'a pas de son dédié repéré ;
     # le portage prend le son court de Quitter (**hypothèse**, docs/audio.md).
     "refuse": "SE_003",
+    # Balance en équilibre : oScaleObject::DoFakeBalance joue PlaySound(0x9f) pendant
+    # l'hésitation du fléau.
+    "balance": "SE_159",
 }
 
 # Assets d'interface par rôle (écran titre du jeu) : boutons « Débuter » et « Continuer »
