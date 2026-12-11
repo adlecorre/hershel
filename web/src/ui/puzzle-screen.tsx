@@ -497,8 +497,8 @@ export function PuzzleScreen({ catalog, id }: Props) {
               {mech.status === 'ready' && mech.mechanic.resettable !== false && (
                 <CommandButton
                   catalog={catalog}
-                  sheet="puzzleCommands"
-                  anim={retryEnabled ? 'retry' : 'retry_gray'}
+                  sheet="buttons"
+                  anim={retryEnabled ? 'modosu' : 'erase'}
                   sound="back"
                   label={canUndo ? 'Annuler le dernier coup' : 'Annuler : recommencer l’énigme'}
                   disabled={!retryEnabled}

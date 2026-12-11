@@ -67,9 +67,11 @@ clic par `oButtonObject::Clicked`, 0 = aucun). **Le nombre est le numéro de la 
 | Notes : trait de crayon | SE_205 |
 | Tutoriel (`tuto_on`) | SE_020 |
 
-Le bouton Annuler est le « Réessayer » du jeu (`nazo_command`, animations `retry` et
-`retry_gray`, activé par `qBaseObject::SetRetryButtonEnable`). Son son n'est pas encore
-repéré : le portage lui donne SE_009, le son de Retour (**hypothèse**).
+Le bouton Annuler tient la place du « Réessayer » du jeu (activé comme lui par
+`qBaseObject::SetRetryButtonEnable`), mais il défait un coup au lieu de tout recommencer :
+le libellé « Réessayer » prêtait à confusion (retour de l'utilisateur, 12/12/2026). Il
+prend donc l'image « Annuler » du jeu (`buttons`, `modosu` ; grisé : `erase`). Son son
+n'est pas encore repéré : le portage lui donne SE_009, le son de Retour (**hypothèse**).
 
 Geste refusé (pièce ou allumette de trop, dame de trop, radeau vide, trait impossible,
 transvasement impossible) : le jeu ne joue aucun son dédié repéré (le SE_003 de
