@@ -11,7 +11,7 @@ import io
 
 from PIL import Image
 
-VERSION = "emblem-v1"
+VERSION = "emblem-v2"
 
 EMBLEM = (216, 184, 104)
 BACKGROUND = (244, 224, 136)
@@ -27,6 +27,42 @@ def _alpha(rgb: tuple[int, int, int]) -> int:
     # Le bleu sépare le mieux les deux teintes (136 contre 104).
     t = (BACKGROUND[2] - rgb[2]) / (BACKGROUND[2] - EMBLEM[2])
     return round(max(0.0, min(1.0, t)) * 255)
+
+
+def _ring_inner(alpha: Image.Image) -> float:
+    """Rayon intérieur du cercle : sur la ligne du milieu, du bord vers le centre, la fin
+    du trait du cercle."""
+    y, cx = alpha.height // 2, alpha.width / 2
+    x = alpha.width - 1
+    while x > cx and alpha.getpixel((x, y)) < 128:
+        x -= 1
+    while x > cx and alpha.getpixel((x, y)) >= 128:
+        x -= 1
+    if x <= cx:
+        raise ValueError("cercle de l'emblème introuvable")
+    return x + 0.5 - cx
+
+
+def hat(png: bytes) -> bytes:
+    """Le chapeau seul : l'emblème sans son cercle, recadré au plus juste."""
+    im = Image.open(io.BytesIO(emblem(png)))
+    alpha = im.getchannel("A")
+    # Un peu en deçà du bord intérieur : son lissage ne laisse pas d'arc autour du chapeau.
+    r = _ring_inner(alpha) - 3
+    cx, cy = im.width / 2, im.height / 2
+    alpha.putdata(
+        [
+            a if (i % im.width + 0.5 - cx) ** 2 + (i // im.width + 0.5 - cy) ** 2 <= r**2 else 0
+            for i, a in enumerate(alpha.getdata())
+        ]
+    )
+    im.putalpha(alpha)
+    box = alpha.getbbox()
+    if box is None:
+        raise ValueError("chapeau introuvable")
+    buf = io.BytesIO()
+    im.crop(box).save(buf, "PNG")
+    return buf.getvalue()
 
 
 def emblem(png: bytes) -> bytes:

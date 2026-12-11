@@ -163,7 +163,11 @@ export function App() {
         <main class="app">
           <header class="app__header">
             <a class="app__home" href={hrefFor.home()} aria-label="Hershel : accueil">
-              <Logo class="logo--small" subtitle={false} />
+              <Logo
+                class="logo--small"
+                subtitle={false}
+                hat={catalog && assetRef(catalog, catalog.game.ui?.hat)?.src}
+              />
             </a>
           </header>
           {!catalog ? (

@@ -98,6 +98,7 @@ export function Scene({
   const [cx, cy] = SHOTS[shot];
   const logo = catalog && assetRef(catalog, catalog.game.ui?.logo);
   const poster = catalog && assetRef(catalog, catalog.game.ui?.poster);
+  const hat = catalog && assetRef(catalog, catalog.game.ui?.hat);
   const set = (name: Shot) => ({
     class: `set set--${name}`,
     style: { left: `${SHOTS[name][0] * 100}%`, top: `${SHOTS[name][1] * 100}%` },
@@ -111,7 +112,7 @@ export function Scene({
         <section {...set('home')} aria-label="Accueil">
           {/* Le logo flotte, libre : ni fil ni tige. */}
           <h1 class="home__title">
-            <Logo />
+            <Logo hat={hat?.src} />
           </h1>
           <nav class="home__menu" aria-label="Menu principal">
             <PuppetButton href={hrefFor.games()} onClick={() => music.unlock()} sway={1}>
@@ -187,6 +188,12 @@ export function Scene({
                 Police « Professor Layton » par innards333, d’après « Prof. Layton » d’ocheung, sous
                 licence <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> (
                 <a href={licenseUrl}>licence</a>, <a href={readmeUrl}>notice</a>).
+              </p>
+              <p>
+                Logo : <a href="https://github.com/googlefonts/pinyon-script">Pinyon Script</a> de
+                Nicole Fally, sous licence{' '}
+                <a href="https://openfontlicense.org/">SIL Open Font License 1.1</a> ; chapeau
+                repris du jeu.
               </p>
               <p>
                 Texte courant : <a href="https://github.com/huertatipografica/Alegreya">Alegreya</a>{' '}

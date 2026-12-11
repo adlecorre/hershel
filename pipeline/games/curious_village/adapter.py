@@ -187,6 +187,8 @@ UI: dict[str, str] = {
     "touchPrompt": "ani/qend_touch.png",
     # chapeau de Layton dans son cercle, découpé du fond des picarats (sans texte)
     "emblem": "bg/picarat_bg_wifi.emblem.png",
+    # le même chapeau sans son cercle, posé sur le H du logo du site
+    "hat": "bg/picarat_bg_wifi.hat.png",
     # cadre de réponse de « Inscrire la réponse » (1 à 8 cases, plume), posé sur le plateau
     "answerFrame": "ani/nazo_input_frame.png",
     # tableaux de l'écran des indices (un par onglet, encoche à sa place), 768×626
@@ -298,6 +300,7 @@ DERIVED = {
     ".word.png": card_parts.word,
     ".skyline.png": card_parts.skyline,
     ".emblem.png": emblem.emblem,
+    ".hat.png": emblem.hat,
     ".thumb.png": thumb_parts.thumbnail,
 }
 
