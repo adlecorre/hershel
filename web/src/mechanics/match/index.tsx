@@ -171,33 +171,19 @@ function MatchView(props: ViewProps) {
 interface PanelProps {
   def: MatchDef;
   moved: number;
-  selected: number | null;
   message: string;
-  onRotate: (step: number) => void;
 }
 
-function Panel({ def, moved, selected, message, onRotate }: PanelProps) {
+/**
+ * Compteur et messages. Pas de boutons « Tourner » : les poignées du plateau, la molette
+ * et la touche R font tourner l'allumette (les boutons faisaient doublon).
+ */
+function Panel({ def, moved, message }: PanelProps) {
   return (
     <div class="cut-puzzle__panel">
       <span class="cut-puzzle__count">
         Allumettes déplacées : {moved} / {def.moves}
       </span>
-      <button
-        type="button"
-        class="button button--ghost"
-        disabled={selected === null}
-        onClick={() => onRotate(-ROTATE_STEP)}
-      >
-        ↺ Tourner
-      </button>
-      <button
-        type="button"
-        class="button button--ghost"
-        disabled={selected === null}
-        onClick={() => onRotate(ROTATE_STEP)}
-      >
-        Tourner ↻
-      </button>
       <span class="cut-puzzle__message" role="status">
         {message}
       </span>
@@ -342,18 +328,7 @@ export const mechanic: Mechanic = {
         />,
         stage,
       );
-      render(
-        <Panel
-          def={def}
-          moved={movedCount(def, poses)}
-          selected={selected}
-          message={message}
-          onRotate={(step) => {
-            if (selected !== null) rotate(selected, step);
-          }}
-        />,
-        panel,
-      );
+      render(<Panel def={def} moved={movedCount(def, poses)} message={message} />, panel);
     };
     draw();
 
