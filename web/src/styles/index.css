@@ -1,0 +1,12 @@
+/*
+ * Feuilles de style du site, dans l'ordre de la cascade : à sélecteurs égaux, la dernière
+ * l'emporte. Vite les réunit en un seul fichier à la construction (pas de requête en plus).
+ */
+@import './base.css';
+@import './puzzle-list.css';
+@import './puzzle.css';
+@import './mechanics.css';
+@import './memo.css';
+@import './end-screen.css';
+@import './puzzle-intro.css';
+@import './theatre.css';

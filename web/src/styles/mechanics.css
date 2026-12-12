@@ -1,0 +1,962 @@
+/* Draw Input2 */
+/* Inscrire la réponse : le cadre du jeu posé sur le plateau (place donnée par le jeu). */
+.draw-input {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.draw-input__frame {
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: auto;
+}
+
+/* Sans l'image du jeu : un cadre simple aux mêmes dimensions. */
+.draw-input__frame--plain {
+  background: #e9a21c;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+}
+
+.draw-input__slots,
+.draw-input__field {
+  position: absolute;
+}
+
+.draw-input__slots {
+  display: flex;
+}
+
+/* Un caractère centré par case (32 px du jeu), au-dessus du trait. */
+.draw-input__slot {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-bottom: 0.4cqw;
+  font-size: 4.6cqw;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+/* Le champ reçoit la frappe mais ne se voit pas : les cases affichent le texte. */
+.draw-input__field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 4.6cqw;
+  cursor: var(--cursor-hand);
+}
+
+.draw-input__field:focus {
+  outline: none;
+}
+
+/* Champ actif : un liseré autour des cases. */
+.draw-input__frame:focus-within .draw-input__slots {
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px rgb(59 42 26 / 35%);
+}
+
+/* Free Button : zones cliquables posées sur les lettres du fond */
+.free-button {
+  position: absolute;
+  inset: 0;
+}
+
+.free-button__choice {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: var(--cursor-hand);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * Le sprite du jeu est le bouton enfoncé : il ne s'affiche que pendant l'appui. Une fois
+ * choisi, le fond reste tel quel (pas de grisé) et un contour doré l'entoure (filtre SVG
+ * du composant, voir index.tsx).
+ */
+.free-button__pressed {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.free-button__choice:active .free-button__pressed {
+  opacity: 1;
+}
+
+.free-button__defs {
+  position: absolute;
+}
+
+.free-button__flood {
+  flood-color: #ffc928;
+}
+
+.free-button__edge {
+  flood-color: #3b1a08;
+}
+
+/* Le halo lumineux est porté par le parent du contour, sinon le filtre l'effacerait. */
+.free-button__halo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  filter: drop-shadow(0 0 4px rgb(255 214 90 / 90%)) drop-shadow(0 0 10px rgb(255 200 60 / 70%));
+}
+
+.free-button__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Le survol n'atténue pas le choix fait : :hover l'emportait sur --selected (spécificité). */
+.free-button__choice:not(.free-button__choice--selected):hover .free-button__halo {
+  opacity: 0.45;
+}
+
+.free-button__choice--selected .free-button__halo,
+.free-button__choice:active .free-button__halo {
+  opacity: 1;
+}
+
+.free-button__choice:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 6px;
+}
+
+/* Trace Button : calque de dessin au-dessus du fond */
+.trace-button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  /* Sur écran tactile, le doigt dessine au lieu de faire défiler la page. */
+  touch-action: none;
+}
+
+/* Main qui confirme la cible retenue : arrive en glissant, puis tapote. */
+.trace-button__hand {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 5% 87%; /* bout du doigt */
+  animation:
+    trace-hand-in 0.25s ease-out,
+    trace-hand-tap 0.9s ease-in-out 0.25s 2;
+}
+
+@keyframes trace-hand-in {
+  from {
+    opacity: 0;
+    transform: translate(18%, -18%) scale(0.85);
+  }
+}
+
+@keyframes trace-hand-tap {
+  50% {
+    transform: translate(6%, -6%);
+  }
+}
+
+.trace-button__retry,
+.trace-button__retry-text {
+  position: absolute;
+  pointer-events: none;
+  animation: trace-retry-in 0.2s ease-out;
+}
+
+.trace-button__retry-text {
+  left: 0;
+  right: 0;
+  bottom: 4%;
+  margin: 0;
+  text-align: center;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 1px 3px #000;
+}
+
+@keyframes trace-retry-in {
+  from {
+    opacity: 0;
+    transform: translateY(20%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-button__hand,
+  .trace-button__retry,
+  .trace-button__retry-text {
+    animation: none;
+  }
+}
+
+/* Cut Puzzle : traits entre des points */
+.cut-puzzle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.cut-puzzle__line {
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.cut-puzzle__line--out {
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+  animation: cut-line-out 0.25s ease-in forwards;
+}
+
+@keyframes cut-line-out {
+  to {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cut-puzzle__line--out {
+    display: none;
+  }
+}
+
+.cut-puzzle__line--rubber {
+  opacity: 0.6;
+  stroke-dasharray: 10 8;
+}
+
+.cut-puzzle__start {
+  stroke: #000;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+/* Compteurs et messages d'une mécanique : le plateau les montre déjà (chiffres du jeu,
+   pièces posées) ; ils restent pour les lecteurs d'écran. */
+.mechanic-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Mode débug (?debug) */
+.debug {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px dashed #6b5a3e;
+  border-radius: 8px;
+  background: #fffbe8;
+  font-size: 0.9rem;
+}
+
+.debug__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.debug details {
+  margin-top: 0.5rem;
+}
+
+.debug__params {
+  max-height: 16rem;
+  overflow: auto;
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+}
+
+/* Slide Puzzle : pièces à faire glisser sur une grille */
+.slide-puzzle__piece {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  cursor: grab;
+  touch-action: none;
+  /* Pas de transition CSS : elle irait en ligne droite et couperait les coins. Le
+     chemin case par case est animé par le script (Web Animations). */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slide-puzzle__counter {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-size: 3.4cqw;
+  font-weight: bold;
+  color: #f4e6b0;
+  pointer-events: none;
+}
+
+.slide-puzzle__piece--drag {
+  cursor: grabbing;
+  filter: brightness(1.12) drop-shadow(0 2px 4px rgb(0 0 0 / 0.4));
+  z-index: 1;
+}
+
+.slide-puzzle__piece:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: -3px;
+}
+
+/* Tile : tuiles à poser dans des emplacements */
+.tile__piece {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  cursor: grab;
+  touch-action: none;
+  transition:
+    left 0.12s ease-out,
+    top 0.12s ease-out,
+    transform 0.15s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tile__piece--selected {
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 4px var(--accent));
+  z-index: 1;
+}
+
+.tile__piece--drag {
+  cursor: grabbing;
+  transition: none;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.45));
+  z-index: 2;
+}
+
+.tile__slot,
+.tile__rotate {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: var(--cursor-hand);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tile__slot {
+  cursor: var(--cursor-arrow);
+}
+
+.tile__slot--target {
+  cursor: var(--cursor-hand);
+  outline: 3px dashed rgb(255 255 255 / 0.85);
+  outline-offset: -3px;
+}
+
+.tile__piece:focus-visible,
+.tile__slot:focus-visible,
+.tile__rotate:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile__piece {
+    transition: none;
+  }
+}
+
+/* Queen : cases de l'échiquier */
+.queen__cell {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  cursor: var(--cursor-hand);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.queen__cell:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.6);
+}
+
+.queen__spare {
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  animation: queen-spare-in 0.2s ease-out;
+}
+
+@keyframes queen-spare-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .queen__spare {
+    animation: none;
+  }
+}
+
+.queen__cell--fixed {
+  cursor: var(--cursor-arrow);
+}
+
+.queen__cell:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: -3px;
+}
+
+/* Match : allumettes à déplacer et tourner */
+.match {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* Chrome ne lit touch-action que sur le <svg> extérieur, pas sur ses formes : sans
+     cette ligne, glisser une allumette vers le haut faisait défiler la page. Le plateau
+     défile toujours ailleurs (pointer-events: none, le doigt touche ce qui est dessous). */
+  touch-action: none;
+}
+
+.match__hit {
+  fill: transparent;
+  cursor: grab;
+  pointer-events: all;
+  touch-action: none;
+  outline: none;
+}
+
+.match__hit:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.match__stick,
+.match__counter {
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Icône au centre de l'allumette tenue (Font Awesome) : flèches en croix pour déplacer,
+   en cercle pour tourner. Encre foncée cernée de crème : lisible sur l'allumette comme
+   sur tous les fonds, sans halo. */
+.match__handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: #2a1308;
+}
+
+.match__handle .icon {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.match__handle path {
+  stroke: #fff6e2;
+  stroke-width: 56px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.match__stick--selected {
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px var(--accent));
+}
+
+/* Cup : récipients à transvaser */
+.cup__glass {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  cursor: var(--cursor-hand);
+  transition: transform 0.25s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cup__glass--lifted {
+  transform: translateY(-22%);
+}
+
+/* Verre qui verse : il glisse jusqu'au-dessus de la cible, s'incline, puis revient. */
+.cup__glass--pouring {
+  z-index: 2;
+  transition:
+    left 0.26s ease-in-out,
+    top 0.26s ease-in-out,
+    transform 0.26s ease-in-out;
+}
+
+/* Filet de liquide du bec au fond de la cible, déroulé du haut vers le bas. */
+.cup__stream {
+  position: absolute;
+  z-index: 1;
+  opacity: 0.85;
+  border-radius: 3px;
+  transform-origin: top;
+  animation: cup-stream 0.18s ease-in 0.12s both;
+  pointer-events: none;
+}
+
+@keyframes cup-stream {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.cup__glass:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+.cup__liquid {
+  position: absolute;
+  opacity: 0.85;
+  border-radius: 0 0 4px 4px;
+  transition: height 0.5s ease-in-out;
+}
+
+.cup__label {
+  position: absolute;
+  display: grid;
+  place-items: center end;
+  font-size: 3.4cqw;
+  font-variant-numeric: lining-nums;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 0.15cqw 0.3cqw rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+
+.cup__hint {
+  position: absolute;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cup__glass,
+  .cup__liquid {
+    transition: none;
+  }
+}
+
+/* On Off : éléments à basculer (valves, portes, cases) */
+.on-off__switch {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  cursor: var(--cursor-hand);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.on-off__switch:hover {
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.7);
+}
+
+.on-off__switch:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+/* Drag Puzzle : objets à glisser sur le fond */
+.drag-puzzle__piece {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.drag-puzzle__piece--drag {
+  cursor: grabbing;
+  filter: drop-shadow(0 0.6cqw 0.6cqw rgb(0 0 0 / 0.45));
+  z-index: 1;
+}
+
+.drag-puzzle__piece:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+/* Trace : contour à main levée */
+.trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.trace__line {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Scale : balance et poids */
+.scale__part,
+.scale__label {
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.scale {
+  /* Un pixel de la scène 768×568 */
+  --scale-px: calc(100cqw / 768);
+}
+
+/* Fléau et plateaux bougent ensemble, au même rythme ; les poids posés suivent leur
+   plateau (même translate, même durée). */
+.scale__beam {
+  transform-origin: 50% 42%;
+  transition: rotate 0.6s ease-in-out;
+}
+
+.scale__pan {
+  transition: translate 0.6s ease-in-out;
+}
+
+/* Équilibre : le fléau hésite puis se stabilise, comme oScaleObject::DoFakeBalance
+   (33 images à 60 i/s, 1 px par image : plateau gauche à -9 px, puis +7 px, puis 0 ;
+   le droit à l'opposé). Deux jeux de classes (a, b) pour relancer l'animation. */
+.scale__on-right {
+  --wobble-dir: -1;
+}
+
+.scale--wobble-a .scale__on-left,
+.scale--wobble-a .scale__on-right {
+  animation: scale-wobble-a 0.55s linear var(--wobble-delay, 0s);
+}
+
+.scale--wobble-b .scale__on-left,
+.scale--wobble-b .scale__on-right {
+  animation: scale-wobble-b 0.55s linear var(--wobble-delay, 0s);
+}
+
+.scale--wobble-a .scale__beam {
+  animation: scale-beam-a 0.55s linear var(--wobble-delay, 0s);
+}
+
+.scale--wobble-b .scale__beam {
+  animation: scale-beam-b 0.55s linear var(--wobble-delay, 0s);
+}
+
+@keyframes scale-wobble-a {
+  27% {
+    transform: translateY(calc(var(--wobble-dir, 1) * -9 * var(--scale-px)));
+  }
+  76% {
+    transform: translateY(calc(var(--wobble-dir, 1) * 7 * var(--scale-px)));
+  }
+}
+
+@keyframes scale-wobble-b {
+  27% {
+    transform: translateY(calc(var(--wobble-dir, 1) * -9 * var(--scale-px)));
+  }
+  76% {
+    transform: translateY(calc(var(--wobble-dir, 1) * 7 * var(--scale-px)));
+  }
+}
+
+/* Angle du fléau : 6° pour 16 px de plateau. */
+@keyframes scale-beam-a {
+  27% {
+    transform: rotate(3.375deg);
+  }
+  76% {
+    transform: rotate(-2.625deg);
+  }
+}
+
+@keyframes scale-beam-b {
+  27% {
+    transform: rotate(3.375deg);
+  }
+  76% {
+    transform: rotate(-2.625deg);
+  }
+}
+
+.scale__weigh,
+.scale__zone,
+.scale__weight {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scale__weigh {
+  cursor: var(--cursor-hand);
+  border-radius: 6px;
+}
+
+.scale__weigh:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.8);
+}
+
+.scale__zone {
+  pointer-events: none;
+  border-radius: 10px;
+}
+
+.scale__zone--target {
+  pointer-events: auto;
+  cursor: var(--cursor-hand);
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.75);
+}
+
+.scale__weight {
+  cursor: grab;
+  touch-action: none;
+  transition:
+    left 0.3s ease-out,
+    top 0.3s ease-out,
+    translate 0.6s ease-in-out;
+}
+
+.scale__weight--drag {
+  cursor: grabbing;
+  transition: none;
+  z-index: 2;
+}
+
+.scale__weight--selected {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 6px;
+}
+
+.scale__weigh:focus-visible,
+.scale__zone:focus-visible,
+.scale__weight:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scale__beam,
+  .scale__pan,
+  .scale__weight {
+    transition: none;
+  }
+
+  .scale[class*='scale--wobble'] * {
+    animation: none;
+  }
+}
+
+/* Place Target : toucher l'endroit exact */
+.place-target {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.place-target:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: -3px;
+}
+
+.place-target__mark {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Coin : pièces à déplacer */
+.coin {
+  position: absolute;
+  inset: 0;
+}
+
+.coin--placing {
+  cursor: var(--cursor-hand);
+}
+
+.coin__piece {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.coin__piece {
+  cursor: grab;
+  touch-action: none;
+  transition:
+    left 0.2s ease-out,
+    top 0.2s ease-out;
+}
+
+.coin__piece--drag {
+  cursor: grabbing;
+  transition: none;
+  z-index: 2;
+  filter: drop-shadow(0 0.5cqw 0.5cqw rgb(0 0 0 / 0.4));
+}
+
+.coin__piece--selected {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.coin__piece:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+.coin__counter {
+  position: absolute;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Connect : chemins entre lettres identiques */
+.connect__board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.connect__path {
+  fill: none;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.connect__end {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  pointer-events: none;
+}
+
+.connect__end--active {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.connect__end:focus-visible {
+  pointer-events: auto;
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+/* River Cross : radeau et animaux */
+.river__raft,
+.river__item {
+  position: absolute;
+  transition:
+    left 0.9s ease-in-out,
+    top 0.9s ease-in-out;
+}
+
+.river__raft {
+  z-index: 1;
+  cursor: var(--cursor-hand);
+}
+
+.river__raft,
+.river__item {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  cursor: var(--cursor-hand);
+}
+
+.river--play .river__item {
+  transition-duration: 0.25s;
+}
+
+.river__raft:disabled,
+.river__item:disabled {
+  cursor: var(--cursor-arrow);
+}
+
+.river__raft:focus-visible,
+.river__item:focus-visible {
+  outline: 3px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+.river__digit,
+.river__banner {
+  position: absolute;
+  pointer-events: none;
+}
+
+.river__banner {
+  z-index: 1000;
+  animation: river-pop 0.3s ease-out;
+}
+
+@keyframes river-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .river__raft,
+  .river__item,
+  .river__banner {
+    transition: none;
+    animation: none;
+  }
+}

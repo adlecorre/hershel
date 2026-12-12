@@ -65,7 +65,7 @@ export function layoutFor(width: number, height: number): Layout {
   const px = Math.max(2, Math.round(width / 455));
   const w = Math.ceil(width / px);
   const h = Math.ceil(height / px);
-  // Mêmes bornes que --curtain-w et --valance-h (theatre.css).
+  // Mêmes bornes que --curtain-w et --valance-h (styles/theatre.css).
   const open = clamp(width * 0.085, 26, 140) / px;
   const valance = clamp(height * 0.12, 40, 120) / px;
   return { px, w, h, open, valance, tie: h * 0.6 };

@@ -1,14 +1,16 @@
 /// <reference types="node" />
 // Vitest rend les fichiers CSS vides (même en ?raw) : on les lit sur le disque.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { NO_SCROLL, blocksScroll, installTouchGuard } from './touch-guard.ts';
 
 /** Sélecteurs qui portent `touch-action: none` dans les feuilles de style du site. */
 function touchActionNone(): string[] {
-  const css = ['index.css', 'theatre.css']
-    .map((f) => readFileSync(resolve('src', f), 'utf8'))
+  const dir = resolve('src', 'styles');
+  const css = readdirSync(dir)
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => readFileSync(resolve(dir, f), 'utf8'))
     .join('\n');
   const out = new Set<string>();
   for (const [, selectors = '', body = ''] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {

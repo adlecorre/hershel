@@ -1,0 +1,151 @@
+/* Ambiance : papier et sépia ; texte courant en Alegreya (titres : police du théâtre). */
+:root {
+  color-scheme: light;
+  --ink: #3b2a1a;
+  --ink-soft: #7a5f43;
+  --paper: #fbf3df;
+  --paper-edge: #d9c49a;
+  --bg: #e8d6ae;
+  --accent: #a4462a;
+  --red: #c0281c;
+  --ok: #2f6b3a;
+  /* Curseurs dessinés pour le site (pixel art 16×16 doublé) ; point chaud au bout. */
+  --cursor-arrow: url('../assets/cursor.png') 0 0, default;
+  --cursor-hand: url('../assets/cursor-hand.png') 11 0, pointer;
+  cursor: var(--cursor-arrow);
+  font-family: Alegreya, Georgia, 'Times New Roman', serif;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  cursor: var(--cursor-hand);
+}
+
+input:not([type='checkbox'], [type='radio'], [type='range']),
+textarea {
+  cursor: text;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.app__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 1rem;
+}
+
+.app__title {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.app__title a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--ink-soft);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.notice pre {
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+}
+
+/* Cadre papier */
+.paper {
+  background: var(--paper);
+  border: 2px solid var(--paper-edge);
+  border-radius: 10px;
+  box-shadow: 0 2px 0 var(--paper-edge);
+  padding: 1rem 1.25rem;
+}
+
+.rich-text {
+  white-space: pre-line;
+}
+
+.text-red {
+  color: var(--red);
+}
+
+/* Boutons */
+.button {
+  display: inline-block;
+  font: inherit;
+  font-weight: bold;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  cursor: var(--cursor-hand);
+  text-decoration: none;
+}
+
+.button--ghost {
+  background: transparent;
+  color: var(--accent);
+}
+
+/* Bouton bascule enfoncé (ex. Notes ouvertes). */
+.button--ghost[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: var(--cursor-arrow);
+}
+
+.button:focus-visible,
+/* Icônes Font Awesome en ligne : taille et couleur du texte */
+.icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -0.125em;
+}
+
+/* Partout sur le site, comme dans un jeu : pas de surlignage du texte en glissant ou en
+   double-cliquant, pas d'image « fantôme » au glisser, pas de halo gris au toucher. Les
+   champs de saisie restent sélectionnables. */
+body {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
