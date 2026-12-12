@@ -16,7 +16,7 @@ from pipeline.common import cri, spr
 from pipeline.common.gds import Command, parse
 from pipeline.games.curious_village import board as board_parts
 from pipeline.games.curious_village import card as card_parts
-from pipeline.games.curious_village import corrections, emblem, numbering
+from pipeline.games.curious_village import corrections, emblem, favicon, numbering
 from pipeline.games.curious_village import counter as counter_parts
 from pipeline.games.curious_village import judgement as judge
 from pipeline.games.curious_village import thumbnail as thumb_parts
@@ -275,6 +275,8 @@ class Extraction:
     music: dict[str, cri.Track] = field(default_factory=dict)
     # bruitage à encoder (chemin de sortie relatif) -> piste CRI (archive intégrée)
     sounds: dict[str, cri.Track] = field(default_factory=dict)
+    # fichier déjà prêt (chemin de sortie relatif) -> octets, écrit tel quel (icônes)
+    ready: dict[str, bytes] = field(default_factory=dict)
 
 
 class Apk:
@@ -626,7 +628,19 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         **({"backdrops": backdrops} if backdrops else {}),
         **({"judgement": judgement} if judgement else {}),
     }
-    return Extraction(game=game, langs=langs, copies=copies, music=music_files, sounds=sound_files)
+    # Icônes du site : le chapeau du bouton « Débuter » (identique dans toutes les langues).
+    ready: dict[str, bytes] = {}
+    start = _any_lang(apk, "ani/startbutton.png")
+    if start:
+        ready.update(favicon.icons(z.read(start)))
+    return Extraction(
+        game=game,
+        langs=langs,
+        copies=copies,
+        music=music_files,
+        sounds=sound_files,
+        ready=ready,
+    )
 
 
 def _shared_spr(apk: Apk, logical: str) -> bytes | None:

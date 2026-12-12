@@ -196,6 +196,9 @@ def build(
             validate(data, "LangData")
             outputs[f"text/{lang}.json"] = dump(data)
 
+        # Fichiers déjà prêts (icônes du site), écrits tels quels.
+        outputs.update(result.ready)
+
         for rel, data in outputs.items():
             if write_if_changed(out / rel, data):
                 stats.written += 1
