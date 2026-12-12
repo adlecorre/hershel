@@ -418,6 +418,13 @@
   filter: drop-shadow(0 12px 14px rgb(0 0 0 / 0.5));
 }
 
+/* Téléphone en portrait : le panneau prend toute la place entre les rideaux. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .progress-board {
+    width: min(420px, calc(100vw - 2 * var(--curtain-w) - 2rem));
+  }
+}
+
 .progress-board__value {
   position: absolute;
   display: flex;
@@ -1205,7 +1212,8 @@ a.game-card::after {
     left: auto;
     flex-shrink: 0;
     align-self: flex-start;
-    margin: calc(var(--valance-h) + 0.25rem) 0 0;
+    /* Le plan a déjà le lambrequin en marge du haut : pas de seconde fois. */
+    margin: 0.5rem 0 0;
   }
 
   .games {
