@@ -47,8 +47,8 @@ type Opening = 'card' | 'reading' | null;
 const RESULT_DELAY_MS = 3000;
 /** Valider : fondu au noir (0,8 s, en CSS) puis un temps de noir avant la séquence. */
 const LEAD_MS = 1400;
-/** Réessayer : l'écran de fin s'efface avant que l'énigme ne revienne (même durée en CSS). */
-const LEAVE_MS = 450;
+/** Réessayer : fondu au noir avant l'écran d'ouverture (même durée en CSS). */
+const LEAVE_MS = 600;
 
 /** Animations réduites (réglage du système) : pas de séquence de jugement, qui clignote. */
 const reducedMotion = () =>
@@ -308,9 +308,6 @@ export function PuzzleScreen({ catalog, id }: Props) {
   // Sans image de fin dédiée (dames, boules perdues…), le jeu garde la position du joueur :
   // le plateau reste affiché, figé.
   const showBoard = phase === 'play' || !ending;
-  // Après un échec : la nouvelle valeur, si elle vient de baisser (deux fois au plus ;
-  // jamais pour une énigme déjà résolue).
-  const lowered = phase === 'fail' ? drop?.to : undefined;
 
   const reset = () => {
     instanceRef.current?.reset();
@@ -359,6 +356,8 @@ export function PuzzleScreen({ catalog, id }: Props) {
 
   return (
     <article class={`puzzle${endClass}`}>
+      {/* Réessayer : fondu au noir, d'où sort l'écran d'ouverture. */}
+      {leaving && <div class="puzzle-fade" aria-hidden="true" />}
       {endSeq && (
         <EndScene
           catalog={catalog}
@@ -392,9 +391,6 @@ export function PuzzleScreen({ catalog, id }: Props) {
               <div class="result result--correct">
                 <strong class={endSeq ? 'result__title--card' : undefined}>Correct !</strong>
                 <RichText text={text.correct} />
-                {gain && gain.gain > 0 && (
-                  <PicaratGain before={gain.before} gain={gain.gain} start={settled} />
-                )}
                 {gain?.gain === 0 && (puzzle.picarats?.[0] ?? 0) > 0 && (
                   <p class="result__value">Énigme déjà résolue : pas de picarats en plus.</p>
                 )}
@@ -403,9 +399,6 @@ export function PuzzleScreen({ catalog, id }: Props) {
             {phase === 'fail' && (
               <div class="result result--fail">
                 <RichText text={text.fail} />
-                {lowered !== undefined && (
-                  <p class="result__value">Cette énigme vaut maintenant {lowered} picarats.</p>
-                )}
               </div>
             )}
           </div>
@@ -490,13 +483,20 @@ export function PuzzleScreen({ catalog, id }: Props) {
               }}
             />
           )}
+          {/* Réussite : les picarats gagnés, en plaque à la hauteur des boutons (demandé le
+              13/12/2026 : hors du texte de l'énigme, plus gros). */}
+          {phase === 'correct' && gain && gain.gain > 0 && (
+            <PicaratGain before={gain.before} gain={gain.gain} start={settled} />
+          )}
           {/* Écran INCORRECT : Réessayer d'abord, Quitter ensuite (demandé le 11/12/2026). */}
           {phase === 'fail' && (
             <CommandButton
               catalog={catalog}
               sheet="puzzleCommands"
               anim="retry"
-              sound="retry"
+              // Le son des boutons de l'écran d'échec du jeu (QuestionEndObject::
+              // DoConfirmRetry, octet son 3) : SE_003, comme Quitter.
+              sound="quit"
               label="Réessayer"
               class="command--submit"
               onClick={retry}

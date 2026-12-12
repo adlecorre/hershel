@@ -54,6 +54,6 @@ test('jugement : mauvaise réponse à l’énigme 9 (Luke), carte INCORRECT, Éc
   await page.keyboard.press('Escape');
   await expect(overlay).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Réessayer' })).toBeVisible();
-  // L'énigme 9 vaut 25 picarats ; après un échec, 22 (opcode 195).
-  await expect(page.getByText('Cette énigme vaut maintenant 22 picarats.')).toBeVisible();
+  // Plus de message sur la valeur : la baisse se voit à l'écran d'ouverture (13/12/2026).
+  await expect(page.getByText(/vaut maintenant/)).toHaveCount(0);
 });

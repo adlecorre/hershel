@@ -21,18 +21,20 @@ la façon dont l'énigme a été résolue (picarats restants ou nombre d'essais)
   échec, après 2 échecs]` : la valeur baisse au plus deux fois (ex. 25 → 22 → 20).
 - Le site compte les échecs par énigme (`hershel:<jeu>:failures` dans localStorage) ; plus
   rien ne change une fois l'énigme résolue.
-- La valeur actuelle s'affiche sur l'écran d'ouverture (« 22/25 picarats ») ; l'écran
-  d'échec annonce la nouvelle valeur quand elle vient de baisser.
-- Réessayer ramène à l'écran d'ouverture (demandé le 13/12/2026) : « −3 » s'y montre et
-  la valeur descend de l'ancienne à la nouvelle, puis l'énoncé se réécrit. Les indices
+- La valeur actuelle s'affiche sur l'écran d'ouverture (« 22/25 picarats »). L'écran
+  d'échec n'en dit plus rien (message retiré le 13/12/2026).
+- Réessayer (son SE_003, celui des boutons de l'écran d'échec du jeu) fond au noir puis
+  ramène à l'écran d'ouverture (demandé le 13/12/2026) : « −3 » s'y montre et la valeur
+  descend de l'ancienne à la nouvelle, puis l'énoncé se réécrit. Les indices
   déjà vus le restent. Animations réduites : l'énigme d'emblée, sans écran d'ouverture.
 
 ## Picarats gagnés
 - Une énigme ne rapporte qu'une fois : rejouer une énigme résolue ne change plus le score,
   ni en cas de réussite ni en cas d'échec (test `progress.test.ts`). L'écran de réussite le
   dit : « Énigme déjà résolue : pas de picarats en plus. »
-- Première réussite (demandé le 13/12/2026) : sous le texte de fin, le score total d'avant
-  avec « +XX » en exposant, qui glisse dans le total pendant qu'il monte jusqu'au nouveau
+- Première réussite (demandé le 13/12/2026) : une plaque à la hauteur des boutons de fin,
+  hors du texte de l'énigme, avec le score total d'avant et « +XX » au-dessus, qui descend
+  dans le total pendant qu'il monte jusqu'au nouveau
   (`web/src/ui/picarats.tsx`). L'animation attend que la feuille de fin soit arrivée ; une
   image par frame le temps du compte, puis plus de rendu. Animations réduites : le nouveau
   total et « +XX », immobiles.
@@ -53,4 +55,6 @@ libellés traduits) est rempli avec ce que garde le navigateur (`hershel:<jeu>:j
 - Score total : la valeur de chaque énigme résolue, après ses échecs.
 - Pièces S.O.S. : « ∞ », les indices sont gratuits ici.
 - Temps de jeu : le temps passé sur l'écran d'énigme, onglet visible.
-- Position actuelle : la dernière énigme ouverte ; le bouton Continuer la rouvre.
+- Position actuelle : la dernière énigme ouverte. Le bouton Continuer la rouvre si elle
+  n'est pas résolue ; sinon il mène à la première non résolue après elle, dans l'ordre du
+  jeu (`continueId`, 13/12/2026). Tout résolu : pas de Continuer.

@@ -2300,33 +2300,44 @@ textarea {
 }
 
 /*
- * Picarats gagnés : le total d'avant, « +XX » qui arrive puis glisse dans le total pendant
- * qu'il monte (GAIN_START_MS, GAIN_MERGE_MS, GAIN_COUNT_MS dans picarats.tsx). Animations réduites : le
- * total d'arrivée et le gain, immobiles.
+ * Picarats gagnés, en plaque dans la rangée des boutons de fin : le total d'avant, « +XX »
+ * au-dessus qui arrive puis descend dans le total pendant qu'il monte (GAIN_START_MS,
+ * GAIN_MERGE_MS, GAIN_COUNT_MS dans picarats.tsx). Animations réduites : le total
+ * d'arrivée et le gain, immobiles.
  */
 .picarat-gain {
   display: flex;
-  align-items: baseline;
-  gap: 0.35em;
-  margin: 0.9rem 0 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--cmd-w);
+  aspect-ratio: 112 / 92;
+  margin: 0;
+  background: var(--paper);
+  border: 2px solid var(--paper-edge);
+  border-radius: 10px;
+  box-shadow: 0 2px 0 var(--paper-edge);
   color: var(--accent);
   font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .picarat-gain__total {
   position: relative;
-  font-size: 1.5em;
+  font-size: calc(var(--cmd-w) * 0.38);
   font-weight: 700;
 }
 
 /* En exposant, juste après le total : il y descend sans pousser « picarats ». */
 .picarat-gain__delta {
   position: absolute;
-  bottom: 70%;
-  left: 100%;
-  font-size: 0.6em;
+  bottom: 92%;
+  left: 50%;
+  font-size: 0.5em;
   white-space: nowrap;
   opacity: 0;
+  transform: translateX(-50%);
 }
 
 .picarat-gain--run .picarat-gain__delta {
@@ -2334,23 +2345,25 @@ textarea {
 }
 
 .picarat-gain__unit {
-  font-size: 0.9em;
-  letter-spacing: 0.08em;
+  margin-top: 0.3em;
+  font-size: calc(var(--cmd-w) * 0.11);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 @keyframes picarat-merge {
   0% {
     opacity: 0;
-    transform: translateY(-0.5em);
+    transform: translate(-50%, -0.4em);
   }
   25%,
   53% {
     opacity: 1;
-    transform: none;
+    transform: translateX(-50%);
   }
   100% {
     opacity: 0;
-    transform: translate(-1.2em, 0.8em) scale(0.6);
+    transform: translate(-50%, 1.1em) scale(0.6);
   }
 }
 
@@ -2460,11 +2473,19 @@ textarea {
     animation-delay: 1.05s;
   }
 
-  /* Réessayer : l'écran de fin s'efface (LEAVE_MS), puis l'énigme revient en fondu. */
-  .puzzle--leaving > .end-scene,
-  .puzzle--leaving > .puzzle__layout {
-    transition: opacity 0.45s ease-in;
-    opacity: 0;
+  /* Réessayer : fondu au noir (LEAVE_MS), puis l'écran d'ouverture sort du noir. */
+  .puzzle-fade {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: #000;
+    animation: puzzle-fade 0.6s ease-in both;
+  }
+
+  @keyframes puzzle-fade {
+    from {
+      opacity: 0;
+    }
   }
 
   .puzzle > .puzzle__layout {

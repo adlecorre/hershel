@@ -5,7 +5,7 @@ import { hrefFor, type Route } from '../../core/router.ts';
 import { music } from '../../core/music.ts';
 import { Logo } from './logo.tsx';
 import { ProgressBoard } from './progress-board.tsx';
-import { journal, useSolved } from '../../core/progress.ts';
+import { continueId, journal, useSolved } from '../../core/progress.ts';
 import { numberLabel } from '../../core/data.ts';
 import licenseUrl from '../../assets/fonts/professor-layton/license.txt?url';
 import readmeUrl from '../../assets/fonts/professor-layton/readme.txt?url';
@@ -109,9 +109,11 @@ export function Scene({
   const [cx, cy] = SHOTS[shot];
   const logo = catalog && assetRef(catalog, catalog.game.ui?.logo);
   const poster = catalog && assetRef(catalog, catalog.game.ui?.poster);
-  // Abonné à la progression : le panneau et Continuer suivent la dernière énigme ouverte.
+  // Abonné à la progression : Continuer reprend la dernière énigme ouverte, ou la suivante
+  // non résolue si elle l'est déjà (demandé le 13/12/2026).
   const solved = useSolved(catalog?.game.game.id ?? '');
-  const lastId = catalog && journal(catalog.game.game.id).last;
+  const lastId =
+    catalog && continueId(catalog.game.puzzles, journal(catalog.game.game.id).last, solved);
   const last = catalog?.game.puzzles.find((p) => p.id === lastId);
   const set = (name: Shot) => ({
     class: `set set--${name}`,

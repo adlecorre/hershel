@@ -1,8 +1,10 @@
-import { expect, test, type Page } from './fixtures.ts';
+import { curtainsUp, expect, test, type Page } from './fixtures.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
 // Animations permises : l'écran d'ouverture revient après un échec, les picarats s'animent.
 test.use({ reducedMotion: 'no-preference' });
+// Deux ouvertures et deux jugements animés par test : plus que les 30 s par défaut.
+test.describe.configure({ timeout: 60_000 });
 
 /** Passe l'écran d'ouverture et l'énoncé. */
 async function begin(page: Page) {
@@ -23,7 +25,7 @@ test('échec : Réessayer ramène à l’ouverture, où la valeur baisse ; réus
   await page.goto('/#/puzzle/30');
   await begin(page);
   await answer(page, 1);
-  await expect(page.getByText('Cette énigme vaut maintenant 24 picarats.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Réessayer' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Réessayer' }).click();
   const intro = page.locator('.puzzle-intro');
@@ -48,8 +50,9 @@ test('une énigme déjà résolue ne rapporte plus de picarats', async ({ page }
   await answer(page, 3);
   await expect(page.locator('.picarat-gain')).toHaveAttribute('aria-label', /\+35 picarats/);
 
-  await page.goto('/#/');
-  await page.goto('/#/puzzle/30');
+  // Page rechargée : l'énigme repart de son écran d'ouverture, la progression gardée.
+  await page.reload();
+  await curtainsUp(page);
   await begin(page);
   await answer(page, 3);
   await expect(page.getByText('Correct !')).toBeAttached();

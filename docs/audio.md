@@ -59,6 +59,7 @@ clic par `oButtonObject::Clicked`, 0 = aucun). **Le nombre est le numéro de la 
 | Quitter (`after`) | SE_003 |
 | Notes (`memo`) | SE_017 |
 | Réessayer (`retry`) | SE_010 |
+| écran d'échec : Réessayer, Indice, Quitter (`QuestionEndObject::DoConfirmRetry`, octet son 3) | SE_003 |
 | Valider (`judge_0`) | SE_011 |
 | onglets Indice 1/2/3 (`buttons` `hint1..3`) | SE_017 |
 | Retour (`buttons` `modoru`) | SE_009 |
