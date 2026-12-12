@@ -197,6 +197,36 @@ export function totalScore(
   return sum;
 }
 
+/** Ce qu'une réponse a changé aux picarats, pour l'écran de fin. */
+export type AnswerScore =
+  /** Réussite : total d'avant et gain (0 si l'énigme était déjà résolue). */
+  | { kind: 'gain'; before: number; gain: number }
+  /** Échec : valeur de l'énigme avant et après, ou null si elle n'a pas baissé. */
+  | { kind: 'drop'; drop: { from: number; to: number } | null };
+
+/** Enregistre une réponse (réussite ou échec) et dit ce qu'elle rapporte ou coûte. */
+export function recordAnswer(
+  game: string,
+  puzzles: readonly { id: number; picarats?: number[] | undefined }[],
+  id: number,
+  correct: boolean,
+): AnswerScore {
+  if (correct) {
+    const before = totalScore(game, puzzles);
+    const already = read(game).has(id);
+    markSolved(game, id);
+    return { kind: 'gain', before, gain: already ? 0 : totalScore(game, puzzles) - before };
+  }
+  const values = puzzles.find((p) => p.id === id)?.picarats ?? [];
+  const from = currentValue(values, failureCount(game, id));
+  markFailed(game, id);
+  const to = currentValue(values, failureCount(game, id));
+  return {
+    kind: 'drop',
+    drop: from !== undefined && to !== undefined && to < from ? { from, to } : null,
+  };
+}
+
 /** Pour les tests : oublie la copie en mémoire. */
 export function resetProgressCache(): void {
   memory.clear();

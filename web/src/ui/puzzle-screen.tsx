@@ -8,19 +8,10 @@ import {
   type Catalog,
 } from '../core/data.ts';
 import { debugEnabled } from '../core/debug.ts';
-import { Picture, preloadImage } from '../core/picture.tsx';
+import { Picture } from '../core/picture.tsx';
 import { RichText } from '../core/rich-text.tsx';
 import { music } from '../core/music.ts';
-import {
-  addPlayTime,
-  currentValue,
-  failureCount,
-  markFailed,
-  markOpened,
-  markSolved,
-  solvedIds,
-  totalScore,
-} from '../core/progress.ts';
+import { currentValue, failureCount, recordAnswer } from '../core/progress.ts';
 import { hrefFor } from '../core/router.ts';
 import { lastListHref } from '../core/list-memory.ts';
 import { loadMechanic } from '../mechanics/registry.ts';
@@ -29,11 +20,12 @@ import { CommandButton } from './command-button.tsx';
 import { DebugPanel } from './debug-panel.tsx';
 import { Hints } from './hints.tsx';
 import { EndScene } from './judgement/end-scene.tsx';
-import { JudgementPlayer, prefetchSequence } from './judgement/player.tsx';
-import { JUDGEMENT_SPEED, soundsOf } from './judgement/timeline.ts';
+import { JudgementPlayer } from './judgement/player.tsx';
+import { JUDGEMENT_SPEED } from './judgement/timeline.ts';
 import { Memo } from './memo.tsx';
 import { PicaratGain } from './picarats.tsx';
 import { PuzzleIntro, TouchPrompt, TypedText } from './puzzle-intro.tsx';
+import { usePlayTime, usePreloads } from './use-puzzle-effects.ts';
 import { Widgets } from './widgets.tsx';
 import { reducedMotion } from '../core/motion.ts';
 
@@ -90,29 +82,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const index = ids.indexOf(id);
   const nextId = index >= 0 && index < ids.length - 1 ? ids[index + 1] : undefined;
 
-  // Carnet de l'accueil : énigme découverte, position actuelle, et temps passé dessus
-  // (onglet visible seulement).
-  useEffect(() => {
-    if (!puzzle) return;
-    const game = catalog.game.game.id;
-    markOpened(game, puzzle.id);
-    let since = document.hidden ? 0 : performance.now();
-    const flush = () => {
-      if (since) addPlayTime(game, performance.now() - since);
-      since = 0;
-    };
-    const onVisibility = () => {
-      if (document.hidden) flush();
-      else since = performance.now();
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('pagehide', flush);
-    return () => {
-      flush();
-      document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('pagehide', flush);
-    };
-  }, [catalog, puzzle]);
+  usePlayTime(catalog, puzzle);
 
   // Chargement du plugin de la mécanique.
   useEffect(() => {
@@ -181,20 +151,9 @@ export function PuzzleScreen({ catalog, id }: Props) {
     setNeedAnswer(result === null);
     if (result === null) return;
     const ending: Phase = result ? 'correct' : 'fail';
-    const game = catalog.game.game.id;
-    const puzzles = catalog.game.puzzles;
-    const values = puzzle?.picarats ?? [];
-    if (result) {
-      const before = totalScore(game, puzzles);
-      const already = solvedIds(game).has(id);
-      markSolved(game, id);
-      setGain({ before, gain: already ? 0 : totalScore(game, puzzles) - before });
-    } else {
-      const from = currentValue(values, failureCount(game, id));
-      markFailed(game, id);
-      const to = currentValue(values, failureCount(game, id));
-      setDrop(from !== undefined && to !== undefined && to < from ? { from, to } : null);
-    }
+    const score = recordAnswer(catalog.game.game.id, catalog.game.puzzles, id, result);
+    if (score.kind === 'gain') setGain(score);
+    else setDrop(score.drop);
     const outcome: Outcome = result ? 'correct' : 'wrong';
     const seq = judgeRef.current?.[outcome];
     if (seq && !reducedMotion()) {
@@ -217,16 +176,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const judgeRef = useRef(judge);
   judgeRef.current = judge;
 
-  // Préchargement du jugement de cette énigme : sons, puis images (après l'affichage).
-  useEffect(() => {
-    if (!judge) return;
-    const seqs = [judge.correct, judge.wrong];
-    music.preload(seqs.flatMap(soundsOf));
-    const timer = setTimeout(() => {
-      for (const seq of seqs) prefetchSequence(catalog, seq);
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, [judge, catalog]);
+  usePreloads(catalog, puzzle, nextId, judge);
 
   useEffect(() => {
     if (!judging) return;
@@ -277,16 +227,6 @@ export function PuzzleScreen({ catalog, id }: Props) {
     };
     // submit n'est pas une dépendance : il ne lit que des refs et setPhase, stables.
   }, [mech, puzzle, catalog]);
-
-  // Préchargement : image de la solution de cette énigme, puis fond de la suivante.
-  useEffect(() => {
-    if (puzzle) {
-      void preloadImage(assetRef(catalog, puzzle.assets.solution));
-      void preloadImage(assetRef(catalog, puzzle.assets.failure));
-    }
-    const next = nextId === undefined ? undefined : findPuzzle(catalog, nextId);
-    if (next) void preloadImage(assetRef(catalog, next.assets.background));
-  }, [catalog, puzzle, nextId]);
 
   if (!puzzle || !text) {
     return (

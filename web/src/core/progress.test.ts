@@ -10,6 +10,7 @@ import {
   markSolved,
   continueId,
   attemptedCount,
+  recordAnswer,
   resetProgressCache,
   solvedIds,
 } from './progress.ts';
@@ -107,5 +108,25 @@ describe('progression', () => {
     markFailed('g', 1);
     markSolved('g', 1);
     expect(totalScore('g', puzzles)).toBe(30);
+  });
+
+  it('réponse : le gain de picarats, une seule fois ; la baisse après un échec', () => {
+    const puzzles = [
+      { id: 1, picarats: [30, 27, 24] },
+      { id: 2, picarats: [20, 18, 16] },
+    ];
+    expect(recordAnswer('g', puzzles, 1, false)).toEqual({
+      kind: 'drop',
+      drop: { from: 30, to: 27 },
+    });
+    expect(recordAnswer('g', puzzles, 1, false)).toEqual({
+      kind: 'drop',
+      drop: { from: 27, to: 24 },
+    });
+    // Deux baisses au plus : la valeur ne descend plus.
+    expect(recordAnswer('g', puzzles, 1, false)).toEqual({ kind: 'drop', drop: null });
+    expect(recordAnswer('g', puzzles, 2, true)).toEqual({ kind: 'gain', before: 0, gain: 20 });
+    expect(recordAnswer('g', puzzles, 1, true)).toEqual({ kind: 'gain', before: 20, gain: 24 });
+    expect(recordAnswer('g', puzzles, 1, true)).toEqual({ kind: 'gain', before: 44, gain: 0 });
   });
 });
