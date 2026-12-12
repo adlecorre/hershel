@@ -98,14 +98,6 @@
   }
 }
 
-/* Écran tactile : le bouton du son reste déplié (rond + curseur, environ 9,5rem), plus
-   large que la colonne des commandes ; le bandeau s'arrête avant lui. */
-@media (min-width: 900px) and (orientation: landscape) and (max-aspect-ratio: 155/100) and (hover: none) {
-  .puzzle:not(.puzzle--end) > .puzzle__layout > .puzzle__text {
-    margin-right: max(0px, calc(10rem - var(--cmd-w) - 1rem));
-  }
-}
-
 /* Le bouton du son est fixé en haut à droite. La colonne commence avec le plateau, déjà
    sous le bouton (77 à 130 px du haut mesurés de 720 à 1080 px de haut) ; sur un écran bas,
    le plateau remonte jusqu'au bouton : la colonne descend alors pour le laisser libre. */

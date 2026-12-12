@@ -984,11 +984,19 @@ a.game-card::after {
   outline-offset: 2px;
 }
 
-/* Écran tactile : pas de survol, le curseur reste affiché. */
+/* Écran tactile : pas de survol ; le curseur s'ouvre au premier appui sur le
+   haut-parleur (sound--open, sound-toggle.tsx) et se referme sinon, même s'il garde le
+   focus ou le « survol » laissé par le doigt. */
 @media (hover: none) {
-  .sound__volume {
-    width: 6rem;
-    margin-left: 0.8rem;
+  .sound:not(.sound--open) .sound__volume {
+    width: 0;
+    margin-left: 0;
+    opacity: 0;
+  }
+
+  .sound--open .sound__volume {
+    width: 7rem;
+    margin-left: 0.9rem;
     opacity: 1;
   }
 }

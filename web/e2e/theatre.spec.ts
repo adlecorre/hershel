@@ -73,6 +73,27 @@ test('volume : le curseur se règle et le réglage est retenu', async ({ page })
   await expect(page.getByRole('slider', { name: 'Volume' })).toHaveValue('0.2');
 });
 
+test.describe('écran tactile', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 820, height: 1180 } });
+
+  test('son : le curseur est replié, un appui l’ouvre, l’appui suivant coupe', async ({ page }) => {
+    await page.goto('/#/');
+    const volume = page.getByRole('slider', { name: 'Volume' });
+    await expect.poll(async () => (await volume.boundingBox())?.width ?? 0).toBeLessThan(2);
+
+    await page.getByRole('button', { name: 'Régler le son' }).tap();
+    await expect.poll(async () => (await volume.boundingBox())?.width ?? 0).toBeGreaterThan(80);
+    const mute = page.getByRole('button', { name: /(Couper|Activer) le son/ });
+    const before = await mute.getAttribute('aria-pressed');
+    await mute.tap();
+    await expect(mute).not.toHaveAttribute('aria-pressed', before ?? '');
+
+    // Toucher ailleurs le referme.
+    await page.getByRole('heading', { name: 'Hershel' }).tap();
+    await expect.poll(async () => (await volume.boundingBox())?.width ?? 0).toBeLessThan(2);
+  });
+});
+
 test.describe('avec les animations', () => {
   test.use({ reducedMotion: 'no-preference' });
 
