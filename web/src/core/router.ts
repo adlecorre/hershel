@@ -12,7 +12,9 @@ export type Route =
   | { name: 'list'; kind?: string }
   | { name: 'puzzle'; id: number }
   /** Page de test, non liée : séquence de jugement. */
-  | { name: 'judgement-lab' };
+  | { name: 'judgement-lab' }
+  /** Page de test, non liée : bruitages des mécaniques. */
+  | { name: 'sound-lab' };
 
 export function parseHash(hash: string): Route {
   const m = /^#\/puzzle\/(\d+)$/.exec(hash);
@@ -20,6 +22,7 @@ export function parseHash(hash: string): Route {
   const list = /^#\/enigmes(?:\?type=([a-z-]+))?$/.exec(hash);
   if (list) return list[1] ? { name: 'list', kind: list[1] } : { name: 'list' };
   if (hash === '#/test/jugement') return { name: 'judgement-lab' };
+  if (hash === '#/test/sons') return { name: 'sound-lab' };
   if (hash === '#/jeux') return { name: 'games' };
   if (hash === '#/credits') return { name: 'credits' };
   return { name: 'home' };
@@ -32,6 +35,7 @@ export const hrefFor = {
   list: (kind?: string) => (kind ? `#/enigmes?type=${kind}` : '#/enigmes'),
   puzzle: (id: number) => `#/puzzle/${id}`,
   judgementLab: () => '#/test/jugement',
+  soundLab: () => '#/test/sons',
 };
 
 /** Plans de la scène (caméra) et écrans « rideau ouvert ». */

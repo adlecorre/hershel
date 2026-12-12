@@ -1969,6 +1969,55 @@ textarea {
   gap: 0.25rem;
 }
 
+/* Page de test des bruitages (ui/sound-lab.tsx) */
+.sound-lab__group {
+  width: min(100%, 52rem);
+  border-collapse: collapse;
+}
+
+.sound-lab__group caption {
+  padding: 0.5rem 0 0.25rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.sound-lab__where,
+.sound-lab__cue {
+  font-size: 0.85em;
+  color: var(--ink-soft);
+}
+
+.sound-lab__group td {
+  padding: 0.25rem 0.5rem;
+  border-top: 1px solid var(--paper-edge);
+}
+
+.sound-lab__gesture {
+  width: 40%;
+}
+
+.sound-lab__verdict label {
+  margin-right: 0.6rem;
+  white-space: nowrap;
+}
+
+.sound-lab__note {
+  width: 100%;
+  min-width: 8rem;
+}
+
+.sound-lab__report {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+}
+
+.sound-lab__report pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+}
+
 /* Écran noir au format des images du jeu (768 × 1386). */
 .lab__screen {
   position: relative;

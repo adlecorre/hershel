@@ -135,3 +135,7 @@ Pas de son, comme dans le jeu :
   ne joue pas de bruitage (voir plus bas).
 
 Le test `mechanics/sounds.test.ts` vérifie que chaque rôle joué existe dans les données.
+
+Pour valider à l'oreille : la page de test non liée `#/test/sons` (`ui/sound-lab.tsx`)
+liste chaque rôle avec son geste et son son, un bouton pour l'écouter, « OK / Faux », une
+remarque, et un bilan à copier.

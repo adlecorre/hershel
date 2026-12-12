@@ -35,5 +35,6 @@ describe('parseHash', () => {
   it('page de test du jugement, hors de la scène', () => {
     expect(parseHash(hrefFor.judgementLab())).toEqual({ name: 'judgement-lab' });
     expect(isScene({ name: 'judgement-lab' })).toBe(false);
+    expect(parseHash(hrefFor.soundLab())).toEqual({ name: 'sound-lab' });
   });
 });

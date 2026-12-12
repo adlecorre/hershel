@@ -8,6 +8,7 @@ import { PuzzleScreen } from './ui/puzzle-screen.tsx';
 import { SoundToggle } from './ui/sound-toggle.tsx';
 import { TapEffect } from './ui/tap-effect.tsx';
 import { JudgementLab } from './ui/judgement/judgement-lab.tsx';
+import { SoundLab } from './ui/sound-lab.tsx';
 import { Curtains, type CurtainState } from './ui/theatre/curtains.tsx';
 import { PixelBackdrop } from './ui/theatre/pixel-backdrop.tsx';
 import { pickBackdrop } from './ui/theatre/backdrop-pick.ts';
@@ -195,6 +196,8 @@ export function App() {
             <PuzzleList catalog={catalog} kind={shown.kind} />
           ) : shown.name === 'judgement-lab' ? (
             <JudgementLab catalog={catalog} />
+          ) : shown.name === 'sound-lab' ? (
+            <SoundLab catalog={catalog} />
           ) : null}
         </main>
       )}
