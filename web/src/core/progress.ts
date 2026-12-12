@@ -154,6 +154,16 @@ export function addPlayTime(game: string, ms: number): void {
 }
 
 /**
+ * Énigmes tentées (panneau de l'accueil) : au moins une réponse donnée, juste ou fausse.
+ * Ouvrir une énigme sans répondre ne compte pas.
+ */
+export function attemptedCount(game: string): number {
+  const ids = new Set(read(game));
+  for (const [id, n] of readFailures(game)) if (n > 0) ids.add(id);
+  return ids.size;
+}
+
+/**
  * Énigme où reprendre (bouton Continuer) : la dernière ouverte si elle n'est pas résolue ;
  * sinon la première non résolue après elle, dans l'ordre du jeu (en repartant du début).
  * Tout est résolu, ou rien n'a été ouvert : aucune.

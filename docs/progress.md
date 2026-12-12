@@ -50,8 +50,9 @@ valeur sur l'écran d'ouverture (validé par l'utilisateur le 11/12/2026).
 Le panneau du menu du jeu (`bg/menutop2`, découpé par le pipeline en `menutop2.board`,
 libellés traduits) est rempli avec ce que garde le navigateur (`hershel:<jeu>:journal`) :
 - Énigmes résolues : les énigmes marquées résolues.
-- Énigmes découvertes : celles ouvertes au moins une fois (choix du portage ; dans le jeu,
-  une énigme est découverte quand on la rencontre dans l'histoire).
+- Énigmes tentées (13/12/2026, à la place de « découvertes ») : au moins une réponse
+  donnée, juste ou fausse (`attemptedCount`). Le libellé est recomposé par le pipeline avec
+  les lettres du panneau français lui-même (`board.py`) ; les autres langues gardent le leur.
 - Score total : la valeur de chaque énigme résolue, après ses échecs.
 - Pièces S.O.S. : « ∞ », les indices sont gratuits ici.
 - Temps de jeu : le temps passé sur l'écran d'énigme, onglet visible.

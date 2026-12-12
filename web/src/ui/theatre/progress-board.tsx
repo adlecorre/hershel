@@ -1,5 +1,5 @@
 import { assetRef, type Catalog } from '../../core/data.ts';
-import { journal, totalScore, useSolved } from '../../core/progress.ts';
+import { attemptedCount, journal, totalScore, useSolved } from '../../core/progress.ts';
 
 /**
  * Panneau découpé et recomposé par le pipeline (bg/menutop2.board, voir board.py : case du
@@ -62,6 +62,7 @@ export function ProgressBoard({ catalog }: { catalog: Catalog }) {
   const j = journal(game);
   const minutes = Math.floor(j.playMs / 60_000);
   const score = totalScore(game, puzzles);
+  const attempted = attemptedCount(game);
   const hours = Math.floor(minutes / 60);
   return (
     <section
@@ -72,8 +73,9 @@ export function ProgressBoard({ catalog }: { catalog: Catalog }) {
       <Slot at="solved">
         <span aria-label={`${solved.size} énigmes résolues`}>{solved.size}</span>
       </Slot>
+      {/* « Énigmes tentées » : libellé recomposé par le pipeline (board.py). */}
       <Slot at="found">
-        <span aria-label={`${j.opened.length} énigmes découvertes`}>{j.opened.length}</span>
+        <span aria-label={`${attempted} énigmes tentées`}>{attempted}</span>
       </Slot>
       <Slot at="score" align="end">
         <span aria-label={`Score total : ${score} picarats`}>{score}</span>

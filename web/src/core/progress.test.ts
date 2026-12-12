@@ -9,6 +9,7 @@ import {
   markFailed,
   markSolved,
   continueId,
+  attemptedCount,
   resetProgressCache,
   solvedIds,
 } from './progress.ts';
@@ -78,6 +79,16 @@ describe('progression', () => {
     markSolved('g', 4);
     markFailed('g', 2);
     expect(totalScore('g', puzzles)).toBe(27);
+  });
+
+  it('tentées : résolues ou ratées au moins une fois, pas seulement ouvertes', () => {
+    markOpened('t', 1);
+    expect(attemptedCount('t')).toBe(0);
+    markFailed('t', 2);
+    markSolved('t', 3);
+    markFailed('t', 3);
+    markSolved('t', 2);
+    expect(attemptedCount('t')).toBe(2);
   });
 
   it('Continuer : la dernière ouverte, ou la suivante non résolue', () => {

@@ -28,13 +28,14 @@ test('accueil : panneau de progression du jeu, et Continuer rouvre la dernière 
 }) => {
   await page.goto('/#/');
   const board = page.getByRole('region', { name: 'Votre progression' });
-  await expect(board.getByLabel('0 énigmes découvertes')).toBeVisible();
+  await expect(board.getByLabel('0 énigmes tentées')).toBeVisible();
   await expect(page.getByRole('link', { name: /Continuer/ })).toHaveCount(0);
 
   await page.goto('/#/puzzle/16');
   await expect(page.getByRole('heading', { name: 'Dames en folie (1)' })).toBeVisible();
   await page.goto('/#/');
-  await expect(board.getByLabel('1 énigmes découvertes')).toBeVisible();
+  // Ouverte sans réponse : pas encore tentée.
+  await expect(board.getByLabel('0 énigmes tentées')).toBeVisible();
   await page.getByRole('link', { name: /Continuer/ }).click();
   await expect(page).toHaveURL(/#\/puzzle\/16$/);
 
@@ -42,6 +43,7 @@ test('accueil : panneau de progression du jeu, et Continuer rouvre la dernière 
   await page.evaluate(() => localStorage.setItem('hershel:curious-village:solved', '[16]'));
   await page.goto('/#/');
   await page.reload();
+  await expect(board.getByLabel('1 énigmes tentées')).toBeVisible();
   const next = page.getByRole('link', { name: /Continuer/ });
   await expect(next).toBeVisible();
   await expect(next).not.toHaveAttribute('href', /\/16$/);
