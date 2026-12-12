@@ -86,7 +86,9 @@ def test_vignettes_de_l_index(data: Extraction) -> None:
 def test_fond_reference_par_opcode_11(data: Extraction) -> None:
     # Énigme 142 : fond partagé avec la 136, introuvable par son propre nom.
     assert puzzle(data, 142)["assets"]["background"] == "bg/q136_bg.png"
-    assert puzzle(data, 15)["assets"]["background"] == "bg/cup_bg.png"
+    # Récipients : le fond de l'opcode, dérivé sans la bande jaune (counter.py).
+    assert puzzle(data, 15)["assets"]["background"] == "bg/cup_bg.counter.png"
+    assert "bg/cup_bg.png" not in puzzle(data, 15)["assets"]["files"]
 
 
 def test_asset_propre_a_la_langue(data: Extraction) -> None:
