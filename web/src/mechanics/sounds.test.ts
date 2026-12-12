@@ -8,13 +8,22 @@ const sources = import.meta.glob<string>('./*/index.tsx', {
   import: 'default',
 });
 
-/** Rôles passés à ctx.play(…) ; un rôle construit (`switch${alt}.on`) est déplié à la main. */
+/** Rôles passés à ctx.play(…) ; un rôle construit ou calculé est ajouté à la main. */
 function rolesUsed(): string[] {
   const roles = new Set<string>();
   for (const code of Object.values(sources)) {
     for (const [, role = ''] of code.matchAll(/ctx\.play\('([^']+)'\)/g)) roles.add(role);
   }
-  for (const r of ['switch.on', 'switch.off', 'switch.alt.on', 'switch.alt.off']) roles.add(r);
+  for (const r of [
+    'switch.on',
+    'switch.off',
+    'switch.alt.on',
+    'switch.alt.off',
+    'slide.done',
+    'slide.done.alt',
+    'slide.done2',
+  ])
+    roles.add(r);
   return [...roles].sort();
 }
 

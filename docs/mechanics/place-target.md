@@ -7,7 +7,7 @@
 
 | Opcode | Arguments | Sens | Certitude |
 |---|---|---|---|
-| 94 | `[x, y, sprite.spr, rayon, ?]` | point à toucher (décalage de 17 px) et tolérance en px | point établi : il tombe sur la lune, l'œil du monstre de l'image de solution ; rayon 20 : **hypothèse** forte |
+| 94 | `[x, y, sprite.spr, rayon, son]` | point à toucher (décalage de 17 px), tolérance en px, son joué au toucher | point établi : il tombe sur la lune, l'œil du monstre de l'image de solution ; rayon 20 : **hypothèse** forte ; son : établi (dernier paramètre de `qPlaceTargetObject::SetTarget`, passé à `PlaySound`), 0 ici, donc aucun bruitage |
 | 28, 31 | — | communs | inconnu |
 
 ## Sprite

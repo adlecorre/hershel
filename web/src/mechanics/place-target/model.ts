@@ -3,7 +3,7 @@ import { spriteImage, stageY } from '../stage.ts';
 
 /**
  * Place Target : toucher l'endroit exact du dessin (ex. l'œil du monstre, 27).
- * Opcode 94 [x, y, sprite.spr, rayon, ?]. Voir docs/mechanics/place-target.md.
+ * Opcode 94 [x, y, sprite.spr, rayon, son]. Voir docs/mechanics/place-target.md.
  */
 export const OP_TARGET = 94;
 

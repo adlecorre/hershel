@@ -17,6 +17,15 @@ import {
 
 /** Délai avant la validation automatique, le temps de voir la dernière pièce arriver. */
 const AUTO_SUBMIT_MS = 450;
+/**
+ * Son du taquin résolu (oSlideGridObject::Check) : Slide Puzzle 2 → SE_181 ;
+ * Slide Puzzle → SE_186 pour les identifiants 136, 142, 143, sinon SE_187.
+ */
+function doneSound(puzzle: { id: number; mechanic: string }): string {
+  if (puzzle.mechanic === 'Slide Puzzle 2') return 'slide.done2';
+  return [136, 142, 143].includes(puzzle.id) ? 'slide.done.alt' : 'slide.done';
+}
+
 /** Durée du son de glissement SE_180 (0,71 s) : pas de nouveau son avant. */
 const SLIDE_SOUND_MS = 700;
 /** Durée d'une case : la pièce suit son chemin case par case, sans couper les coins. */
@@ -207,6 +216,7 @@ export const mechanic: Mechanic = {
     const commit = (move: Move) => {
       history = [...history, move];
       if (isSolved(def, pos)) {
+        ctx.play(doneSound(ctx.puzzle));
         clearTimeout(timer);
         timer = setTimeout(ctx.submit, AUTO_SUBMIT_MS);
       }

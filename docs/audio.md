@@ -120,8 +120,18 @@ la fonction : **hypothèses**, à valider à l'écoute.
 | `connect.link` | SE_162 | `oConnectGridObject::CheckLetter` : ici, quand un chemin est achevé |
 | `switch.on` / `switch.off` | SE_206 / SE_205 | `qOnOffObject::Do` : selon l'état de l'élément ; énigme d'identifiant 26 : SE_226 / SE_225 (`switch.alt.*`). Le portage prend « basculé depuis le départ » pour « allumé » |
 
-Non branchés : boucle du crayon (`PenObject`, Trace, Trace Button), sons de réussite du
-taquin (SE_181, SE_186, SE_187 dans `oSlideGridObject::Check`, selon le type de pièce et
-d'énigme), SE_215 des dames (figure finie, avant `OnCorrect`), sons de Place Target (lus
-dans un champ de l'énigme). Le test `mechanics/sounds.test.ts` vérifie que chaque rôle
-joué existe dans les données.
+Ajoutés le 13/12/2026 :
+
+| Rôle | Son | Indice dans le code du jeu |
+|---|---|---|
+| `slide.done` / `slide.done.alt` / `slide.done2` | SE_187 / SE_186 / SE_181 | `oSlideGridObject::Check`, but atteint : Slide Puzzle → SE_186 si l'identifiant vaut 136, 142 ou 143 (`id − 0x88` ∈ {0, 6, 7}), SE_187 sinon ; Slide Puzzle 2 (autre mode de vérification) → SE_181. Lien mode ↔ variante : **hypothèse** cohérente (136, 142, 143 sont des Slide Puzzle) |
+| `queen.done` / `queen.wrong` | SE_215 / SE_216 | `qQueenObject::Do` à la validation : juste → SE_215 puis `OnCorrect` ; sinon `RedExists` ? SE_216 : SE_215. Joués au clic sur Valider |
+
+Pas de son, comme dans le jeu :
+- **Crayon** (Trace, Trace Button, notes) : `SoundObject::StartPenSound` et
+  `StopPenSound` sont vides dans la version HD (une seule instruction `ret`).
+- **Place Target** (énigme 27) : le son du point touché est le 5e argument de l'opcode 94
+  (dernier paramètre de `qPlaceTargetObject::SetTarget`) ; il vaut 0, et `PlaySound(0)`
+  ne joue pas de bruitage (voir plus bas).
+
+Le test `mechanics/sounds.test.ts` vérifie que chaque rôle joué existe dans les données.

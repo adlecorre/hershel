@@ -191,6 +191,15 @@ SOUNDS: dict[str, str] = {
     "switch.alt.on": "SE_226",  # même choix, énigme d'identifiant 26
     "switch.alt.off": "SE_225",
     "connect.link": "SE_162",  # oConnectGridObject::CheckLetter : chemin achevé
+    # Taquin résolu (oSlideGridObject::Check) : Slide Puzzle 2 → SE_181 ; Slide Puzzle →
+    # SE_186 pour les énigmes d'identifiant 136, 142, 143, SE_187 pour les autres.
+    "slide.done": "SE_187",
+    "slide.done.alt": "SE_186",
+    "slide.done2": "SE_181",
+    # Dames à la validation (qQueenObject::Do) : juste → SE_215 ; sinon SE_216 si des
+    # dames sont en prise (RedExists).
+    "queen.done": "SE_215",
+    "queen.wrong": "SE_216",
 }
 
 # Assets d'interface par rôle (écran titre du jeu) : boutons « Débuter » et « Continuer »

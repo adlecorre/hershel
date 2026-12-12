@@ -140,7 +140,13 @@ export const mechanic: Mechanic = {
         draw();
       },
       getState: () => placed,
-      validate: () => checkQueen(def, placed),
+      validate() {
+        const result = checkQueen(def, placed);
+        // qQueenObject::Do : SE_215 si juste, SE_216 si des dames sont en prise.
+        if (result === true) ctx.play('queen.done');
+        else if (result === false) ctx.play('queen.wrong');
+        return result;
+      },
       solve() {
         past.clear();
         placed = solveQueen(def) ?? [];
