@@ -22,6 +22,8 @@ function rolesUsed(): string[] {
     'slide.done',
     'slide.done.alt',
     'slide.done2',
+    'slide.move4',
+    'slide.move4.alt',
   ])
     roles.add(r);
   return [...roles].sort();

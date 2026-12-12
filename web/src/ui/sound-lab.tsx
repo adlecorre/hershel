@@ -51,9 +51,8 @@ const GROUPS: { title: string; where: string; roles: [string, string][] }[] = [
     where: 'énigme 023',
     roles: [
       ['cup.lift', 'soulever un verre'],
-      ['cup.pour', 'début du versement'],
       ['cup.flow', 'le liquide coule'],
-      ['cup.back', 'le verre revient'],
+      ['cup.back', 'le verre se repose'],
     ],
   },
   {
@@ -62,17 +61,19 @@ const GROUPS: { title: string; where: string; roles: [string, string][] }[] = [
     roles: [
       ['scale.pick', 'prendre un poids'],
       ['scale.drop', 'poser un poids'],
-      ['balance', 'le fléau hésite (équilibre)'],
+      ['balance', 'le fléau bouge (à chaque pesée)'],
     ],
   },
   {
     title: 'Taquin',
-    where: 'énigmes 019, 058, 135',
+    where: 'énigmes 019, 058, 079, 135',
     roles: [
-      ['slide.move', 'une pièce glisse'],
-      ['slide.done', 'résolu (Slide Puzzle, ex. 019)'],
-      ['slide.done.alt', 'résolu (énigmes 097, 132, 135)'],
-      ['slide.done2', 'résolu (Slide Puzzle 2, ex. 058)'],
+      ['slide.move', 'une voiture glisse (019)'],
+      ['slide.done2', 'résolu : la voiture sort (019)'],
+      ['slide.move4', 'une pièce libre glisse (ex. 058, 107)'],
+      ['slide.move4.alt', 'une pièce glisse (079 Transfert de fruits)'],
+      ['slide.done', 'résolu : la pièce sort (ex. 058)'],
+      ['slide.done.alt', 'résolu (097, 132, 135 Fuite royale)'],
     ],
   },
   {
@@ -94,11 +95,6 @@ const GROUPS: { title: string; where: string; roles: [string, string][] }[] = [
       ['switch.alt.on', 'énigme 092 : allumé'],
       ['switch.alt.off', 'énigme 092 : éteint'],
     ],
-  },
-  {
-    title: 'Geste refusé',
-    where: 'partout',
-    roles: [['refuse', 'geste impossible (pièce de trop, radeau vide…)']],
   },
 ];
 

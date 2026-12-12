@@ -18,16 +18,19 @@ import {
 /** Délai avant la validation automatique, le temps de voir la dernière pièce arriver. */
 const AUTO_SUBMIT_MS = 450;
 /**
- * Son du taquin résolu (oSlideGridObject::Check) : Slide Puzzle 2 → SE_181 ;
- * Slide Puzzle → SE_186 pour les identifiants 136, 142, 143, sinon SE_187.
+ * Son du taquin résolu (oSlideGridObject::Check) : but par cases de sortie (les
+ * voitures de l'énigme 80) → SE_181 ; sinon SE_186 pour les identifiants 136, 142, 143,
+ * SE_187 pour les autres.
  */
-function doneSound(puzzle: { id: number; mechanic: string }): string {
-  if (puzzle.mechanic === 'Slide Puzzle 2') return 'slide.done2';
+function doneSound(puzzle: { id: number }, byExits: boolean): string {
+  if (byExits) return 'slide.done2';
   return [136, 142, 143].includes(puzzle.id) ? 'slide.done.alt' : 'slide.done';
 }
 
 /** Durée du son de glissement SE_180 (0,71 s) : pas de nouveau son avant. */
 const SLIDE_SOUND_MS = 700;
+/** Durée du son d'une pièce libre (SE_185, 0,28 s). */
+const FREE_SOUND_MS = 270;
 /** Durée d'une case : la pièce suit son chemin case par case, sans couper les coins. */
 const STEP_MS = 70;
 
@@ -200,23 +203,25 @@ export const mechanic: Mechanic = {
     };
 
     /**
-     * Glissement : le jeu joue SE_180 en boucle tant qu'une pièce bouge
-     * (oSlidePieceObject::Move*). Ici, une fois par glissement, pas plus d'une fois
-     * par durée du son.
+     * Glissement : le jeu joue un son en boucle tant qu'une pièce bouge
+     * (oSlidePieceObject::Move*) : moteur (SE_180) pour une pièce qui ne va qu'en ligne,
+     * SE_185 pour une pièce libre (SE_188 pour l'id 124). Ici, une fois par glissement,
+     * pas plus d'une fois par durée du son.
      */
     let lastSlideSound = -Infinity;
-    const slideSound = () => {
+    const slideSound = (piece: number) => {
+      const free = def.pieces[piece]?.axis === 'both';
       const now = performance.now();
-      if (now - lastSlideSound < SLIDE_SOUND_MS) return;
+      if (now - lastSlideSound < (free ? FREE_SOUND_MS : SLIDE_SOUND_MS)) return;
       lastSlideSound = now;
-      ctx.play('slide.move');
+      ctx.play(free ? (ctx.puzzle.id === 124 ? 'slide.move4.alt' : 'slide.move4') : 'slide.move');
     };
 
     /** Enregistre un déplacement terminé ; valide tout seul si le but est atteint. */
     const commit = (move: Move) => {
       history = [...history, move];
       if (isSolved(def, pos)) {
-        ctx.play(doneSound(ctx.puzzle));
+        ctx.play(doneSound(ctx.puzzle, def.exits.length > 0));
         clearTimeout(timer);
         timer = setTimeout(ctx.submit, AUTO_SUBMIT_MS);
       }
@@ -272,7 +277,7 @@ export const mechanic: Mechanic = {
             const before = pos;
             slideTowards(drag.piece, tx, ty);
             if (pos !== before) {
-              slideSound();
+              slideSound(drag.piece);
               draw();
             }
           }}
@@ -290,7 +295,7 @@ export const mechanic: Mechanic = {
             if (!canStep(def, pos, i, dx, dy)) return;
             const before = pos;
             advance(i, dx, dy);
-            slideSound();
+            slideSound(i);
             const at = pos[i];
             const from = before[i];
             if (at && from) commit({ before, piece: i, trail: [from, at] });

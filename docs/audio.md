@@ -82,11 +82,10 @@ Son son : SE_010, celui du bouton « Réessayer » du jeu, dont il occupe la pla
 son de ce bouton). Avant le 12/12/2026, le portage lui donnait SE_009 (Retour).
 
 Geste refusé (pièce ou allumette de trop, radeau vide, trait impossible, transvasement
-impossible ; plus la dame de trop, silencieuse depuis le 13/12/2026 à la demande de
-l'utilisateur) : le jeu ne joue aucun son dédié repéré (le SE_003 de
-`oCupObject::Process` accompagne un transvasement **réussi**, après `CanPour`). Le
-portage joue SE_003 (rôle `refuse`, `MechanicContext.refuse`) ; rien n'est écrit à
-l'écran (**hypothèse**, choix du portage).
+impossible, dame de trop) : le jeu ne joue aucun son dédié repéré. Le portage jouait SE_003 ;
+à l'écoute (13/12/2026), c'est le son de fermeture d'un dialogue : le geste refusé est
+désormais **silencieux** (le rôle `refuse` n'existe plus, `MechanicContext.refuse` ne
+joue rien).
 
 ### Mécaniques
 | Objet du jeu | Sons |
@@ -110,11 +109,12 @@ la fonction : **hypothèses**, à valider à l'écoute.
 | `coin.pick` / `coin.drop` | SE_153 / SE_151 | pièce touchée (`InArea`), puis l'autre son |
 | `drag.pick` / `drag.drop` | SE_175 / SE_176 | glisser-déposer ; dames : retirée (`ClearBoardPosition`) / posée (`RepositionQueen`) |
 | `cup.lift` | SE_165 | après `CanFloat` |
-| `cup.pour` / `cup.flow` / `cup.back` | SE_003 / SE_166 / SE_167 | après `CanPour` / pendant le versement / retour du verre |
-| `scale.pick` / `scale.drop` | SE_156 / SE_157 | poids touché / `RePositionWeight` |
+| `cup.flow` / `cup.back` | SE_167 / SE_166 | le liquide coule / le verre se repose (fin du retour). **Validé à l'écoute** (13/12/2026), inverse de l'ordre du code. SE_003, joué par le jeu après `CanPour`, n'est pas repris (son de fermeture de dialogue) |
+| `scale.pick` / `scale.drop` | SE_156 / SE_157 | poids touché / `RePositionWeight`. **Validé à l'écoute** |
+| `balance` | SE_159 | le fléau bouge : à chaque pesée qui change l'inclinaison, et pendant l'hésitation de l'équilibre (à l'écoute : « bruit de balance qui bouge, peu importe ce qu'elle fait ») |
 | `river.board` / `river.unboard` | SE_170 / SE_171 | les deux branches de `oRiverCrosserObject::Process` (lequel est « monter » : hypothèse) |
-| `river.sail` / `river.fail` | SE_173 / SE_172 | `oRiverCrossObject::DrawAll` (radeau qui traverse) / après `KillChickens` |
-| `slide.move` | SE_180 | boucle du glissement ; ici une fois par glissement (au plus une fois par 0,7 s) |
+| `river.sail` / `river.fail` | SE_172 / SE_173 | radeau qui traverse / échec. **Validé à l'écoute** (13/12/2026), à l'inverse de ce que suggérait le code |
+| `slide.move` / `slide.move4` / `slide.move4.alt` | SE_180 / SE_185 / SE_188 | boucle du glissement : `MoveHorizontal`/`MoveVertical` (pièce en ligne : les voitures de l'énigme 80, moteur, validé à l'écoute) / `Move4Way` (pièce libre ; SE_188 si l'identifiant vaut 124). Ici une fois par glissement, au plus une fois par durée du son |
 | `tile.pick` / `tile.drop` | SE_210 / SE_211 | `qTileObject::DrawAll` (tuile touchée) / `oTileObject::Process` |
 | `line.add` | SE_200 | Cut Puzzle : `oGridManagerObject::Process` après `AddLine` |
 | `connect.link` | SE_162 | `oConnectGridObject::CheckLetter` : ici, quand un chemin est achevé |
@@ -124,7 +124,7 @@ Ajoutés le 13/12/2026 :
 
 | Rôle | Son | Indice dans le code du jeu |
 |---|---|---|
-| `slide.done` / `slide.done.alt` / `slide.done2` | SE_187 / SE_186 / SE_181 | `oSlideGridObject::Check`, but atteint : Slide Puzzle → SE_186 si l'identifiant vaut 136, 142 ou 143 (`id − 0x88` ∈ {0, 6, 7}), SE_187 sinon ; Slide Puzzle 2 (autre mode de vérification) → SE_181. Lien mode ↔ variante : **hypothèse** cohérente (136, 142, 143 sont des Slide Puzzle) |
+| `slide.done` / `slide.done.alt` / `slide.done2` | SE_187 / SE_186 / SE_181 | `oSlideGridObject::Check`, but atteint : but par positions des pièces → SE_186 si l'identifiant vaut 136, 142 ou 143 (`id − 0x88` ∈ {0, 6, 7}), SE_187 sinon (bois qui glisse à l'écoute : la pièce sort) ; but par cases de sortie (seule l'énigme 80, les voitures) → SE_181 (« voiture qui s'arrête » à l'écoute) |
 | `queen.done` / `queen.wrong` | SE_215 / SE_216 | `qQueenObject::Do` à la validation : juste → SE_215 puis `OnCorrect` ; sinon `RedExists` ? SE_216 : SE_215. Joués au clic sur Valider |
 
 Pas de son, comme dans le jeu :

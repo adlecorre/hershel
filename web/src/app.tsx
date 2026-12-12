@@ -104,7 +104,6 @@ export function App() {
         'intro',
         'type',
         'touch',
-        'refuse',
         'balance',
       ]);
     }

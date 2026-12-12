@@ -351,14 +351,16 @@ export const mechanic: Mechanic = {
             if (!canWeigh(def, state)) return;
             const before = state.tilt;
             state = weigh(def, state, secret);
+            // SE_159 : le bruit du fléau qui bouge (qScaleObject::Do et DoFakeBalance), à
+            // chaque pesée, comme l'a entendu l'utilisateur (13/12/2026).
+            clearTimeout(wobbleSound);
             if (state.tilt === 'level') {
               // Équilibre : le fléau hésite puis se stabilise (oScaleObject::DoFakeBalance),
-              // son SE_159 à la 5e image de l'hésitation.
+              // son à la 5e image de l'hésitation.
               wobble += 1;
               wobbleAfterTilt = before !== 'level';
-              clearTimeout(wobbleSound);
               wobbleSound = setTimeout(() => ctx.play('balance'), (wobbleAfterTilt ? 600 : 0) + 80);
-            }
+            } else if (state.tilt !== before) ctx.play('balance');
             const left = def.weighings - state.used;
             message = `${TILT_TEXT[state.tilt]} ${left ? `Encore ${left} pesée${left > 1 ? 's' : ''}.` : 'Plus de pesée.'}`;
             pressed = true;

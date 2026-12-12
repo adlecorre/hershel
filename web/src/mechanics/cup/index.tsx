@@ -257,8 +257,8 @@ export const mechanic: Mechanic = {
                 const from = lifted;
                 history = [...history, levels];
                 let wait = 0;
-                ctx.play('cup.pour');
-                if (!reducedMotion()) {
+                if (reducedMotion()) ctx.play('cup.flow');
+                else {
                   // Aller avec les anciens niveaux, versement, retour.
                   shown = levels;
                   pouring = { from, to: i, phase: 'go' };
@@ -270,10 +270,10 @@ export const mechanic: Mechanic = {
                   });
                   later(POUR.goMs + POUR.pourMs, () => {
                     if (pouring) pouring = { ...pouring, phase: 'back' };
-                    ctx.play('cup.back');
                     draw();
                   });
                   later(POUR.goMs + POUR.pourMs + POUR.backMs, () => {
+                    ctx.play('cup.back'); // le verre se repose
                     stopPouring();
                     draw();
                   });

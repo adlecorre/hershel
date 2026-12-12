@@ -157,9 +157,6 @@ SOUNDS: dict[str, str] = {
     "type": "SE_041",
     # Toucher qui lance l'énigme : qBaseObject::DoWaitTouch (PlaySound(13)).
     "touch": "SE_013",
-    # Geste refusé (pièce de trop, radeau vide…) : le jeu n'a pas de son dédié repéré ;
-    # le portage prend le son court de Quitter (**hypothèse**, docs/audio.md).
-    "refuse": "SE_003",
     # Balance en équilibre : oScaleObject::DoFakeBalance joue PlaySound(0x9f) pendant
     # l'hésitation du fléau.
     "balance": "SE_159",
@@ -173,16 +170,23 @@ SOUNDS: dict[str, str] = {
     "drag.pick": "SE_175",  # oDragManagerObject, oQueenObject (dame retirée)
     "drag.drop": "SE_176",  # oDragManagerObject, oQueenObject (avant RepositionQueen)
     "cup.lift": "SE_165",  # oCupObject : après CanFloat
-    "cup.pour": "SE_003",  # oCupObject : après CanPour, avant PourInto
-    "cup.flow": "SE_166",  # oCupObject : pendant le versement
-    "cup.back": "SE_167",  # oCupObject : retour du verre
+    # SE_003 (après CanPour) n'est pas joué : à l'écoute, c'est le son de fermeture d'un
+    # dialogue. SE_166 / SE_167 : attribués à l'écoute par l'utilisateur (13/12/2026).
+    "cup.flow": "SE_167",  # oCupObject : le liquide coule
+    "cup.back": "SE_166",  # oCupObject : le verre se repose
     "scale.pick": "SE_156",  # oScaleObject::Process : poids touché
     "scale.drop": "SE_157",  # oScaleObject::RePositionWeight
     "river.board": "SE_170",  # oRiverCrosserObject : monter sur le radeau
     "river.unboard": "SE_171",  # … en descendre
-    "river.fail": "SE_172",  # qRiverCrossObject : après KillChickens
-    "river.sail": "SE_173",  # oRiverCrossObject::DrawAll : le radeau traverse
-    "slide.move": "SE_180",  # oSlidePieceObject : boucle pendant le glissement
+    # Échec et traversée : attribués à l'écoute par l'utilisateur (13/12/2026), à l'inverse
+    # de ce que suggérait le code (SE_172 après KillChickens).
+    "river.fail": "SE_173",
+    "river.sail": "SE_172",
+    # Glissement (boucle de oSlidePieceObject) : pièce qui ne va qu'en ligne (voitures de
+    # la 80) → SE_180, moteur ; pièce libre (Move4Way) → SE_185, SE_188 pour l'id 124.
+    "slide.move": "SE_180",
+    "slide.move4": "SE_185",
+    "slide.move4.alt": "SE_188",
     "tile.pick": "SE_210",  # qTileObject::DrawAll : tuile touchée
     "tile.drop": "SE_211",  # oTileObject::Process : tuile posée
     "line.add": "SE_200",  # oGridManagerObject (Cut Puzzle) : trait ajouté
@@ -191,8 +195,8 @@ SOUNDS: dict[str, str] = {
     "switch.alt.on": "SE_226",  # même choix, énigme d'identifiant 26
     "switch.alt.off": "SE_225",
     "connect.link": "SE_162",  # oConnectGridObject::CheckLetter : chemin achevé
-    # Taquin résolu (oSlideGridObject::Check) : Slide Puzzle 2 → SE_181 ; Slide Puzzle →
-    # SE_186 pour les énigmes d'identifiant 136, 142, 143, SE_187 pour les autres.
+    # Taquin résolu (oSlideGridObject::Check) : but par cases de sortie (voitures de la 80)
+    # → SE_181 ; sinon SE_186 pour les identifiants 136, 142, 143, SE_187 pour les autres.
     "slide.done": "SE_187",
     "slide.done.alt": "SE_186",
     "slide.done2": "SE_181",
