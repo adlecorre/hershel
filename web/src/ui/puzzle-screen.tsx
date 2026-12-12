@@ -18,6 +18,8 @@ import {
   markFailed,
   markOpened,
   markSolved,
+  solvedIds,
+  totalScore,
 } from '../core/progress.ts';
 import { hrefFor } from '../core/router.ts';
 import { lastListHref } from '../core/list-memory.ts';
@@ -30,6 +32,7 @@ import { EndScene } from './judgement/end-scene.tsx';
 import { JudgementPlayer, prefetchSequence } from './judgement/player.tsx';
 import { JUDGEMENT_SPEED, soundsOf } from './judgement/timeline.ts';
 import { Memo } from './memo.tsx';
+import { PicaratGain } from './picarats.tsx';
 import { PuzzleIntro, TouchPrompt, TypedText } from './puzzle-intro.tsx';
 import { Widgets } from './widgets.tsx';
 
@@ -152,6 +155,15 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const [settled, setSettled] = useState(false);
   /** Réessayer : l'écran de fin s'efface. */
   const [leaving, setLeaving] = useState(false);
+  /**
+   * Picarats de la dernière réponse. Réussite : total d'avant et gain (0 si l'énigme était
+   * déjà résolue : on ne gagne qu'une fois). Échec : valeur d'avant et d'après, si elle a
+   * baissé, pour l'écran d'échec puis le compte à rebours de l'écran d'ouverture.
+   */
+  const [gain, setGain] = useState<{ before: number; gain: number } | null>(null);
+  const [drop, setDrop] = useState<{ from: number; to: number } | null>(null);
+  /** Écran d'ouverture revenu après un échec : la valeur d'avant, d'où il descend. */
+  const [introFrom, setIntroFrom] = useState<number | undefined>(undefined);
   const revealTimer = useRef(0);
   const closeJudging = useCallback(() => {
     clearTimeout(revealTimer.current);
@@ -172,8 +184,20 @@ export function PuzzleScreen({ catalog, id }: Props) {
     setNeedAnswer(result === null);
     if (result === null) return;
     const ending: Phase = result ? 'correct' : 'fail';
-    if (result) markSolved(catalog.game.game.id, id);
-    else markFailed(catalog.game.game.id, id);
+    const game = catalog.game.game.id;
+    const puzzles = catalog.game.puzzles;
+    const values = puzzle?.picarats ?? [];
+    if (result) {
+      const before = totalScore(game, puzzles);
+      const already = solvedIds(game).has(id);
+      markSolved(game, id);
+      setGain({ before, gain: already ? 0 : totalScore(game, puzzles) - before });
+    } else {
+      const from = currentValue(values, failureCount(game, id));
+      markFailed(game, id);
+      const to = currentValue(values, failureCount(game, id));
+      setDrop(from !== undefined && to !== undefined && to < from ? { from, to } : null);
+    }
     const outcome: Outcome = result ? 'correct' : 'wrong';
     const seq = judgeRef.current?.[outcome];
     if (seq && !reducedMotion()) {
@@ -284,13 +308,9 @@ export function PuzzleScreen({ catalog, id }: Props) {
   // Sans image de fin dédiée (dames, boules perdues…), le jeu garde la position du joueur :
   // le plateau reste affiché, figé.
   const showBoard = phase === 'play' || !ending;
-  // Après un échec : la nouvelle valeur, si elle vient de baisser (deux fois au plus).
-  const fails = failureCount(catalog.game.game.id, puzzle.id);
-  const picarats = puzzle.picarats ?? [];
-  const lowered =
-    phase === 'fail' && (picarats[0] ?? 0) > 0 && fails > 0 && fails < picarats.length
-      ? currentValue(picarats, fails)
-      : undefined;
+  // Après un échec : la nouvelle valeur, si elle vient de baisser (deux fois au plus ;
+  // jamais pour une énigme déjà résolue).
+  const lowered = phase === 'fail' ? drop?.to : undefined;
 
   const reset = () => {
     instanceRef.current?.reset();
@@ -310,10 +330,20 @@ export function PuzzleScreen({ catalog, id }: Props) {
     setLeaving(false);
     setPhase('play');
   };
+  /**
+   * Après un échec, retour à l'écran d'ouverture (demandé le 13/12/2026) : la valeur y
+   * baisse sous les yeux du joueur, puis l'énoncé se réécrit. Animations réduites :
+   * l'énigme d'emblée, comme à l'ouverture.
+   */
   const retry = () => {
     if (reducedMotion()) return restart();
     setLeaving(true);
-    window.setTimeout(restart, LEAVE_MS);
+    window.setTimeout(() => {
+      restart();
+      setIntroFrom(drop?.from);
+      setOpening('card');
+      setIntroOn(true);
+    }, LEAVE_MS);
   };
   const playing = phase === 'play' && mech.status === 'ready';
   const hintCount = text.hints.length;
@@ -362,6 +392,12 @@ export function PuzzleScreen({ catalog, id }: Props) {
               <div class="result result--correct">
                 <strong class={endSeq ? 'result__title--card' : undefined}>Correct !</strong>
                 <RichText text={text.correct} />
+                {gain && gain.gain > 0 && (
+                  <PicaratGain before={gain.before} gain={gain.gain} start={settled} />
+                )}
+                {gain?.gain === 0 && (puzzle.picarats?.[0] ?? 0) > 0 && (
+                  <p class="result__value">Énigme déjà résolue : pas de picarats en plus.</p>
+                )}
               </div>
             )}
             {phase === 'fail' && (
@@ -557,12 +593,17 @@ export function PuzzleScreen({ catalog, id }: Props) {
           title={text.title}
           // Valeur actuelle = maximale tant que les échecs ne sont pas comptés.
           value={currentValue(puzzle.picarats ?? [], failureCount(catalog.game.game.id, puzzle.id))}
+          // Retour après un échec : la valeur d'avant, qui descend jusqu'à l'actuelle.
+          from={introFrom}
           max={puzzle.picarats?.[0]}
           bonus={puzzle.bonus}
           sky={assetRef(catalog, judge?.correct.cardParts?.skyline)?.src}
           emblem={assetRef(catalog, catalog.game.ui?.emblem)?.src}
           onOpen={openPuzzle}
-          onGone={introGone}
+          onGone={() => {
+            introGone();
+            setIntroFrom(undefined);
+          }}
         />
       )}
 

@@ -2299,6 +2299,72 @@ textarea {
   color: var(--accent);
 }
 
+/*
+ * Picarats gagnés : le total d'avant, « +XX » qui arrive puis glisse dans le total pendant
+ * qu'il monte (GAIN_START_MS, GAIN_MERGE_MS, GAIN_COUNT_MS dans picarats.tsx). Animations réduites : le
+ * total d'arrivée et le gain, immobiles.
+ */
+.picarat-gain {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  margin: 0.9rem 0 0;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.picarat-gain__total {
+  position: relative;
+  font-size: 1.5em;
+  font-weight: 700;
+}
+
+/* En exposant, juste après le total : il y descend sans pousser « picarats ». */
+.picarat-gain__delta {
+  position: absolute;
+  bottom: 70%;
+  left: 100%;
+  font-size: 0.6em;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.picarat-gain--run .picarat-gain__delta {
+  animation: picarat-merge 1.5s ease-in-out 1.4s both;
+}
+
+.picarat-gain__unit {
+  font-size: 0.9em;
+  letter-spacing: 0.08em;
+}
+
+@keyframes picarat-merge {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.5em);
+  }
+  25%,
+  53% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-1.2em, 0.8em) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picarat-gain--run .picarat-gain__delta {
+    animation: none;
+    opacity: 0.75;
+  }
+
+  .puzzle-intro__drop {
+    animation: none;
+  }
+}
+
 .result__title--card {
   position: absolute;
   width: 1px;
@@ -2494,6 +2560,41 @@ textarea {
   align-items: center;
   margin: 1rem 0 0;
   line-height: 1;
+}
+
+/*
+ * Retour après un échec : « −XX » se montre au-dessus de la valeur, qui descend
+ * (DROP_DELAY_MS, DROP_MS dans puzzle-intro.tsx), puis s'efface.
+ */
+.puzzle-intro__value {
+  position: relative;
+}
+
+.puzzle-intro__drop {
+  position: absolute;
+  bottom: 100%;
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  font-weight: 600;
+  color: #e08a6a;
+  opacity: 0;
+  animation: puzzle-intro-drop 2.2s ease both;
+}
+
+@keyframes puzzle-intro-drop {
+  0%,
+  30% {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  45%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0.9em);
+  }
 }
 
 .puzzle-intro__score {

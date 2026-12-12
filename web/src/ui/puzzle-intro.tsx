@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { music } from '../core/music.ts';
 import { RichText } from '../core/rich-text.tsx';
+import { useCount } from './picarats.tsx';
 import { revealTimes, shownAt, TYPE_SOUND_MS } from './typing.ts';
 
 /** Sortie : le contenu s'efface dans le noir (même durée en CSS). */
@@ -9,6 +10,9 @@ export const INTRO_OUT_MS = 450;
 export const INTRO_REVEAL_MS = 550;
 /** La voix part un peu après l'arrivée de l'écran (demandé à l'écoute, 11/12/2026). */
 export const INTRO_VOICE_DELAY_MS = 400;
+/** Retour après un échec : la valeur descend une fois l'écran arrivé (même moment en CSS). */
+export const DROP_DELAY_MS = 1100;
+export const DROP_MS = 700;
 
 interface Props {
   /** « 001 » : numéro affiché par le jeu. */
@@ -20,6 +24,8 @@ interface Props {
    */
   value?: number | undefined;
   max?: number | undefined;
+  /** Retour après un échec : la valeur d'avant, qui descend jusqu'à `value`. */
+  from?: number | undefined;
   /** Énigme bonus : « Bonus » à la place de la valeur, qu'elle n'a pas. */
   bonus?: boolean | undefined;
   /** Silhouette du village (découpée de la carte du jugement), en masque. */
@@ -44,6 +50,7 @@ export function PuzzleIntro({
   title,
   value,
   max,
+  from,
   bonus,
   sky,
   emblem,
@@ -53,6 +60,9 @@ export function PuzzleIntro({
   const [step, setStep] = useState<Step>('card');
   const timers = useRef<number[]>([]);
   const screen = useRef<HTMLDivElement>(null);
+  const shown = value ?? max ?? 0;
+  const dropping = from !== undefined && from > shown;
+  const score = useCount(dropping ? from : shown, shown, true, DROP_DELAY_MS, DROP_MS);
 
   useEffect(() => {
     // Le jeu se tait pendant l'écran : seule la voix.
@@ -108,12 +118,14 @@ export function PuzzleIntro({
         <p class="puzzle-intro__number">{number}</p>
         <h2 class="puzzle-intro__title">{title}</h2>
         {max ? (
-          <p
-            class="puzzle-intro__value"
-            aria-label={`Valeur : ${value ?? max} picarats sur ${max}`}
-          >
+          <p class="puzzle-intro__value" aria-label={`Valeur : ${shown} picarats sur ${max}`}>
+            {dropping && (
+              <span class="puzzle-intro__drop" aria-hidden="true">
+                −{from - shown}
+              </span>
+            )}
             <span class="puzzle-intro__score" aria-hidden="true">
-              {value ?? max}
+              {score}
               <span class="puzzle-intro__max">
                 <span class="puzzle-intro__slash">/</span>
                 {max}

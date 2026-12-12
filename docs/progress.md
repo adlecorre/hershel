@@ -23,6 +23,19 @@ la façon dont l'énigme a été résolue (picarats restants ou nombre d'essais)
   rien ne change une fois l'énigme résolue.
 - La valeur actuelle s'affiche sur l'écran d'ouverture (« 22/25 picarats ») ; l'écran
   d'échec annonce la nouvelle valeur quand elle vient de baisser.
+- Réessayer ramène à l'écran d'ouverture (demandé le 13/12/2026) : « −3 » s'y montre et
+  la valeur descend de l'ancienne à la nouvelle, puis l'énoncé se réécrit. Les indices
+  déjà vus le restent. Animations réduites : l'énigme d'emblée, sans écran d'ouverture.
+
+## Picarats gagnés
+- Une énigme ne rapporte qu'une fois : rejouer une énigme résolue ne change plus le score,
+  ni en cas de réussite ni en cas d'échec (test `progress.test.ts`). L'écran de réussite le
+  dit : « Énigme déjà résolue : pas de picarats en plus. »
+- Première réussite (demandé le 13/12/2026) : sous le texte de fin, le score total d'avant
+  avec « +XX » en exposant, qui glisse dans le total pendant qu'il monte jusqu'au nouveau
+  (`web/src/ui/picarats.tsx`). L'animation attend que la feuille de fin soit arrivée ; une
+  image par frame le temps du compte, puis plus de rendu. Animations réduites : le nouveau
+  total et « +XX », immobiles.
 - Énigmes bonus (136 à 163) : 0 picarat dans le jeu ; leur présentation est à décider.
 
 ## Énigmes bonus

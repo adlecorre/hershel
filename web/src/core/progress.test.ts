@@ -78,4 +78,13 @@ describe('progression', () => {
     markFailed('g', 2);
     expect(totalScore('g', puzzles)).toBe(27);
   });
+
+  it('une énigme résolue ne rapporte plus rien, et ne perd plus rien', () => {
+    const puzzles = [{ id: 1, picarats: [30, 27, 24] }];
+    markSolved('g', 1);
+    expect(totalScore('g', puzzles)).toBe(30);
+    markFailed('g', 1);
+    markSolved('g', 1);
+    expect(totalScore('g', puzzles)).toBe(30);
+  });
 });
