@@ -6,7 +6,7 @@ nu (demandé par l'utilisateur) : la bande est recouverte avec le bois du compto
 sans rien dessiner.
 
 Le bois du comptoir est un dégradé vertical, presque sans motif horizontal. Chaque ligne
-de la bande prend donc la ligne de bois située juste en dessous (45 px plus bas), dont la
+de la bande prend donc la ligne de bois située juste en dessous (44 px plus bas), dont la
 teinte est corrigée : l'écart de couleur entre les deux hauteurs est mesuré sur le bois
 qui borde la bande à gauche et à droite.
 """
