@@ -855,7 +855,8 @@ a.game-card::after {
 }
 
 /* --- Bouton du son ------------------------------------------------------------------ */
-/* Son : bouton + curseur de volume qui se déploie vers la gauche. */
+/* Son : une capsule laiton et bois sombre. Fermée, un rond doré ; au survol (ou au
+   clavier), elle s'allonge vers la gauche et dévoile le curseur de volume. */
 .sound {
   position: fixed;
   z-index: 60;
@@ -863,29 +864,96 @@ a.game-card::after {
   right: calc(var(--curtain-w) * 0.5 + 0.5rem);
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: linear-gradient(#3a1d0e, #1f0e06);
+  box-shadow:
+    inset 0 1px 0 rgb(255 230 170 / 0.25),
+    0 3px 8px rgb(0 0 0 / 0.5);
 }
 
 .sound__volume {
+  --track: 6px;
   width: 0;
+  height: 1.4rem;
+  margin: 0;
   opacity: 0;
-  accent-color: var(--gold);
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
   cursor: var(--cursor-hand);
   transition:
-    width 0.2s ease,
+    width 0.25s ease,
+    margin 0.25s ease,
     opacity 0.2s ease;
 }
 
 .sound:hover .sound__volume,
 .sound:focus-within .sound__volume {
   width: 7rem;
+  margin-left: 0.9rem;
   opacity: 1;
+}
+
+/* Piste : l'or remplit la part du volume (--vol, posé par le composant). */
+.sound__volume::-webkit-slider-runnable-track {
+  height: var(--track);
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--gold) var(--vol, 50%),
+    rgb(255 244 214 / 0.18) var(--vol, 50%)
+  );
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+.sound__volume::-moz-range-track {
+  height: var(--track);
+  border-radius: 999px;
+  background: rgb(255 244 214 / 0.18);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+
+.sound__volume::-moz-range-progress {
+  height: var(--track);
+  border-radius: 999px;
+  background: var(--gold);
+}
+
+.sound__volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: calc((var(--track) - 14px) / 2);
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+.sound__volume::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+.sound__volume:focus-visible {
+  outline: none;
+}
+
+.sound__volume:focus-visible::-webkit-slider-thumb {
+  outline: 2px dashed var(--cream);
+  outline-offset: 2px;
 }
 
 /* Écran tactile : pas de survol, le curseur reste affiché. */
 @media (hover: none) {
   .sound__volume {
     width: 6rem;
+    margin-left: 0.8rem;
     opacity: 1;
   }
 }
@@ -893,25 +961,28 @@ a.game-card::after {
 .sound-toggle {
   display: grid;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 2.5rem;
+  height: 2.5rem;
   padding: 0;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   color: var(--cream);
-  background: rgb(40 16 8 / 0.8);
-  border: 2px solid var(--gold);
+  background: none;
+  border: 0;
   border-radius: 50%;
   cursor: var(--cursor-hand);
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.5);
+  transition:
+    color 0.2s ease,
+    transform 0.15s ease;
 }
 
 .sound-toggle:hover {
-  filter: brightness(1.2);
+  color: #ffe7a8;
+  transform: scale(1.08);
 }
 
 .sound-toggle:focus-visible {
-  outline: 3px dashed var(--cream);
-  outline-offset: 3px;
+  outline: 2px dashed var(--cream);
+  outline-offset: -4px;
 }
 
 .sound-toggle[aria-pressed='false'] {

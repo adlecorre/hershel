@@ -22,6 +22,7 @@ export function SoundToggle() {
         max="1"
         step="0.05"
         value={music.volume}
+        style={{ '--vol': `${Math.round(music.volume * 100)}%` }}
         aria-label="Volume"
         aria-valuetext={`${Math.round(music.volume * 100)} %`}
         onInput={(e) => {
