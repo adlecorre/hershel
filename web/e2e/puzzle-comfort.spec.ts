@@ -210,27 +210,42 @@ test('Annuler : grisé tant qu’il n’y a rien à annuler, comme dans le jeu',
   await expect(undo).toBeDisabled();
 });
 
-test('tablette : plateau en pleine largeur en portrait, énoncé plus étroit en paysage', async ({
+test('tablette : le plateau prend la place libre en portrait comme en paysage', async ({
   page,
 }) => {
+  const stage = page.locator('.stage');
+  const text = page.locator('.puzzle__text');
+  const boxes = async () => {
+    const s = await stage.boundingBox();
+    const t = await text.boundingBox();
+    if (!s || !t) throw new Error('plateau ou énoncé introuvable');
+    return { s, t };
+  };
+
   // iPad Pro en portrait (1024 × 1366) : énoncé au-dessus, plateau sur toute la largeur.
   await page.setViewportSize({ width: 1024, height: 1366 });
   await page.goto('/#/puzzle/6');
-  const stage = page.locator('.stage');
   await expect(stage).toBeVisible();
-  const text = page.locator('.puzzle__text');
-  let s = await stage.boundingBox();
-  let t = await text.boundingBox();
-  if (!s || !t) throw new Error('plateau ou énoncé introuvable');
+  let { s, t } = await boxes();
   expect(s.width).toBeGreaterThan(950);
   expect(t.y + t.height).toBeLessThanOrEqual(s.y);
 
-  // iPad mini en paysage (1024 × 768) : trois colonnes, l'énoncé cède de la place.
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await expect.poll(async () => (await stage.boundingBox())?.width ?? 0).toBeGreaterThan(600);
-  s = await stage.boundingBox();
-  t = await text.boundingBox();
-  if (!s || !t) throw new Error('plateau ou énoncé introuvable');
-  expect(t.x + t.width).toBeLessThanOrEqual(s.x);
-  expect(t.width).toBeGreaterThanOrEqual(249);
+  // iPad Pro en paysage (1366 × 1024) : énoncé en bandeau, plateau sur la hauteur
+  // restante, sans défilement.
+  await page.setViewportSize({ width: 1366, height: 1024 });
+  await expect.poll(async () => (await stage.boundingBox())?.width ?? 0).toBeGreaterThan(1050);
+  ({ s, t } = await boxes());
+  expect(t.y + t.height).toBeLessThanOrEqual(s.y);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(
+    1024,
+  );
+
+  // Écran 16:10 (1440 × 900) : l'énoncé reste en colonne à gauche.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect
+    .poll(async () => {
+      const b = await boxes();
+      return b.t.x + b.t.width <= b.s.x;
+    })
+    .toBe(true);
 });

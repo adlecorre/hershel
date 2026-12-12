@@ -27,6 +27,85 @@
   }
 }
 
+/* Écran en paysage presque carré (tablette, de 4:3 à 1,55 : iPad mini compris, pas le 16:10) : le plateau (768 × 568, 1,35)
+   a presque la forme de l'écran ; à côté de l'énoncé, il manquerait de largeur et
+   laisserait du vide dessus et dessous. L'énoncé passe donc en bandeau au-dessus (titre à
+   gauche, texte à droite) et le plateau prend toute la hauteur restante. */
+@media (min-width: 900px) and (orientation: landscape) and (max-aspect-ratio: 155/100) {
+  .theatre--bare .app > .puzzle:not(.puzzle--end) {
+    margin-block: 0;
+  }
+
+  .puzzle:not(.puzzle--end) > .puzzle__layout {
+    /* La hauteur de la fenêtre, moins les marges de la page (.app). */
+    height: calc(100dvh - 1.5rem);
+    grid-template-columns: minmax(0, 1fr) var(--cmd-w);
+    grid-template-rows: auto minmax(0, 1fr);
+    /* Coin haut droit laissé libre : le bouton du son y est fixé. */
+    grid-template-areas: 'text .' 'board commands';
+    align-items: stretch;
+    row-gap: 0.75rem;
+  }
+
+  .puzzle:not(.puzzle--end) > .puzzle__layout > .puzzle__text {
+    grid-area: text;
+    flex-direction: row;
+  }
+
+  .puzzle:not(.puzzle--end) > .puzzle__layout .puzzle__plaque {
+    flex: 0 0 clamp(200px, 20vw, 280px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .puzzle:not(.puzzle--end) > .puzzle__layout .puzzle__sheet {
+    flex: 1;
+    padding: 0.8rem 1.3rem 0.9rem;
+  }
+
+  .puzzle:not(.puzzle--end) .puzzle__board {
+    grid-area: board;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .puzzle:not(.puzzle--end) .puzzle__commands {
+    grid-area: commands;
+  }
+
+  /* Le bloc du plateau occupe la place restante ; le plateau (et la barre des notes, à sa
+     largeur) s'y inscrit sans déformation, centré. */
+  .puzzle:not(.puzzle--end) .puzzle__fit {
+    --fit-extra: 0px;
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .puzzle--memo:not(.puzzle--end) .puzzle__fit {
+    --fit-extra: calc(var(--memo-bar-h) + 0.6rem);
+  }
+
+  .puzzle:not(.puzzle--end) .puzzle__fit > * {
+    flex: 0 0 auto;
+    width: min(100cqw, (100cqh - var(--fit-extra)) * 768 / 568);
+  }
+}
+
+/* Écran tactile : le bouton du son reste déplié (rond + curseur, environ 9,5rem), plus
+   large que la colonne des commandes ; le bandeau s'arrête avant lui. */
+@media (min-width: 900px) and (orientation: landscape) and (max-aspect-ratio: 155/100) and (hover: none) {
+  .puzzle:not(.puzzle--end) > .puzzle__layout > .puzzle__text {
+    margin-right: max(0px, calc(10rem - var(--cmd-w) - 1rem));
+  }
+}
+
 /* Le bouton du son est fixé en haut à droite. La colonne commence avec le plateau, déjà
    sous le bouton (77 à 130 px du haut mesurés de 720 à 1080 px de haut) ; sur un écran bas,
    le plateau remonte jusqu'au bouton : la colonne descend alors pour le laisser libre. */

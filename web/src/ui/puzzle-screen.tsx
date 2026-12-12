@@ -347,55 +347,64 @@ export function PuzzleScreen({ catalog, id }: Props) {
         </section>
 
         <section class="puzzle__board">
-          <div class="stage">
-            {shownImage ? (
-              <Picture key={shownImage.src} class="stage__image" image={shownImage} />
-            ) : (
-              <div class="stage__empty">Pas d'image pour cette énigme</div>
-            )}
-            <div class="stage__layer" ref={stageRef} hidden={!showBoard} inert={phase !== 'play'} />
-            <div class="stage__widgets" hidden={!showBoard} inert={phase !== 'play'}>
-              <Widgets puzzle={puzzle} asset={(name) => assetRef(catalog, name)} />
+          {/* Le plateau et la barre des notes ; sur tablette en paysage, ce bloc prend la
+              hauteur restante et le plateau s'y inscrit (styles/puzzle.css). */}
+          <div class="puzzle__fit">
+            <div class="stage">
+              {shownImage ? (
+                <Picture key={shownImage.src} class="stage__image" image={shownImage} />
+              ) : (
+                <div class="stage__empty">Pas d'image pour cette énigme</div>
+              )}
+              <div
+                class="stage__layer"
+                ref={stageRef}
+                hidden={!showBoard}
+                inert={phase !== 'play'}
+              />
+              <div class="stage__widgets" hidden={!showBoard} inert={phase !== 'play'}>
+                <Widgets puzzle={puzzle} asset={(name) => assetRef(catalog, name)} />
+              </div>
+              {opening === 'reading' && (
+                <TouchPrompt src={assetRef(catalog, catalog.game.ui?.touchPrompt)?.src} />
+              )}
+              {phase === 'play' && (
+                <Memo
+                  id={puzzle.id}
+                  open={memoOpen}
+                  pen={pen}
+                  cleared={memoCleared}
+                  onCount={setMemoCount}
+                  onClose={closeMemo}
+                />
+              )}
+              {phase === 'play' && hintsOpen && (
+                <Hints
+                  catalog={catalog}
+                  hints={text.hints}
+                  unlocked={hintsShown}
+                  onUnlock={setHintsShown}
+                  onClose={closeHints}
+                />
+              )}
             </div>
-            {opening === 'reading' && (
-              <TouchPrompt src={assetRef(catalog, catalog.game.ui?.touchPrompt)?.src} />
-            )}
-            {phase === 'play' && (
-              <Memo
-                id={puzzle.id}
-                open={memoOpen}
+
+            {/* Outils des notes : sous le plateau, hors de l'énigme. */}
+            {phase === 'play' && memoOpen && (
+              <MemoBar
+                catalog={catalog}
                 pen={pen}
-                cleared={memoCleared}
-                onCount={setMemoCount}
+                onPen={setPen}
+                canClear={memoCount > 0}
+                onClear={() => {
+                  clearMemo(puzzle.id);
+                  setMemoCount(0);
+                  setMemoCleared((n) => n + 1);
+                }}
                 onClose={closeMemo}
               />
             )}
-            {phase === 'play' && hintsOpen && (
-              <Hints
-                catalog={catalog}
-                hints={text.hints}
-                unlocked={hintsShown}
-                onUnlock={setHintsShown}
-                onClose={closeHints}
-              />
-            )}
           </div>
-
-          {/* Outils des notes : sous le plateau, hors de l'énigme. */}
-          {phase === 'play' && memoOpen && (
-            <MemoBar
-              catalog={catalog}
-              pen={pen}
-              onPen={setPen}
-              canClear={memoCount > 0}
-              onClear={() => {
-                clearMemo(puzzle.id);
-                setMemoCount(0);
-                setMemoCleared((n) => n + 1);
-              }}
-              onClose={closeMemo}
-            />
-          )}
 
           <div class="puzzle__panel" ref={panelRef} hidden={phase !== 'play'} />
 
