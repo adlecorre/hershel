@@ -6,7 +6,6 @@ import { hrefFor, isScene, stageOf, useRoute, type Route } from './core/router.t
 import { PuzzleList } from './ui/puzzle-list.tsx';
 import { PuzzleScreen } from './ui/puzzle-screen.tsx';
 import { NowPlaying } from './ui/now-playing.tsx';
-import { Settings } from './ui/settings.tsx';
 import { SoundToggle } from './ui/sound-toggle.tsx';
 import { TapEffect } from './ui/tap-effect.tsx';
 import { JudgementLab } from './ui/judgement/judgement-lab.tsx';
@@ -198,8 +197,6 @@ export function App() {
             <PuzzleList catalog={catalog} kind={shown.kind} />
           ) : shown.name === 'judgement-lab' ? (
             <JudgementLab catalog={catalog} />
-          ) : shown.name === 'settings' ? (
-            <Settings catalog={catalog} />
           ) : shown.name === 'sound-lab' ? (
             <SoundLab catalog={catalog} />
           ) : null}

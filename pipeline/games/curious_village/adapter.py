@@ -557,8 +557,7 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
     acb, awb = apk.common(MUSIC_ACB), apk.common(MUSIC_AWB)
     if acb and awb:
         tracks = cri.acb_tracks(apk.z.read(acb), apk.z.read(awb))
-        wanted_music = {**MUSIC, **{f"bgm_{n:03d}": f"BGM_{n:03d}" for n in JUKEBOX}}
-        for role, cue in wanted_music.items():
+        for role, cue in MUSIC.items():
             track = tracks.get(cue)
             if track is None:
                 continue
@@ -587,13 +586,12 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         sound_files[out] = track
         sounds[role] = {"src": out, "duration": round(track.samples / track.rate, 4)}
 
-    # Salle de musique : les morceaux encodés, dans l'ordre du jeu, avec leur titre traduit.
-    jukebox = [f"bgm_{n:03d}" for n in JUKEBOX if f"bgm_{n:03d}" in music]
+    # Titres traduits des morceaux (salle de musique du jeu), par nom de fichier.
     for lang in LANGS:
         titles = {
-            key: title
-            for i, key in enumerate(f"bgm_{n:03d}" for n in JUKEBOX)
-            if key in music and (title := apk.text(f"assets/data-{lang}/otext/music{i + 1}.txt"))
+            f"bgm_{n:03d}": title
+            for i, n in enumerate(JUKEBOX)
+            if (title := apk.text(f"assets/data-{lang}/otext/music{i + 1}.txt"))
         }
         if titles:
             langs[lang]["musicTitles"] = titles
@@ -606,7 +604,6 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         "sprites": sprites,
         "puzzles": puzzles,
         **({"music": music} if music else {}),
-        **({"jukebox": jukebox} if jukebox else {}),
         **({"sounds": sounds} if sounds else {}),
         **({"ui": ui} if ui else {}),
         **({"backdrops": backdrops} if backdrops else {}),

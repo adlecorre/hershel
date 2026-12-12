@@ -186,13 +186,11 @@ def test_fonds_de_l_accueil(data: Extraction) -> None:
     assert all(b in data.game["files"] for b in backdrops)
 
 
-def test_salle_de_musique(data: Extraction) -> None:
-    # 19 morceaux dans l'ordre du jeu, chacun encodé et titré ; recoupé avec les rôles.
-    keys = data.game["jukebox"]
-    assert len(keys) == 19 and len(set(keys)) == 19
-    assert all(k in data.game["music"] for k in keys)
+def test_titres_des_morceaux(data: Extraction) -> None:
+    # Les 19 titres de la salle de musique, par fichier ; recoupés avec les rôles.
     titles = data.langs["fr"]["musicTitles"]
+    assert len(titles) == 19
     assert titles["bgm_009"] == "Thème de Layton"
     assert titles["bgm_003"] == "Enigmes"
-    assert data.game["music"]["menu"]["src"] == data.game["music"]["bgm_009"]["src"]
-    assert data.game["music"]["puzzle"]["src"] == data.game["music"]["bgm_003"]["src"]
+    assert data.game["music"]["menu"]["src"].endswith("bgm_009.webm")
+    assert data.game["music"]["puzzle"]["src"].endswith("bgm_003.webm")

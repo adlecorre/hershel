@@ -11,7 +11,6 @@ export type Route =
   | { name: 'credits' }
   | { name: 'list'; kind?: string }
   | { name: 'puzzle'; id: number }
-  | { name: 'settings' }
   /** Page de test, non liée : séquence de jugement. */
   | { name: 'judgement-lab' }
   /** Page de test, non liée : bruitages des mécaniques. */
@@ -26,7 +25,6 @@ export function parseHash(hash: string): Route {
   if (hash === '#/test/sons') return { name: 'sound-lab' };
   if (hash === '#/jeux') return { name: 'games' };
   if (hash === '#/credits') return { name: 'credits' };
-  if (hash === '#/parametres') return { name: 'settings' };
   return { name: 'home' };
 }
 
@@ -34,7 +32,6 @@ export const hrefFor = {
   home: () => '#/',
   games: () => '#/jeux',
   credits: () => '#/credits',
-  settings: () => '#/parametres',
   list: (kind?: string) => (kind ? `#/enigmes?type=${kind}` : '#/enigmes'),
   puzzle: (id: number) => `#/puzzle/${id}`,
   judgementLab: () => '#/test/jugement',

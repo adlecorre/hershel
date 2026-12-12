@@ -31,11 +31,11 @@ Le jeu a une salle de musique en bonus : 19 morceaux, titres traduits dans
 `LoadBGMDirect`) : 9, 17, 1, 2, 3, 4, 5, 14, 6, 8, 13, 10, 7, 12, 15, 11, 16, 18, 19.
 Recoupé avec l'écoute : 1 « Thème de Layton » = BGM_009 (menu), 5 « Énigmes » = BGM_003.
 
-Le pipeline encode les 19 (`music.bgm_0xx`, ordre dans `jukebox`, titres dans
-`musicTitles` de chaque langue) : 26 Mo au total, chargés seulement quand on les écoute.
-Paramètres (`#/parametres`) : choisir la musique des menus parmi eux (retenu dans
-`hershel.music.menu`). Chaque morceau qui commence s'annonce 4 s dans l'angle bas gauche
-(`ui/now-playing.tsx`), sauf en muet.
+Le pipeline ne garde que les titres (`musicTitles` de chaque langue, par fichier
+`bgm_0xx`) : chaque morceau qui commence s'annonce 4 s dans l'angle bas gauche
+(`ui/now-playing.tsx`), sauf en muet. Un choix de la musique des menus parmi les 19
+(page Paramètres) a été fait puis retiré le 13/12/2026, à reprendre plus tard : il
+encodait les 19 morceaux (26 Mo d'Opus, chargés à l'écoute seulement).
 
 ## Boucles et délai d'encodeur
 - L'index donne `LoopStart` / `LoopEnd` (table `WaveformExtensionDataTable`), en

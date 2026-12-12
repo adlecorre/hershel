@@ -32,15 +32,11 @@ export interface GameData {
   };
   puzzles: Puzzle[];
   /**
-   * Musique par rôle (menu, puzzle…) et par morceau (bgm_009…, voir jukebox). Absente si le pipeline n'a pas pu l'encoder : le site reste jouable sans.
+   * Musique par rôle (menu, puzzle…). Absente si le pipeline n'a pas pu l'encoder : le site reste jouable sans.
    */
   music?: {
     [k: string]: MusicTrack;
   };
-  /**
-   * Salle de musique du jeu, dans son ordre : clés de music (une par morceau, « bgm_009 »…). Titres dans LangData.musicTitles.
-   */
-  jukebox?: string[];
   /**
    * Bruitages par rôle (submit, hints, back…), joués une fois. Absents si le pipeline n'a pas pu les encoder.
    */
@@ -337,7 +333,7 @@ export interface LangData {
     [k: string]: SpriteSheet;
   };
   /**
-   * Titre de chaque morceau de la salle de musique (clé de GameData.music).
+   * Titre de chaque morceau d'après la salle de musique du jeu, par nom de fichier (« bgm_009 »), pour l'annoncer quand il commence.
    */
   musicTitles?: {
     [k: string]: string;

@@ -45,17 +45,10 @@
           }
         },
         "music": {
-          "description": "Musique par rôle (menu, puzzle…) et par morceau (bgm_009…, voir jukebox). Absente si le pipeline n'a pas pu l'encoder : le site reste jouable sans.",
+          "description": "Musique par rôle (menu, puzzle…). Absente si le pipeline n'a pas pu l'encoder : le site reste jouable sans.",
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/MusicTrack"
-          }
-        },
-        "jukebox": {
-          "description": "Salle de musique du jeu, dans son ordre : clés de music (une par morceau, « bgm_009 »…). Titres dans LangData.musicTitles.",
-          "type": "array",
-          "items": {
-            "type": "string"
           }
         },
         "sounds": {
@@ -258,7 +251,7 @@
           }
         },
         "musicTitles": {
-          "description": "Titre de chaque morceau de la salle de musique (clé de GameData.music).",
+          "description": "Titre de chaque morceau d'après la salle de musique du jeu, par nom de fichier (« bgm_009 »), pour l'annoncer quand il commence.",
           "type": "object",
           "additionalProperties": {
             "type": "string"
