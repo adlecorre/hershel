@@ -560,6 +560,12 @@
   pointer-events: none;
 }
 
+/* Capacité du récipient, après le contenu : plus petite, un peu effacée. */
+.cup__capacity {
+  font-size: 0.62em;
+  opacity: 0.8;
+}
+
 .cup__hint {
   position: absolute;
   pointer-events: none;

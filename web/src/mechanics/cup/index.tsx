@@ -17,20 +17,20 @@ import { reducedMotion } from '../../core/motion.ts';
 
 /** Repères du fond cup_bg, mesurés sur l'image (voir docs/mechanics/cup.md). */
 const COUNTER = { x: 344, y: 48, w: 67, h: 40 };
-const BAND = { cx: 384.5, cy: 451.5, h: 39 };
 /**
- * Consigne (`touch`, `float`) : le texte occupe les lignes 3 à 55 de son image (52 px),
- * plus haut que la bande jaune du fond (39 px), dont il débordait. On le réduit pour
- * qu'il tienne dans la bande, centré sur sa partie dessinée.
+ * Consigne (`touch`, `float`), posée sur le bois nu du comptoir : le pipeline retire la
+ * bande jaune du fond (counter.py). Elle est centrée dans la planche du bas, de l'arête
+ * du comptoir (y = 431) au bas de la scène (568), sur sa partie dessinée : le texte
+ * occupe les lignes 3 à 55 de son image.
  */
+const PLANK = { cx: 384.5, cy: (431 + 568) / 2 };
 const HINT_INK = { top: 3, bottom: 55 };
-const HINT_SCALE = 0.82;
 /**
  * Abscisse de gauche des « ℓ » dessinés sur le fond, par récipient (mesurée : le deuxième
  * est 10 px plus près de son verre que les autres). Le nombre se place juste avant.
  */
 const UNIT_X = [194, 384, 554];
-const LABEL = { gap: 2, w: 56, y: 394, h: 30 };
+const LABEL = { gap: 2, w: 96, y: 394, h: 30 };
 /** Épaisseur des parois du verre dans le sprite (px), pour loger le liquide dedans. */
 const WALL = { side: 5, bottom: 5, top: 12 };
 const AUTO_SUBMIT_MS = 700;
@@ -123,14 +123,12 @@ function CupView(props: ViewProps) {
           aria-hidden="true"
           style={{
             ...percentBox(
-              BAND.cx - hint.width / 2,
-              BAND.cy - (HINT_INK.top + HINT_INK.bottom) / 2,
+              PLANK.cx - hint.width / 2,
+              PLANK.cy - (HINT_INK.top + HINT_INK.bottom) / 2,
               hint.width,
               hint.height,
             ),
             ...style(hint),
-            transform: `scale(${HINT_SCALE})`,
-            transformOrigin: `50% ${((HINT_INK.top + HINT_INK.bottom) / 2 / hint.height) * 100}%`,
           }}
         />
       )}
@@ -193,7 +191,11 @@ function CupView(props: ViewProps) {
               LABEL.h,
             )}
           >
-            {liters(level)}
+            {/* Contenu sur capacité (« 3/5 ») : la capacité, plus petite, rappelle la taille. */}
+            <span>
+              {liters(level)}
+              <span class="cup__capacity">/{liters(cup.capacity)}</span>
+            </span>
           </span>,
         ];
       })}
@@ -303,16 +305,6 @@ export const mechanic: Mechanic = {
         stopPouring();
         levels = startLevels(def);
         history = [];
-        lifted = null;
-        draw();
-      },
-      undo() {
-        const last = history[history.length - 1];
-        if (!last) return;
-        clearTimeout(timer);
-        stopPouring();
-        levels = last;
-        history = history.slice(0, -1);
         lifted = null;
         draw();
       },
