@@ -239,6 +239,20 @@ Les adresses commencent par `#/` (par exemple `#/puzzle/12`) : GitHub Pages ne s
 renvoyer toutes les adresses vers `index.html`, alors le site route sur la partie après
 le `#`, que le serveur ne voit pas.
 
+## Feuille de route
+
+Les énigmes du Professeur, en trois actes : un acte par jeu de la première trilogie.
+
+1. **Acte I : *Professeur Layton et l'Étrange Village*** — fait (version 1.0).
+2. **Le site en anglais.** Le pipeline extrait déjà les textes du jeu en anglais, allemand,
+   espagnol et italien ; reste à traduire l'interface du site et à choisir la langue.
+3. **Acte II : *Professeur Layton et la Boîte de Pandore*.** Un nouvel adaptateur dans le
+   pipeline, et les mécaniques propres à ce jeu.
+4. **Acte III : *Professeur Layton et le Destin perdu*.** Même chemin.
+
+Plus tard, peut-être, sans rien de garanti : *Professeur Layton et l'Appel du Spectre*, puis
+le reste de la deuxième trilogie (*le Masque des Miracles*, *l'Héritage des Aslantes*).
+
 ## Licence et mentions légales
 
 Le code de ce dépôt est sous licence [MIT](LICENSE).
