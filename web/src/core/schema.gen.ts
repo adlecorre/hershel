@@ -198,7 +198,7 @@ export interface PuzzleAssets {
  * via the `definition` "FrameCycler".
  */
 export interface FrameCycler {
-  type: "frame-cycler";
+  type: 'frame-cycler';
   /**
    * Nom logique de la planche.
    */

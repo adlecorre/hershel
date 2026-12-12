@@ -339,7 +339,12 @@
   line-height: 1;
 }
 
+.logo {
+  position: relative;
+}
+
 .logo__word {
+  position: relative;
   display: block;
   font-family: Limelight, var(--font-title);
   font-size: 17cqi;
@@ -350,6 +355,46 @@
   text-shadow:
     0 0.025em 0 #2a1308,
     0 0.05em 0.12em rgb(0 0 0 / 0.55);
+}
+
+/* Sous-titre Art déco : petites lettres espacées, entre deux filets. */
+.logo__subtitle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  margin-top: 0.5em;
+  font-family: Limelight, var(--font-title);
+  font-size: 3.6cqi;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--cream);
+  text-shadow: 0 2px 4px rgb(0 0 0 / 0.75);
+}
+
+.logo__subtitle::before,
+.logo__subtitle::after {
+  content: '';
+  width: 3em;
+  height: 1px;
+  background: currentColor;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+/* Emblème du jeu en filigrane, centré derrière le nom. */
+.logo__emblem {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40cqi;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  /* Sombre : il se devine sur le ciel clair du décor, derrière le nom crème. */
+  background: #2a1308;
+  mask: var(--logo-emblem) center / contain no-repeat;
+  -webkit-mask: var(--logo-emblem) center / contain no-repeat;
+  opacity: 0.3;
 }
 
 /* --- Boutons sur tige -------------------------------------------------------------- */

@@ -107,7 +107,7 @@ export function Scene({
         <section {...set('home')} aria-label="Accueil">
           {/* Le logo flotte, libre : ni fil ni tige. */}
           <h1 class="home__title">
-            <Logo />
+            <Logo emblem={catalog && assetRef(catalog, catalog.game.ui?.emblem)?.src} />
           </h1>
           <div class="home__body">
             {catalog && <ProgressBoard catalog={catalog} />}
