@@ -48,7 +48,7 @@ interface GainProps {
 
 /**
  * Picarats gagnés, sur l'écran de réussite : le total d'avant, « +XX » qui vient s'y
- * fondre, et le total qui monte jusqu'au nouveau (demandé le 13/12/2026).
+ * fondre, et le total qui monte jusqu'au nouveau.
  */
 export function PicaratGain({ before, gain, start }: GainProps) {
   const total = useCount(before, before + gain, start, GAIN_MERGE_MS, GAIN_COUNT_MS);

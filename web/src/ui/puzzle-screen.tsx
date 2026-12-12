@@ -325,7 +325,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
     setPhase('play');
   };
   /**
-   * Après un échec, retour à l'écran d'ouverture (demandé le 13/12/2026) : la valeur y
+   * Après un échec, retour à l'écran d'ouverture : la valeur y
    * baisse sous les yeux du joueur, puis l'énoncé se réécrit. Animations réduites :
    * l'énigme d'emblée, comme à l'ouverture.
    */
@@ -480,12 +480,12 @@ export function PuzzleScreen({ catalog, id }: Props) {
               }}
             />
           )}
-          {/* Réussite : les picarats gagnés, en plaque à la hauteur des boutons (demandé le
-              13/12/2026 : hors du texte de l'énigme, plus gros). */}
+          {/* Réussite : les picarats gagnés, en plaque à la hauteur des boutons, hors du texte de
+              l'énigme. */}
           {phase === 'correct' && gain && gain.gain > 0 && (
             <PicaratGain before={gain.before} gain={gain.gain} start={settled} />
           )}
-          {/* Écran INCORRECT : Réessayer d'abord, Quitter ensuite (demandé le 11/12/2026). */}
+          {/* Écran INCORRECT : Réessayer d'abord, Quitter ensuite. */}
           {phase === 'fail' && (
             <CommandButton
               catalog={catalog}
@@ -552,8 +552,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
                   onClick={undo}
                 />
               )}
-              {/* Énigme qui se valide toute seule (récipients, traversée, taquin) : pas de
-                  Valider (demandé le 13/12/2026). */}
+              {/* Énigme qui se valide toute seule (récipients, traversée, taquin) : pas de Valider. */}
               {!(mech.status === 'ready' && mech.mechanic.autoSubmit) && (
                 <CommandButton
                   catalog={catalog}

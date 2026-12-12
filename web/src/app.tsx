@@ -137,7 +137,7 @@ export function App() {
   }, []);
 
   const ui = catalog?.game.ui;
-  // Un lieu du jeu au hasard, tiré une fois par visite (12/12/2026).
+  // Un lieu du jeu au hasard, tiré une fois par visite.
   const backdropName = useMemo(
     () => catalog && pickBackdrop(catalog.game.backdrops, catalog.game.ui?.backdrop),
     [catalog],
@@ -170,7 +170,7 @@ export function App() {
       ) : (
         <main class="app">
           <header class="app__header">
-            {/* Retour discret à l'accueil (plus de logo au-dessus de la liste, 12/12/2026). */}
+            {/* Retour discret à l'accueil (plus de logo au-dessus de la liste). */}
             <a class="app__home" href={hrefFor.home()}>
               ← Accueil
             </a>

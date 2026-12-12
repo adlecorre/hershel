@@ -107,8 +107,8 @@ export function Scene({
 }) {
   const shot: Shot = route.name === 'games' || route.name === 'credits' ? route.name : 'home';
   const [cx, cy] = SHOTS[shot];
-  // Crédits : pas de travelling de la caméra, ni à l'aller ni au retour (demandé le
-  // 13/12/2026) ; le programme est là d'emblée.
+  // Crédits : pas de travelling de la caméra, ni à l'aller ni au retour ;
+  // le programme est là d'emblée.
   const prevShot = useRef(shot);
   const instant = shot === 'credits' || prevShot.current === 'credits';
   useEffect(() => {
@@ -117,7 +117,7 @@ export function Scene({
   const logo = catalog && assetRef(catalog, catalog.game.ui?.logo);
   const poster = catalog && assetRef(catalog, catalog.game.ui?.poster);
   // Abonné à la progression : Continuer reprend la dernière énigme ouverte, ou la suivante
-  // non résolue si elle l'est déjà (demandé le 13/12/2026).
+  // non résolue si elle l'est déjà.
   const solved = useSolved(catalog?.game.game.id ?? '');
   const lastId =
     catalog && continueId(catalog.game.puzzles, journal(catalog.game.game.id).last, solved);
@@ -164,7 +164,7 @@ export function Scene({
         </section>
 
         <section {...set('games')} aria-label="Choix du jeu">
-          {/* Comme sur les pages : un lien discret, pas un panneau (demandé le 13/12/2026). */}
+          {/* Comme sur les pages : un lien discret, pas un panneau. */}
           <a class="app__home set__home" href={hrefFor.home()}>
             ← Accueil
           </a>
@@ -225,7 +225,7 @@ export function Scene({
         </section>
 
         <section {...set('credits')} aria-label="Crédits">
-          {/* Comme sur les pages : un lien discret, pas un panneau (demandé le 13/12/2026). */}
+          {/* Comme sur les pages : un lien discret, pas un panneau. */}
           <a class="app__home set__home" href={hrefFor.home()}>
             ← Accueil
           </a>

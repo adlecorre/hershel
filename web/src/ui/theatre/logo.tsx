@@ -1,6 +1,6 @@
 /**
- * Logo « Hershel » : le nom en Limelight (police Art déco, choisie par l'utilisateur le
- * 12/12/2026), crème avec une ombre portée simple, sous-titre dans la même police. En
+ * Logo « Hershel » : le nom en Limelight (police Art déco),
+ * crème avec une ombre portée simple, sous-titre dans la même police. En
  * filigrane derrière le nom, l'emblème du jeu (chapeau de Layton dans son cercle, découpé
  * du fond des picarats), comme sur l'écran d'ouverture des énigmes.
  */

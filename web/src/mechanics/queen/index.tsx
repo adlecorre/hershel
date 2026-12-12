@@ -99,8 +99,8 @@ export const mechanic: Mechanic = {
               message = '';
               ctx.play('drag.pick'); // dame retirée (oQueenObject : SE_175)
             } else if (placed.length >= def.count) {
-              // Rien ne se passe, en silence : le son de refus gênait (retour de
-              // l'utilisateur, 13/12/2026). Le message reste pour les lecteurs d'écran.
+              // Rien ne se passe, en silence : le son de refus gênait. Le
+              // message reste pour les lecteurs d'écran.
               message = `Toutes les dames sont posées : retirez-en une d'abord.`;
             } else {
               past.push(placed);

@@ -352,7 +352,7 @@ export const mechanic: Mechanic = {
             const before = state.tilt;
             state = weigh(def, state, secret);
             // SE_159 : le bruit du fléau qui bouge (qScaleObject::Do et DoFakeBalance), à
-            // chaque pesée, comme l'a entendu l'utilisateur (13/12/2026).
+            // chaque pesée.
             clearTimeout(wobbleSound);
             if (state.tilt === 'level') {
               // Équilibre : le fléau hésite puis se stabilise (oScaleObject::DoFakeBalance),

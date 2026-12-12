@@ -675,7 +675,7 @@ a.game-card::after {
   color: var(--gold);
 }
 
-/* --- Crédits : programme de théâtre (demandé le 13/12/2026) ------------------------- */
+/* --- Crédits : programme de théâtre ---------------------------------------------------- */
 .set--credits {
   justify-content: flex-start;
 }
@@ -828,8 +828,7 @@ a.game-card::after {
 }
 
 /*
- * Morceau qui commence (now-playing.tsx), en haut à gauche, sans cadre (demandé le
- * 13/12/2026) : la police du jeu, crème, une ombre nette pour se lire sur le lambrequin.
+ * Morceau qui commence (now-playing.tsx), en haut à gauche, sans cadre : la police du jeu, crème, une ombre nette pour se lire sur le lambrequin.
  */
 .now-playing {
   position: fixed;

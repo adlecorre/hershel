@@ -8,7 +8,7 @@ import { revealTimes, shownAt, TYPE_SOUND_MS } from './typing.ts';
 export const INTRO_OUT_MS = 450;
 /** Puis le noir se lève sur l'énigme (même durée en CSS). */
 export const INTRO_REVEAL_MS = 550;
-/** La voix part un peu après l'arrivée de l'écran (demandé à l'écoute, 11/12/2026). */
+/** La voix part un peu après l'arrivée de l'écran. */
 export const INTRO_VOICE_DELAY_MS = 400;
 /** Retour après un échec : la valeur descend une fois l'écran arrivé (même moment en CSS). */
 export const DROP_DELAY_MS = 1100;
