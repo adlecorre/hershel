@@ -112,6 +112,8 @@ export function PuzzleScreen({ catalog, id }: Props) {
   const [memoCleared, setMemoCleared] = useState(0);
   // Indices : écran du jeu par-dessus le plateau.
   const [hintsOpen, setHintsOpen] = useState(false);
+  // Énoncé replié (téléphone, tablette) : la place va au plateau. Ouvert à chaque énigme.
+  const [folded, setFolded] = useState(false);
   const closeHints = useCallback(() => setHintsOpen(false), []);
 
   // Jugement du jeu : le personnage qui juge cette énigme (Layton ou Luke).
@@ -297,7 +299,9 @@ export function PuzzleScreen({ catalog, id }: Props) {
     : '';
 
   return (
-    <article class={`puzzle${endClass}${memoOpen && phase === 'play' ? ' puzzle--memo' : ''}`}>
+    <article
+      class={`puzzle${endClass}${memoOpen && phase === 'play' ? ' puzzle--memo' : ''}${folded && phase === 'play' ? ' puzzle--folded' : ''}`}
+    >
       {/* Réessayer : fondu au noir, d'où sort l'écran d'ouverture. */}
       {leaving && <div class="puzzle-fade" aria-hidden="true" />}
       {endSeq && (
@@ -317,9 +321,25 @@ export function PuzzleScreen({ catalog, id }: Props) {
             <span class="puzzle__number">Énigme {numberLabel(puzzle)}</span>
             <h2>{text.title}</h2>
             {text.category && <span class="puzzle__category">{text.category}</span>}
+            {/* Replier l'énoncé : toute la plaque répond (styles/puzzle.css) ; le bouton
+                n'apparaît que là où le plateau y gagne de la place. */}
+            {phase === 'play' && (
+              <button
+                type="button"
+                class="puzzle__fold"
+                aria-expanded={!folded}
+                aria-controls="puzzle-sheet"
+                aria-label={folded ? 'Déplier l’énoncé' : 'Replier l’énoncé'}
+                onClick={() => setFolded((f) => !f)}
+              >
+                <span class="puzzle__fold-label" aria-hidden="true">
+                  {folded ? 'Énoncé ▾' : 'Replier ▴'}
+                </span>
+              </button>
+            )}
           </header>
 
-          <div class="puzzle__sheet">
+          <div class="puzzle__sheet" id="puzzle-sheet">
             {phase === 'play' && (
               <div class="puzzle__question">
                 <TypedText

@@ -249,3 +249,30 @@ test('tablette : le plateau prend la place libre en portrait comme en paysage', 
     })
     .toBe(true);
 });
+
+test('téléphone : replier l’énoncé remonte le plateau, le déplier le rend', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#/puzzle/11');
+  const stage = page.locator('.stage');
+  const question = page.locator('.puzzle__question');
+  await expect(question).toBeVisible();
+  const before = (await stage.boundingBox())?.y ?? 0;
+
+  await page.getByRole('button', { name: 'Replier l’énoncé' }).click();
+  await expect(question).toBeHidden();
+  const unfold = page.getByRole('button', { name: 'Déplier l’énoncé' });
+  await expect(unfold).toHaveAttribute('aria-expanded', 'false');
+  expect((await stage.boundingBox())?.y ?? 0).toBeLessThan(before - 80);
+
+  await unfold.click();
+  await expect(question).toBeVisible();
+});
+
+test('ordinateur : pas de bouton pour replier l’énoncé (le plateau n’y gagnerait rien)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/puzzle/11');
+  await expect(page.locator('.puzzle__question')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Replier l’énoncé' })).toBeHidden();
+});

@@ -223,6 +223,60 @@
   color: rgb(255 244 214 / 0.75);
 }
 
+/* Replier l'énoncé (puzzle-screen.tsx) : le bouton couvre toute la plaque, une flèche à
+   droite. Masqué là où l'énoncé est en colonne : le replier n'y agrandirait pas le
+   plateau (limité par la largeur). */
+.puzzle__fold {
+  display: none;
+}
+
+@media (max-width: 899px),
+  (orientation: portrait),
+  (orientation: landscape) and (max-aspect-ratio: 155/100) {
+  .puzzle:not(.puzzle--end) .puzzle__plaque {
+    position: relative;
+  }
+
+  .puzzle__fold {
+    position: absolute;
+    inset: 0;
+    /* Le mot et la flèche dans le coin bas droit, hors du titre centré. */
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0.35rem 0.6rem;
+    font:
+      italic 400 0.8rem/1 Alegreya,
+      Georgia,
+      serif;
+    color: var(--gold, #d9a441);
+    text-shadow: 0 2px 0 #3a1d0c;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    cursor: var(--cursor-hand);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .puzzle__fold:focus-visible {
+    outline: 3px dashed var(--cream, #fff4d6);
+    outline-offset: -6px;
+  }
+
+  .puzzle--folded .puzzle__sheet {
+    display: none;
+  }
+
+  /* Plaque seule : plus basse, sur toute la largeur. */
+  .puzzle.puzzle--folded:not(.puzzle--end) .puzzle__plaque {
+    padding-block: 0.3rem 0.4rem;
+  }
+
+  .puzzle.puzzle--folded > .puzzle__layout .puzzle__plaque {
+    flex: 1 1 auto;
+  }
+}
+
 .puzzle:not(.puzzle--end) .puzzle__sheet {
   padding: 1.2rem 1.5rem 1.3rem;
   background:
