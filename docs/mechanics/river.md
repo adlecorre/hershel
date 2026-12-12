@@ -55,3 +55,7 @@ exactement les nombres que donnent les textes du jeu.
 Toucher un animal le fait monter ou descendre ; toucher le radeau (bouton « Traverser »)
 fait la traversée (0,9 s, sans animation si l'utilisateur a choisi de réduire les
 animations). Au clavier, chaque élément est un bouton.
+
+## Pas de bouton « Valider »
+
+L'énigme se valide toute seule dès qu'elle est résolue (`ctx.submit`) : la mécanique déclare `autoSubmit: true` et l'écran masque « Valider », qui ne servirait qu'à se tromper (demandé le 13/12/2026). En mode débug, « Remplir la bonne réponse » valide aussitôt.

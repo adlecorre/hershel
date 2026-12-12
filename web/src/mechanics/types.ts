@@ -61,4 +61,9 @@ export interface Mechanic {
    * clavier : le bouton ne servirait à rien. Absent : le bouton est là.
    */
   resettable?: boolean;
+  /**
+   * true : la mécanique valide toute seule dès que l'énigme est résolue (ctx.submit) ;
+   * pas de bouton « Valider », il ne servirait qu'à se tromper.
+   */
+  autoSubmit?: boolean;
 }

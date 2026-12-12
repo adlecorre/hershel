@@ -41,7 +41,10 @@ test('mode débug : la bonne réponse remplie est acceptée, pour chaque énigme
 
     await expect(fill, `énigme ${id}`).toBeEnabled();
     await fill.click();
-    await page.getByRole('button', { name: 'Valider' }).click();
+    // Certaines mécaniques valident seules : on ne clique « Valider » que s'il existe.
+    const validate = page.getByRole('button', { name: 'Valider' });
+    await expect(page.getByText('Correct !').or(validate), `énigme ${id}`).toBeVisible();
+    if (await validate.isVisible()) await validate.click();
     await expect(page.getByText('Correct !'), `énigme ${id}`).toBeVisible();
     solved.push(id);
   }

@@ -46,3 +46,7 @@ en cases. Les murs (`x`) et les sorties (`o`) ne sont pas dessinés : le fond le
 - **Mode débug** : recherche « meilleur d'abord » (estimation : distance des pièces à leurs
   buts). Les pièces interchangeables sont comptées sans ordre, ce qui réduit l'espace à
   explorer. Mesures : de 2 ms (98) à 2,6 s (124, 12 caisses).
+
+## Pas de bouton « Valider »
+
+L'énigme se valide toute seule dès qu'elle est résolue (`ctx.submit`) : la mécanique déclare `autoSubmit: true` et l'écran masque « Valider », qui ne servirait qu'à se tromper (demandé le 13/12/2026). En mode débug, « Remplir la bonne réponse » valide aussitôt.

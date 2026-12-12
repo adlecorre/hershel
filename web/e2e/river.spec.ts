@@ -45,6 +45,6 @@ test('River Cross 2 : énigme 28, seul le passeur mène le radeau', async ({ pag
   await expect(page.getByText('Traversées : 1')).toBeVisible();
   await expect(page.getByRole('img', { name: 'Oh, non…' })).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Valider' }).click();
-  await expect(page.locator('.result--fail')).toBeVisible();
+  // L'énigme se valide toute seule quand tout le monde a traversé : pas de Valider.
+  await expect(page.getByRole('button', { name: 'Valider' })).toHaveCount(0);
 });

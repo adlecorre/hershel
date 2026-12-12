@@ -425,6 +425,8 @@ export function PuzzleScreen({ catalog, id }: Props) {
                   ? () => {
                       instanceRef.current?.solve?.();
                       setNeedAnswer(false);
+                      // Sans bouton Valider, le débug valide lui-même la solution remplie.
+                      if (mech.status === 'ready' && mech.mechanic.autoSubmit) submit();
                     }
                   : null
               }
@@ -517,15 +519,19 @@ export function PuzzleScreen({ catalog, id }: Props) {
                   onClick={undo}
                 />
               )}
-              <CommandButton
-                catalog={catalog}
-                sheet="puzzleCommands"
-                anim="judge_0"
-                sound="submit"
-                label="Valider"
-                class="command--submit"
-                onClick={submit}
-              />
+              {/* Énigme qui se valide toute seule (récipients, traversée, taquin) : pas de
+                  Valider (demandé le 13/12/2026). */}
+              {!(mech.status === 'ready' && mech.mechanic.autoSubmit) && (
+                <CommandButton
+                  catalog={catalog}
+                  sheet="puzzleCommands"
+                  anim="judge_0"
+                  sound="submit"
+                  label="Valider"
+                  class="command--submit"
+                  onClick={submit}
+                />
+              )}
             </>
           )}
           {phase === 'correct' && nextId !== undefined && (

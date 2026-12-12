@@ -48,3 +48,7 @@
   n'est appelé par aucun code repéré. **Choix de l'appli** : Annuler défait le dernier coup (`undo`), jugé indispensable ;
   Réessayer après un échec repart de zéro.
 - Mode débug : la plus courte solution est rejouée dans l'historique (compteur juste).
+
+## Pas de bouton « Valider »
+
+L'énigme se valide toute seule dès qu'elle est résolue (`ctx.submit`) : la mécanique déclare `autoSubmit: true` et l'écran masque « Valider », qui ne servirait qu'à se tromper (demandé le 13/12/2026). En mode débug, « Remplir la bonne réponse » valide aussitôt.

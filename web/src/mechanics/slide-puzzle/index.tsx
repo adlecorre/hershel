@@ -357,4 +357,5 @@ export const mechanic: Mechanic = {
       },
     };
   },
+  autoSubmit: true,
 };
