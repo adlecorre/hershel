@@ -50,6 +50,10 @@ export interface GameData {
     [k: string]: string;
   };
   /**
+   * Fonds de l'accueil et de la liste (noms logiques) : le front en tire un au hasard à chaque visite.
+   */
+  backdrops?: string[];
+  /**
    * Séquence de jugement après une réponse, par personnage (layton, luke…) puis par issue. Lue dans le code du jeu : docs/judgement.md.
    */
   judgement?: {
@@ -198,7 +202,7 @@ export interface PuzzleAssets {
  * via the `definition` "FrameCycler".
  */
 export interface FrameCycler {
-  type: 'frame-cycler';
+  type: "frame-cycler";
   /**
    * Nom logique de la planche.
    */

@@ -200,6 +200,18 @@ UI: dict[str, str] = {
     "progressBoard": "bg/menutop2.board.png",
 }
 
+# Fonds de l'accueil et de la liste, un tiré au hasard à chaque visite (choix de
+# l'utilisateur, 12/12/2026) : l'écran titre et les lieux du village de jour, en
+# extérieur. Écartés : intérieurs, nuit, et les lieux de la fin du jeu (ruines, haut de la
+# tour, statue) qui dévoileraient l'histoire.
+BACKDROPS: list[str] = [
+    "bg/select_title.png",
+    *(
+        f"bg/room_{n}_bg.png"
+        for n in (1, 2, 3, 4, 5, 10, 11, 14, 15, 16, 17, 18, 19, 20, 53, 54, 55, 56, 57, 65, 93)
+    ),
+]
+
 
 @dataclass
 class Extraction:
@@ -436,6 +448,9 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         if apk.common(spr_name):
             all_files.add(spr_name)
 
+    backdrops = [b for b in BACKDROPS if apk.exists_any(b)]
+    all_files.update(backdrops)
+
     judgement: dict[str, dict[str, Any]] = {}
     for character in judge.SIDES:
         seq = {o: judge.sequence(character, o) for o in judge.FRAMES}
@@ -537,6 +552,7 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         **({"music": music} if music else {}),
         **({"sounds": sounds} if sounds else {}),
         **({"ui": ui} if ui else {}),
+        **({"backdrops": backdrops} if backdrops else {}),
         **({"judgement": judgement} if judgement else {}),
     }
     return Extraction(game=game, langs=langs, copies=copies, music=music_files, sounds=sound_files)

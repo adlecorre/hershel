@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { assetRef, loadCatalog, type Catalog } from './core/data.ts';
 import { listScroll, rememberList } from './core/list-memory.ts';
 import { music } from './core/music.ts';
@@ -10,6 +10,7 @@ import { TapEffect } from './ui/tap-effect.tsx';
 import { JudgementLab } from './ui/judgement/judgement-lab.tsx';
 import { Curtains, type CurtainState } from './ui/theatre/curtains.tsx';
 import { PixelBackdrop } from './ui/theatre/pixel-backdrop.tsx';
+import { pickBackdrop } from './ui/theatre/backdrop-pick.ts';
 import { Scene } from './ui/theatre/scene.tsx';
 import { Thinking } from './ui/theatre/thinking.tsx';
 import { followPointer } from './ui/theatre/spotlight.ts';
@@ -133,7 +134,12 @@ export function App() {
   }, []);
 
   const ui = catalog?.game.ui;
-  const backdrop = catalog && assetRef(catalog, ui?.backdrop);
+  // Un lieu du jeu au hasard, tiré une fois par visite (12/12/2026).
+  const backdropName = useMemo(
+    () => catalog && pickBackdrop(catalog.game.backdrops, catalog.game.ui?.backdrop),
+    [catalog],
+  );
+  const backdrop = catalog && assetRef(catalog, backdropName);
   const poster = catalog && assetRef(catalog, ui?.poster);
   const posterOn = shown.name === 'games' && hovered === 'curious-village';
   // Sans données, l'explication s'affiche quel que soit l'écran demandé.

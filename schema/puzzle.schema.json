@@ -65,6 +65,11 @@
             "type": "string"
           }
         },
+        "backdrops": {
+          "description": "Fonds de l'accueil et de la liste (noms logiques) : le front en tire un au hasard à chaque visite.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
         "judgement": {
           "description": "Séquence de jugement après une réponse, par personnage (layton, luke…) puis par issue. Lue dans le code du jeu : docs/judgement.md.",
           "type": "object",

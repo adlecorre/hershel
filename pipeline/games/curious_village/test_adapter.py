@@ -168,3 +168,10 @@ def test_enigmes_bonus(data: Extraction) -> None:
     assert len(bonus) == 28
     assert sorted(p["number"] for p in bonus) == list(range(136, 164))
     assert all(max(p.get("picarats", [0])) == 0 for p in bonus)
+
+
+def test_fonds_de_l_accueil(data: Extraction) -> None:
+    # L'écran titre et 21 lieux de jour, tous présents, fichiers inclus.
+    backdrops = data.game["backdrops"]
+    assert len(backdrops) == 22 and backdrops[0] == "bg/select_title.png"
+    assert all(b in data.game["files"] for b in backdrops)
