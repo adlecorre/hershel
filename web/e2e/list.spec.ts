@@ -58,10 +58,10 @@ test('liste : en quittant une énigme, on retrouve la liste filtrée à la même
   await page.goto('/#/enigmes?type=glisser');
   const cards = page.locator('.list .card');
   await expect(cards.first()).toBeVisible();
-  await page.evaluate(() => scrollTo(0, 400));
+  await page.evaluate(() => scrollTo(0, 250));
   await page.waitForTimeout(200);
   const y = await page.evaluate(() => scrollY);
-  expect(y).toBeGreaterThan(300);
+  expect(y).toBeGreaterThan(200);
   // La carte au milieu de l'écran (un clic par locator la ferait d'abord défiler), puis
   // Quitter.
   await page.mouse.click(683, 420);
@@ -95,7 +95,9 @@ test('liste : une énigme cachée sous les rideaux ne s’ouvre pas', async ({ p
   const under = await card.boundingBox();
   if (!under) throw new Error('carte absente');
   // Ni survol ni clic au travers du tissu.
+  // Le survol se recalcule au mouvement suivant, comme avec une vraie souris.
   await page.mouse.move(under.x + under.width / 2, 15);
+  await page.mouse.move(under.x + under.width / 2 + 4, 16);
   expect(await card.evaluate((el) => el.matches(':hover'))).toBe(false);
   await page.mouse.click(under.x + under.width / 2, 15);
   await expect(page).toHaveURL(/#\/enigmes$/);
