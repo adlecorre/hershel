@@ -270,8 +270,11 @@
   }
 }
 
+/* La plaque glisse seulement au repli (la transition suit l'état d'arrivée). Au dépli,
+   elle reprend sa largeur d'un coup : la feuille est mesurée à sa vraie largeur
+   (use-fold.ts), sinon, encore étroite, elle s'ouvrirait trop haut puis se recalerait. */
 @media (prefers-reduced-motion: no-preference) {
-  .puzzle:not(.puzzle--end) > .puzzle__layout .puzzle__plaque {
+  .puzzle.puzzle--folded:not(.puzzle--end) > .puzzle__layout .puzzle__plaque {
     transition:
       flex-grow 0.26s cubic-bezier(0.4, 0, 0.2, 1),
       padding 0.26s cubic-bezier(0.4, 0, 0.2, 1);
