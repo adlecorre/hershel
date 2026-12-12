@@ -232,8 +232,11 @@ export function Scene({
           </a>
           <div class="programme">
             <div class="programme__card">
-              <p class="programme__kicker">Programme</p>
-              <h2>Crédits</h2>
+              <p class="programme__kicker" aria-hidden="true">
+                Programme
+              </p>
+              {/* Titre pour les lecteurs d'écran ; à l'œil, « Programme » suffit. */}
+              <h2 class="sr-only">Crédits</h2>
 
               <section class="act" aria-labelledby="act-play">
                 <h3 id="act-play">La pièce</h3>
@@ -304,8 +307,6 @@ export function Scene({
                     <a href="https://fontawesome.com/">Font Awesome Free</a> (CC BY 4.0) ; les
                     boutons viennent du jeu
                   </dd>
-                  <dt>Croquis</dt>
-                  <dd>dessinés pour Hershel</dd>
                 </dl>
               </section>
 

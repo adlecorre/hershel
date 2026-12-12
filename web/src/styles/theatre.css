@@ -732,10 +732,10 @@ a.game-card::after {
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  margin: 0 0 0.3rem;
-  font-size: 0.8rem;
+  margin: 0;
+  font-size: 1.05rem;
   font-variant: small-caps;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.2em;
   color: #8a6420;
 }
 
