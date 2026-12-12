@@ -1,79 +1,232 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { parseSketch, type Sketch } from './sketch-svg.ts';
+import {
+  sketchBox,
+  freeCells,
+  placeSketches,
+  seeded,
+  shuffle,
+  type Box,
+  type Slot,
+} from './sketch-layout.ts';
+
 /**
  * Fond des énigmes : la réflexion du professeur, en croquis à l'encre d'or qui se tracent
- * lentement puis s'effacent sur les bords de la scène (triangle et ses médianes, compas,
- * point d'interrogation, allumettes, flèche, étoile, chapeau). Très pâles : ils occupent
- * le regard sans gêner l'énigme.
+ * lentement puis s'effacent. Les croquis sont les fichiers SVG de assets/croquis (voir son
+ * LISEZMOI) ; ils sont posés dans les zones que l'énigme laisse libres (sketch-layout.ts),
+ * tirés au hasard pour chaque énigme. Très pâles : ils occupent le regard sans gêner.
  *
  * Coût : CSS seul, chaque croquis dans son propre petit SVG (une petite zone repeinte à la
  * fois) ; immobiles si le visiteur réduit les animations. Le navigateur suspend les
  * animations d'un onglet caché.
  */
-const SKETCHES: { d: string; x: number; y: number; size: number; tilt: number }[] = [
-  // triangle et ses médianes
-  { d: 'M50 10 L90 85 L10 85 Z M50 10 L50 85 M10 85 L70 47.5', x: 3, y: 6, size: 13, tilt: -6 },
-  // compas : cercle, rayon, angle
-  {
-    d: 'M85 50 A35 35 0 1 1 84.99 49.9 M50 50 L85 50 M50 50 L75 25 M62 50 A12 12 0 0 0 59 42',
-    x: 87,
-    y: 8,
-    size: 11,
-    tilt: 0,
-  },
-  // point d'interrogation
-  { d: 'M35 32 C35 8 70 8 70 30 C70 46 50 46 50 64 M50 80 L50 84', x: 6, y: 64, size: 10, tilt: 8 },
-  // allumettes
-  {
-    d: 'M15 20 L45 20 M15 22 L15 52 M45 22 L45 52 M15 54 L45 54 M60 37 L90 37 M75 22 L75 52',
-    x: 88,
-    y: 62,
-    size: 11,
-    tilt: -4,
-  },
-  // flèche d'un point à l'autre
-  {
-    d: 'M10 75 Q 35 10 62 42 T 92 22 M92 22 L82 21 M92 22 L89 31 M10 75 L10 76',
-    x: 44,
-    y: 84,
-    size: 12,
-    tilt: 0,
-  },
-  // étoile
-  {
-    d: 'M50 12 L59 40 L88 40 L64 57 L73 85 L50 68 L27 85 L36 57 L12 40 L41 40 Z',
-    x: 24,
-    y: 34,
-    size: 9,
-    tilt: 10,
-  },
-  // chapeau du professeur
-  {
-    d: 'M14 72 Q50 84 86 72 M30 72 L33 30 Q50 25 67 30 L70 72 M32 60 Q50 65 68 60',
-    x: 70,
-    y: 30,
-    size: 10,
-    tilt: -8,
-  },
-];
 
-export function Thinking() {
+/** Durée d'un cycle de tracé [s] (keyframes « sketch », styles/theatre.css). */
+const CYCLE = 18;
+
+const FILES = import.meta.glob<string>('../../assets/croquis/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const PARSED = Object.entries(FILES).map(([path, source]) => {
+  const name = path.replace(/^.*\/|\.svg$/g, '');
+  return { name, sketch: parseSketch(name, source) };
+});
+
+/** Croquis lus dans le dossier. */
+export const SKETCHES: Sketch[] = PARSED.flatMap((p) => (p.sketch ? [p.sketch] : []));
+/** Fichiers du dossier sans aucun trait lisible (page de test des croquis). */
+export const UNREADABLE: string[] = PARSED.filter((p) => !p.sketch).map((p) => p.name);
+
+/** Ce que les croquis évitent : l'énigme, ses commandes et le bouton du son. */
+export const OBSTACLES = '.puzzle__text, .puzzle__board, .puzzle__commands, .sound';
+
+/** Nombre tiré d'un texte (numéro de l'énigme), pour un hasard propre à chaque énigme. */
+const hash = (text: string) => {
+  let h = 2166136261;
+  for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
+};
+
+/** Taille d'un croquis [px] : un dixième du petit côté de l'écran, entre 64 et 120 px. */
+const sketchSize = (area: Box) => Math.min(120, Math.max(64, Math.min(area.w, area.h) * 0.1));
+
+const toBox = (r: DOMRect): Box => ({ x: r.left, y: r.top, w: r.width, h: r.height });
+
+/** Recadre un croquis sur ce qui est dessiné (une page A4 presque vide, par exemple). */
+const fitted = new Map<string, string>();
+
+function useFit(sketch: Sketch) {
+  const svg = useRef<SVGSVGElement>(null);
+  const group = useRef<SVGGElement>(null);
+  useLayoutEffect(() => {
+    const known = fitted.get(sketch.name);
+    if (known) {
+      svg.current?.setAttribute('viewBox', known);
+      return;
+    }
+    if (!group.current?.getBBox) return;
+    try {
+      const b = group.current.getBBox();
+      if (b.width > 0 || b.height > 0) {
+        const pad = Math.max(b.width, b.height) * 0.06;
+        const box = `${b.x - pad} ${b.y - pad} ${b.width + 2 * pad} ${b.height + 2 * pad}`;
+        fitted.set(sketch.name, box);
+        svg.current?.setAttribute('viewBox', box);
+      }
+    } catch {
+      // getBBox refuse un élément non affiché : on garde le viewBox du fichier.
+    }
+  }, [sketch]);
+  return { svg, group, viewBox: fitted.get(sketch.name) ?? sketch.viewBox };
+}
+
+/** Un croquis seul, tracé en entier (galerie de la page de test). */
+export function SketchIcon({ sketch }: { sketch: Sketch }) {
+  const { svg, group, viewBox } = useFit(sketch);
   return (
-    <div class="thinking" aria-hidden="true">
-      {SKETCHES.map((s, i) => (
-        <svg
-          key={i}
-          class="thinking__sketch"
-          viewBox="0 0 100 100"
-          style={{
-            left: `${s.x}%`,
-            top: `${s.y}%`,
-            width: `${s.size}vmin`,
-            rotate: `${s.tilt}deg`,
-            animationDelay: `${i * 2.6}s`,
-          }}
-        >
-          <path d={s.d} pathLength={1} style={{ animationDelay: `${i * 2.6}s` }} />
-        </svg>
-      ))}
+    <svg ref={svg} class="sketch-icon" viewBox={viewBox} aria-hidden="true">
+      <g ref={group}>
+        {sketch.strokes.map((s, i) => (
+          <path key={i} d={s.d} transform={s.transform} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+function SketchArt({
+  sketch,
+  slot,
+  area,
+  size,
+}: {
+  sketch: Sketch;
+  slot: Slot;
+  area: Box;
+  size: number;
+}) {
+  const { svg, group, viewBox } = useFit(sketch);
+  const box = sketchBox(slot.cell, area, size * slot.scale);
+  return (
+    <svg
+      ref={svg}
+      class="thinking__sketch"
+      viewBox={viewBox}
+      style={{
+        left: `${box.x - area.x}px`,
+        top: `${box.y - area.y}px`,
+        width: `${box.w}px`,
+        height: `${box.h}px`,
+        rotate: `${slot.tilt}deg`,
+      }}
+    >
+      <g ref={group}>
+        {sketch.strokes.map((s, i) => (
+          <path
+            key={i}
+            d={s.d}
+            transform={s.transform}
+            pathLength={1}
+            style={{ animationDelay: `${slot.delay}s` }}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+export function Thinking({
+  seed,
+  avoid = OBSTACLES,
+  still = false,
+}: {
+  seed: string;
+  /** Sélecteur des éléments à éviter. */
+  avoid?: string;
+  /** Croquis tous tracés, sans animation (page de test). */
+  still?: boolean;
+}) {
+  const layer = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<{ area: Box; size: number; slots: Slot[] } | null>(null);
+
+  useEffect(() => {
+    const el = layer.current;
+    if (!el || !SKETCHES.length) return;
+    const random = seeded(hash(seed));
+    // Ordre des croquis propre à l'énigme.
+    const order = shuffle(
+      SKETCHES.map((_, i) => i),
+      random,
+    );
+    let slots: Slot[] = [];
+    let shown = '';
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const area = toBox(el.getBoundingClientRect());
+      const obstacles = [...document.querySelectorAll(avoid)].map((o) =>
+        toBox(o.getBoundingClientRect()),
+      );
+      const size = sketchSize(area);
+      slots = placeSketches(
+        slots,
+        // Marge : un croquis penché (jusqu'à 12°) déborde un peu de son carré.
+        freeCells(area, obstacles, size, 8 + size * 0.1),
+        SKETCHES.length,
+        CYCLE,
+        random,
+        area,
+        size,
+      );
+      // Pas de rendu si rien n'a bougé (les énigmes modifient souvent leur page).
+      const key = JSON.stringify([area, size, slots]);
+      if (key === shown) return;
+      shown = key;
+      // Le rang du croquis suit l'ordre tiré pour cette énigme.
+      setState({ area, size, slots: slots.map((s) => ({ ...s, sketch: order[s.sketch] ?? 0 })) });
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    // L'énigme se monte après le fond : on attend qu'elle soit en place.
+    schedule();
+    const resize = new ResizeObserver(schedule);
+    resize.observe(el);
+    const watch = () => document.querySelectorAll(avoid).forEach((o) => resize.observe(o));
+    const mutations = new MutationObserver(() => {
+      watch();
+      schedule();
+    });
+    mutations.observe(document.body, { childList: true, subtree: true });
+    watch();
+    addEventListener('scroll', schedule, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      mutations.disconnect();
+      removeEventListener('scroll', schedule);
+    };
+  }, [seed, avoid]);
+
+  return (
+    <div class={`thinking${still ? ' thinking--still' : ''}`} ref={layer} aria-hidden="true">
+      {state?.slots.map((slot) => {
+        const sketch = SKETCHES[slot.sketch];
+        return (
+          sketch && (
+            <SketchArt
+              key={`${slot.cell}-${slot.sketch}`}
+              sketch={sketch}
+              slot={slot}
+              area={state.area}
+              size={state.size}
+            />
+          )
+        );
+      })}
     </div>
   );
 }

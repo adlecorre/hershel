@@ -298,3 +298,28 @@ test('replier l’énoncé avec les animations : la feuille se ferme puis se rou
     .poll(async () => Math.round((await stage.boundingBox())?.width ?? 0))
     .toBe(Math.round(before));
 });
+
+test('fond des énigmes : les croquis du dossier remplissent les zones libres', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#/puzzle/11');
+  await expect(page.locator('.stage')).toBeVisible();
+  const sketches = page.locator('.thinking__sketch');
+  await expect.poll(() => sketches.count()).toBeGreaterThanOrEqual(6);
+  const boxes = await page.evaluate(() => {
+    const box = (e: Element) => e.getBoundingClientRect().toJSON() as DOMRect;
+    return {
+      sketches: [...document.querySelectorAll('.thinking__sketch')].map(box),
+      busy: [...document.querySelectorAll('.puzzle__text, .puzzle__board, .puzzle__commands')].map(
+        box,
+      ),
+    };
+  });
+  // Aucun croquis sous l'énoncé, le plateau ou les commandes.
+  for (const s of boxes.sketches) {
+    for (const b of boxes.busy) {
+      const apart =
+        s.right <= b.left || b.right <= s.left || s.bottom <= b.top || b.bottom <= s.top;
+      expect(apart).toBe(true);
+    }
+  }
+});

@@ -10,7 +10,9 @@ export type Route =
   | { name: 'games' }
   | { name: 'credits' }
   | { name: 'list'; kind?: string }
-  | { name: 'puzzle'; id: number };
+  | { name: 'puzzle'; id: number }
+  /** Page de test des croquis du fond, en développement seulement. */
+  | { name: 'sketches' };
 
 export function parseHash(hash: string): Route {
   const m = /^#\/puzzle\/(\d+)$/.exec(hash);
@@ -19,6 +21,7 @@ export function parseHash(hash: string): Route {
   if (list) return list[1] ? { name: 'list', kind: list[1] } : { name: 'list' };
   if (hash === '#/jeux') return { name: 'games' };
   if (hash === '#/credits') return { name: 'credits' };
+  if (import.meta.env.DEV && hash === '#/test/croquis') return { name: 'sketches' };
   return { name: 'home' };
 }
 
@@ -41,7 +44,7 @@ export const isScene = (r: Route) =>
  */
 export type Stage = 'scene' | 'page' | 'bare';
 export const stageOf = (r: Route): Stage =>
-  isScene(r) ? 'scene' : r.name === 'puzzle' ? 'bare' : 'page';
+  isScene(r) ? 'scene' : r.name === 'puzzle' || r.name === 'sketches' ? 'bare' : 'page';
 
 export function useRoute(): Route {
   const [route, setRoute] = useState(() => parseHash(location.hash));

@@ -1,3 +1,4 @@
+import type { ComponentType } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { assetRef, loadCatalog, type Catalog } from './core/data.ts';
 import { listScroll, rememberList } from './core/list-memory.ts';
@@ -149,6 +150,15 @@ export function App() {
   const shade = useRef<HTMLDivElement>(null);
   useEffect(() => (shade.current ? followPointer(shade.current) : undefined), []);
 
+  // Page de test des croquis : chargée à la demande, et seulement en développement (le
+  // build retire ce code, import.meta.env.DEV y vaut false).
+  const [SketchLab, setSketchLab] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    if (import.meta.env.DEV && shown.name === 'sketches' && !SketchLab) {
+      void import('./ui/sketch-lab.tsx').then((m) => setSketchLab(() => m.SketchLab));
+    }
+  }, [shown.name, SketchLab]);
+
   const failed = 'status' in state && state.status === 'error';
   const scene = isScene(shown) && !failed;
 
@@ -162,7 +172,7 @@ export function App() {
         {backdrop && <PixelBackdrop src={backdrop.src} active={!posterOn} />}
         {poster && <PixelBackdrop src={poster.src} active={posterOn} position="center 35%" />}
         <div class="backdrop__shade" ref={shade} />
-        {!failed && stageOf(shown) === 'bare' && <Thinking />}
+        {!failed && shown.name === 'puzzle' && <Thinking seed={String(shown.id)} />}
       </div>
 
       {scene ? (
@@ -191,6 +201,8 @@ export function App() {
             <PuzzleScreen key={shown.id} catalog={catalog} id={shown.id} />
           ) : shown.name === 'list' ? (
             <PuzzleList catalog={catalog} kind={shown.kind} />
+          ) : shown.name === 'sketches' && SketchLab ? (
+            <SketchLab />
           ) : null}
         </main>
       )}

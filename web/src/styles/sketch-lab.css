@@ -1,0 +1,100 @@
+/* Page de test des croquis (ui/sketch-lab.tsx, développement seulement). */
+.sketch-lab__stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Sur cette page, les croquis sont plus visibles que sur une énigme, pour bien les voir. */
+.sketch-lab .thinking__sketch {
+  opacity: 0.45;
+}
+
+.thinking--still .thinking__sketch path {
+  animation: none;
+}
+
+.sketch-lab__panel {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1;
+  width: min(340px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  padding: 1rem 1.1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+.sketch-lab__panel h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.3rem;
+}
+
+.sketch-lab__panel p {
+  margin: 0 0 0.7rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.sketch-lab__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.sketch-lab__actions button {
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  border-radius: 6px;
+  cursor: var(--cursor-hand);
+}
+
+.sketch-lab__warning {
+  color: var(--red);
+}
+
+.sketch-lab__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sketch-lab__grid li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  font-size: 0.72rem;
+  text-align: center;
+  word-break: break-word;
+  background: #2a1408;
+  border-radius: 6px;
+  color: var(--cream);
+}
+
+.sketch-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.sketch-icon path {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
