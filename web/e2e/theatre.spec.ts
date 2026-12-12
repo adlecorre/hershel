@@ -35,7 +35,6 @@ test('accueil : panneau de progression du jeu, et Continuer rouvre la dernière 
   await expect(page.getByRole('heading', { name: 'Dames en folie (1)' })).toBeVisible();
   await page.goto('/#/');
   await expect(board.getByLabel('1 énigmes découvertes')).toBeVisible();
-  await expect(board.getByText('Dames en folie (1)')).toBeVisible();
   await page.getByRole('link', { name: /Continuer/ }).click();
   await expect(page).toHaveURL(/#\/puzzle\/16$/);
 

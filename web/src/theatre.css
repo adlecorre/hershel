@@ -426,24 +426,6 @@
   font-size: 10cqi;
 }
 
-.progress-board__place {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-size: 4.4cqi;
-  text-align: center;
-}
-
-.progress-board__title {
-  max-width: 100%;
-  margin-top: 0.15em;
-  overflow: hidden;
-  font-weight: 400;
-  font-style: italic;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .puppet-button {
   display: inline-flex;
   flex-direction: column;

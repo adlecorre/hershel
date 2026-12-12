@@ -1,9 +1,12 @@
-import { assetRef, numberLabel, puzzleText, type Catalog } from '../../core/data.ts';
+import { assetRef, type Catalog } from '../../core/data.ts';
 import { journal, totalScore, useSolved } from '../../core/progress.ts';
 
-/** Panneau découpé par le pipeline (bg/menutop2.board), en pixels de l'image. */
+/**
+ * Panneau découpé et recomposé par le pipeline (bg/menutop2.board, voir board.py : case du
+ * score raccourcie, « Position actuelle » retirée), en pixels de l'image.
+ */
 const W = 640;
-const H = 567;
+const H = 478;
 
 /**
  * Cases à remplir, relevées sur le panneau du jeu : sous chaque libellé, la place où le jeu
@@ -12,11 +15,11 @@ const H = 567;
 const SLOTS = {
   solved: [36, 118, 200, 85],
   found: [36, 288, 200, 87],
-  score: [266, 88, 335, 70],
-  coins: [456, 208, 145, 75],
+  // Sur la ligne de « picarats », juste avant : « 4013 picarats ».
+  score: [266, 108, 205, 44],
+  coins: [456, 168, 145, 75],
   hours: [336, 335, 105, 40],
   minutes: [466, 335, 70, 40],
-  place: [226, 398, 375, 67],
 } as const;
 
 function Slot({
@@ -58,8 +61,6 @@ export function ProgressBoard({ catalog }: { catalog: Catalog }) {
   const puzzles = catalog.game.puzzles;
   const j = journal(game);
   const minutes = Math.floor(j.playMs / 60_000);
-  const last = j.last === undefined ? undefined : puzzles.find((p) => p.id === j.last);
-  const lastTitle = last && (puzzleText(catalog, last.id)?.title ?? '');
   const score = totalScore(game, puzzles);
   const hours = Math.floor(minutes / 60);
   return (
@@ -85,16 +86,6 @@ export function ProgressBoard({ catalog }: { catalog: Catalog }) {
       </Slot>
       <Slot at="minutes" align="end">
         <span aria-hidden="true">{String(minutes % 60).padStart(2, '0')}</span>
-      </Slot>
-      <Slot at="place">
-        {last ? (
-          <span class="progress-board__place">
-            <span>Énigme {numberLabel(last)}</span>
-            {lastTitle && <span class="progress-board__title">{lastTitle}</span>}
-          </span>
-        ) : (
-          <span class="progress-board__place">—</span>
-        )}
       </Slot>
     </section>
   );
