@@ -244,6 +244,11 @@ UI: dict[str, str] = {
     "hintBoard3": "bg/hint_3.png",
     # panneau de progression du menu (résolues, score, temps…), libellés traduits, 640×567
     "progressBoard": "bg/menutop2.board.png",
+    # notes (mémo) : planche de bois et boutons (crayons, gommes, palette, tout effacer),
+    # bulle des couleurs avec ses pastilles, bouton de fermeture
+    "memoBar": "ani/memo_btn.png",
+    "memoPalette": "ani/memo_palette_menu.png",
+    "memoClose": "ani/memo_close.png",
 }
 
 # Fonds de l'accueil et de la liste, un tiré au hasard à chaque visite (choix de
