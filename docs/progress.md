@@ -55,6 +55,8 @@ libellés traduits) est rempli avec ce que garde le navigateur (`hershel:<jeu>:j
 - Score total : la valeur de chaque énigme résolue, après ses échecs.
 - Pièces S.O.S. : « ∞ », les indices sont gratuits ici.
 - Temps de jeu : le temps passé sur l'écran d'énigme, onglet visible.
-- Position actuelle : la dernière énigme ouverte. Le bouton Continuer la rouvre si elle
+- Position actuelle : case retirée du panneau le 13/12/2026 (le panneau est recomposé par
+  `board.py` : case du score raccourcie au profit du temps de jeu). Le journal garde la
+  dernière énigme ouverte : le bouton Continuer la rouvre si elle
   n'est pas résolue ; sinon il mène à la première non résolue après elle, dans l'ordre du
   jeu (`continueId`, 13/12/2026). Tout résolu : pas de Continuer.
