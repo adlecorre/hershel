@@ -184,3 +184,15 @@ def test_fonds_de_l_accueil(data: Extraction) -> None:
     backdrops = data.game["backdrops"]
     assert len(backdrops) == 22 and backdrops[0] == "bg/select_title.png"
     assert all(b in data.game["files"] for b in backdrops)
+
+
+def test_salle_de_musique(data: Extraction) -> None:
+    # 19 morceaux dans l'ordre du jeu, chacun encodé et titré ; recoupé avec les rôles.
+    keys = data.game["jukebox"]
+    assert len(keys) == 19 and len(set(keys)) == 19
+    assert all(k in data.game["music"] for k in keys)
+    titles = data.langs["fr"]["musicTitles"]
+    assert titles["bgm_009"] == "Thème de Layton"
+    assert titles["bgm_003"] == "Enigmes"
+    assert data.game["music"]["menu"]["src"] == data.game["music"]["bgm_009"]["src"]
+    assert data.game["music"]["puzzle"]["src"] == data.game["music"]["bgm_003"]["src"]

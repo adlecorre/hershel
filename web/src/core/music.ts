@@ -12,6 +12,8 @@ import type { MusicTrack } from './schema.gen.ts';
 
 const MUTED_KEY = 'hershel.muted';
 const VOLUME_KEY = 'hershel.volume';
+/** Morceau choisi pour un rôle dans la salle de musique (« hershel.music.menu »). */
+const choiceKey = (role: Role) => `hershel.music.${role}`;
 /** Position du curseur par défaut (0 à 1). */
 export const DEFAULT_VOLUME = 0.5;
 
@@ -44,12 +46,21 @@ export const VOICE_GAIN_DB = 8;
 export type Role = string;
 
 interface Playing {
-  role: Role;
+  /** Morceau joué : le rôle, ou le morceau choisi pour lui (« bgm_017 »). */
+  key: string;
   source: AudioBufferSourceNode;
   gain: GainNode;
 }
 
 type Listener = () => void;
+
+/** Morceau qui vient de commencer, pour l'annoncer à l'écran. */
+export interface NowPlaying {
+  key: string;
+  title: string;
+  /** Change à chaque départ, même du même morceau. */
+  serial: number;
+}
 
 export function readMuted(store: Pick<Storage, 'getItem'> | null): boolean {
   try {
@@ -81,6 +92,10 @@ export class Music {
   private buffers = new Map<string, Promise<AudioBuffer>>();
   private playing: Playing | null = null;
   private wanted: Role | null = null;
+  /** Morceau choisi par rôle (salle de musique), retenu d'une visite à l'autre. */
+  private choices = new Map<Role, string>();
+  private titles = new Map<string, string>();
+  nowPlaying: NowPlaying | null = null;
   private listeners = new Set<Listener>();
   unlocked = false;
   muted = readMuted(storage());
@@ -95,6 +110,44 @@ export class Music {
       this.tracks.set(role, { ...t, url: base + t.src });
     }
     void this.sync();
+  }
+
+  /** Titres des morceaux (salle de musique), pour les annoncer quand ils commencent. */
+  setTitles(titles: Record<string, string> | undefined) {
+    this.titles = new Map(Object.entries(titles ?? {}));
+  }
+
+  /** Morceau choisi pour un rôle (null : celui du jeu). */
+  choice(role: Role): string | null {
+    if (!this.choices.has(role)) {
+      let saved: string | null = null;
+      try {
+        saved = storage()?.getItem(choiceKey(role)) ?? null;
+      } catch {
+        // stockage refusé : celui du jeu
+      }
+      if (saved) this.choices.set(role, saved);
+    }
+    return this.choices.get(role) ?? null;
+  }
+
+  setChoice(role: Role, key: string | null) {
+    if (key) this.choices.set(role, key);
+    else this.choices.delete(role);
+    try {
+      if (key) storage()?.setItem(choiceKey(role), key);
+      else storage()?.removeItem(choiceKey(role));
+    } catch {
+      // stockage refusé : le choix vaut pour la visite
+    }
+    void this.sync();
+    this.emit();
+  }
+
+  /** Morceau à jouer pour un rôle : le choix du joueur s'il existe encore, sinon le rôle. */
+  private resolve(role: Role): string {
+    const chosen = this.choice(role);
+    return chosen && this.tracks.has(chosen) ? chosen : role;
   }
 
   /** Bruitages par rôle (« submit », « back »…). */
@@ -271,10 +324,11 @@ export class Music {
     const bus = this.bus;
     if (!ctx || !bus) return;
     const role = this.wanted;
-    if (this.playing?.role === role) return;
-    const track = role === null ? undefined : this.tracks.get(role);
+    const key = role === null ? null : this.resolve(role);
+    if (this.playing?.key === key || (this.playing === null && key === null)) return;
+    const track = key === null ? undefined : this.tracks.get(key);
     this.fadeOut();
-    if (!track || role === null) return;
+    if (!track || key === null) return;
     let buffer: AudioBuffer;
     try {
       buffer = await this.load(track.url);
@@ -282,7 +336,8 @@ export class Music {
       return; // musique absente : le site reste jouable
     }
     // Le visiteur a pu changer d'écran pendant le chargement.
-    if (this.wanted !== role || this.playing?.role === role) return;
+    if (this.wanted !== role || role === null || this.resolve(role) !== key) return;
+    if (this.playing?.key === key) return;
     if (!this.muted && ctx.state === 'suspended' && !document.hidden) await ctx.resume();
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -294,7 +349,13 @@ export class Music {
     gain.gain.linearRampToValueAtTime(1, ctx.currentTime + FADE_S);
     source.connect(gain).connect(bus);
     source.start();
-    this.playing = { role, source, gain };
+    this.playing = { key, source, gain };
+    // Annonce du morceau (titre de la salle de musique ; celui du jeu pour un rôle).
+    const title = this.titles.get(key) ?? this.titles.get(track.src.match(/bgm_\d+/)?.[0] ?? '');
+    if (title) {
+      this.nowPlaying = { key, title, serial: (this.nowPlaying?.serial ?? 0) + 1 };
+      this.emit();
+    }
   }
 
   private fadeOut() {

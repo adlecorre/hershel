@@ -2756,3 +2756,86 @@ textarea {
 .puzzle-intro:focus-visible {
   outline: none;
 }
+
+/* --- Paramètres (ui/settings.tsx) ------------------------------------------------ */
+.settings {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.settings h2 {
+  margin-top: 0;
+}
+
+.settings h3 {
+  margin: 1.2rem 0 0.5rem;
+}
+
+.settings__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+}
+
+.settings__volume,
+.settings__check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.settings input {
+  accent-color: var(--accent);
+}
+
+.settings__volume output {
+  min-width: 3.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.jukebox {
+  margin: 1.4rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.jukebox legend {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.jukebox__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jukebox__track {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  cursor: var(--cursor-hand);
+}
+
+.jukebox__track:hover {
+  background: rgb(0 0 0 / 0.05);
+}
+
+.jukebox__track--on,
+.jukebox__track--on:hover {
+  background: var(--paper-edge);
+  font-weight: 700;
+}
+
+.jukebox__number,
+.jukebox__time {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.jukebox__title {
+  flex: 1;
+}

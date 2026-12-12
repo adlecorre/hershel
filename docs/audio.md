@@ -24,6 +24,19 @@ Chaque cue de musique joue exactement une forme d'onde.
 | `menu` (thème principal) | BGM_009 | 0 | aucune ; durée de cue fixe (129,8 s) : rejouée depuis le début (choix du portage) |
 | `puzzle` (énigmes) | BGM_003 | 4 | 192 275 → 2 496 254 échantillons (4,006 s → fin, 52,005 s) |
 
+## Salle de musique (jukebox)
+Le jeu a une salle de musique en bonus : 19 morceaux, titres traduits dans
+`data-<langue>/otext/music<n>.txt`. Le morceau n joue la cue `BGM_<table[n-1]>`, table de
+19 octets lue dans `libll1.so` (`MusicModeObject::SelectMusic`, à 0xf82d4, passée à
+`LoadBGMDirect`) : 9, 17, 1, 2, 3, 4, 5, 14, 6, 8, 13, 10, 7, 12, 15, 11, 16, 18, 19.
+Recoupé avec l'écoute : 1 « Thème de Layton » = BGM_009 (menu), 5 « Énigmes » = BGM_003.
+
+Le pipeline encode les 19 (`music.bgm_0xx`, ordre dans `jukebox`, titres dans
+`musicTitles` de chaque langue) : 26 Mo au total, chargés seulement quand on les écoute.
+Paramètres (`#/parametres`) : choisir la musique des menus parmi eux (retenu dans
+`hershel.music.menu`). Chaque morceau qui commence s'annonce 4 s dans l'angle bas gauche
+(`ui/now-playing.tsx`), sauf en muet.
+
 ## Boucles et délai d'encodeur
 - L'index donne `LoopStart` / `LoopEnd` (table `WaveformExtensionDataTable`), en
   échantillons **sans** le délai d'encodeur.

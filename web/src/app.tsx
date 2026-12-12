@@ -5,6 +5,8 @@ import { music } from './core/music.ts';
 import { hrefFor, isScene, stageOf, useRoute, type Route } from './core/router.ts';
 import { PuzzleList } from './ui/puzzle-list.tsx';
 import { PuzzleScreen } from './ui/puzzle-screen.tsx';
+import { NowPlaying } from './ui/now-playing.tsx';
+import { Settings } from './ui/settings.tsx';
 import { SoundToggle } from './ui/sound-toggle.tsx';
 import { TapEffect } from './ui/tap-effect.tsx';
 import { JudgementLab } from './ui/judgement/judgement-lab.tsx';
@@ -89,6 +91,7 @@ export function App() {
   // Musique : thème des énigmes pendant une énigme, thème principal ailleurs.
   useEffect(() => {
     if (catalog) {
+      music.setTitles(catalog.lang.musicTitles);
       music.setTracks(catalog.game.music, catalog.base);
       music.setSounds(catalog.game.sounds, catalog.base);
       // Les bruitages des boutons, tout de suite ; ceux du jugement, sur l'écran d'énigme.
@@ -195,6 +198,8 @@ export function App() {
             <PuzzleList catalog={catalog} kind={shown.kind} />
           ) : shown.name === 'judgement-lab' ? (
             <JudgementLab catalog={catalog} />
+          ) : shown.name === 'settings' ? (
+            <Settings catalog={catalog} />
           ) : shown.name === 'sound-lab' ? (
             <SoundLab catalog={catalog} />
           ) : null}
@@ -211,6 +216,7 @@ export function App() {
       </div>
       <div class="crt" aria-hidden="true" />
       <SoundToggle />
+      <NowPlaying />
       {/* Pas d'anneaux pendant une énigme : ils gênent le jeu. */}
       {catalog && shown.name !== 'puzzle' && <TapEffect catalog={catalog} />}
     </div>

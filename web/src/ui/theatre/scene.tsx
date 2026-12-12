@@ -146,6 +146,9 @@ export function Scene({
                   </span>
                 </PuppetButton>
               )}
+              <PuppetButton href={hrefFor.settings()} onClick={() => music.unlock()} small>
+                Paramètres
+              </PuppetButton>
               <PuppetButton href={hrefFor.credits()} onClick={() => music.unlock()} small>
                 Crédits
               </PuppetButton>

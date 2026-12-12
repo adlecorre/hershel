@@ -137,6 +137,12 @@ def engine_background(mechanic: str, commands: list[Command]) -> str | None:
 MUSIC_ACB, MUSIC_AWB = "sound/bgm.acb", "sound/bgm.awb"
 MUSIC: dict[str, str] = {"menu": "BGM_009", "puzzle": "BGM_003"}
 
+# Salle de musique du jeu (bonus) : le morceau n (otext/music<n>.txt, son titre) joue la cue
+# BGM_<JUKEBOX[n-1]>. Table lue dans libll1.so, MusicModeObject::SelectMusic (octets à
+# 0xf82d4, indexés par n - 1, passés à LoadBGMDirect). Recoupé : 1 « Thème de Layton » =
+# BGM_009 (menu), 5 « Énigmes » = BGM_003 (énigmes). Voir docs/audio.md.
+JUKEBOX: tuple[int, ...] = (9, 17, 1, 2, 3, 4, 5, 14, 6, 8, 13, 10, 7, 12, 15, 11, 16, 18, 19)
+
 # Bruitages par rôle, lus dans le code natif du jeu (octet « son » de chaque bouton de
 # l'écran d'énigme, appels à PlaySound) : voir docs/audio.md.
 SOUNDS_ACB = "sound/se.acb"
@@ -551,7 +557,8 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
     acb, awb = apk.common(MUSIC_ACB), apk.common(MUSIC_AWB)
     if acb and awb:
         tracks = cri.acb_tracks(apk.z.read(acb), apk.z.read(awb))
-        for role, cue in MUSIC.items():
+        wanted_music = {**MUSIC, **{f"bgm_{n:03d}": f"BGM_{n:03d}" for n in JUKEBOX}}
+        for role, cue in wanted_music.items():
             track = tracks.get(cue)
             if track is None:
                 continue
@@ -580,6 +587,17 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         sound_files[out] = track
         sounds[role] = {"src": out, "duration": round(track.samples / track.rate, 4)}
 
+    # Salle de musique : les morceaux encodés, dans l'ordre du jeu, avec leur titre traduit.
+    jukebox = [f"bgm_{n:03d}" for n in JUKEBOX if f"bgm_{n:03d}" in music]
+    for lang in LANGS:
+        titles = {
+            key: title
+            for i, key in enumerate(f"bgm_{n:03d}" for n in JUKEBOX)
+            if key in music and (title := apk.text(f"assets/data-{lang}/otext/music{i + 1}.txt"))
+        }
+        if titles:
+            langs[lang]["musicTitles"] = titles
+
     game = {
         "schemaVersion": 1,
         "game": {"id": GAME_ID, "title": GAME_TITLE},
@@ -588,6 +606,7 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         "sprites": sprites,
         "puzzles": puzzles,
         **({"music": music} if music else {}),
+        **({"jukebox": jukebox} if jukebox else {}),
         **({"sounds": sounds} if sounds else {}),
         **({"ui": ui} if ui else {}),
         **({"backdrops": backdrops} if backdrops else {}),

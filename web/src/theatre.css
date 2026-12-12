@@ -847,6 +847,66 @@ a.game-card::after {
     0 3px 8px rgb(0 0 0 / 0.5);
 }
 
+/* Morceau qui commence (now-playing.tsx) : il glisse depuis la gauche, puis repart. */
+.now-playing {
+  position: fixed;
+  z-index: 60;
+  bottom: 0.75rem;
+  left: calc(var(--curtain-w) * 0.5 + 0.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: calc(100vw - var(--curtain-w) - 1rem);
+  padding: 0.45rem 1rem 0.45rem 0.8rem;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: linear-gradient(#3a1d0e, #1f0e06);
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.5);
+  color: #f3e3bd;
+  pointer-events: none;
+  animation: now-playing-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.now-playing--out {
+  animation: now-playing-out 0.5s ease-in both;
+}
+
+.now-playing__icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--gold);
+}
+
+.now-playing__title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+@keyframes now-playing-in {
+  from {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+}
+
+@keyframes now-playing-out {
+  to {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .now-playing,
+  .now-playing--out {
+    animation-name: none;
+  }
+}
+
 .sound__volume {
   --track: 6px;
   width: 0;

@@ -46,4 +46,15 @@ describe('répliques du jugement', () => {
     expect(isVoice('intro')).toBe(false);
     expect(isVoice('se_032')).toBe(false);
   });
+
+  it('salle de musique : le morceau choisi pour un rôle est retenu, et s’oublie', () => {
+    localStorage.clear();
+    const m = new Music();
+    expect(m.choice('menu')).toBeNull();
+    m.setChoice('menu', 'bgm_001');
+    expect(m.choice('menu')).toBe('bgm_001');
+    expect(new Music().choice('menu')).toBe('bgm_001');
+    m.setChoice('menu', null);
+    expect(new Music().choice('menu')).toBeNull();
+  });
 });
