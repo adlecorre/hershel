@@ -232,43 +232,75 @@ export function Scene({
           </a>
           <div class="programme">
             <div class="programme__card">
+              <p class="programme__kicker">Programme</p>
               <h2>Crédits</h2>
-              <dl class="credits">
-                <dt>Le jeu</dt>
-                <dd>
-                  <cite>Professeur Layton et l’Étrange Village</cite> © Level-5 : énigmes, images,
-                  sons et musique (composée par Tomohito Nishiura). Logos des trois jeux © Level-5.
-                </dd>
-                <dt>Polices</dt>
-                <dd>
-                  <ul>
-                    <li>
-                      « Professor Layton », titres : innards333, d’après « Prof. Layton » d’ocheung,{' '}
-                      <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> (
-                      <a href={licenseUrl}>licence</a>, <a href={readmeUrl}>notice</a>).
-                    </li>
-                    <li>
-                      <a href="https://github.com/SorkinType/Limelight">Limelight</a>, logo : Eben
-                      Sorkin (Sorkin Type), <a href="https://openfontlicense.org/">SIL OFL 1.1</a>.
-                    </li>
-                    <li>
-                      <a href="https://github.com/huertatipografica/Alegreya">Alegreya</a>, texte :
-                      Juan Pablo del Peral (Huerta Tipográfica),{' '}
-                      <a href="https://openfontlicense.org/">SIL OFL 1.1</a>.
-                    </li>
-                  </ul>
-                </dd>
-                <dt>Icônes</dt>
-                <dd>
-                  <a href="https://fontawesome.com/">Font Awesome Free</a>, CC BY 4.0 ; les boutons
-                  viennent du jeu.
-                </dd>
-                <dt>Hershel</dt>
-                <dd>
-                  Projet personnel et éducatif, sans but commercial.{' '}
-                  <a href="https://github.com/adlecorre/hershel">Code source</a>
-                </dd>
-              </dl>
+
+              <section class="act" aria-labelledby="act-play">
+                <h3 id="act-play">La pièce</h3>
+                <p class="act__lead">
+                  <cite>Professeur Layton et l’Étrange Village</cite>
+                </p>
+                <p>Level-5 · musique de Tomohito Nishiura</p>
+                <p class="act__small">
+                  Énigmes, images, sons et musique © Level-5. Logos des trois jeux © Level-5.
+                </p>
+              </section>
+
+              <p class="act__sep" aria-hidden="true">
+                ✦
+              </p>
+
+              <section class="act" aria-labelledby="act-staging">
+                <h3 id="act-staging">La mise en scène</h3>
+                <p class="act__lead">Hershel, par Adrien Le Corre</p>
+                <p>
+                  <a href="https://github.com/adlecorre/hershel">Code source</a> (licence MIT) ·
+                  version {__APP_VERSION__}
+                </p>
+              </section>
+
+              <p class="act__sep" aria-hidden="true">
+                ✦
+              </p>
+
+              <section class="act" aria-labelledby="act-backstage">
+                <h3 id="act-backstage">En coulisses</h3>
+                <dl class="credits">
+                  <dt>Polices</dt>
+                  <dd>
+                    <ul>
+                      <li>
+                        Professor Layton (titres) : innards333, d’après « Prof. Layton » d’ocheung,{' '}
+                        <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> (
+                        <a href={licenseUrl}>licence</a>, <a href={readmeUrl}>notice</a>)
+                      </li>
+                      <li>
+                        <a href="https://github.com/SorkinType/Limelight">Limelight</a> (logo) :
+                        Eben Sorkin ·{' '}
+                        <a href="https://github.com/huertatipografica/Alegreya">Alegreya</a> (texte)
+                        : Juan Pablo del Peral ·{' '}
+                        <a href="https://openfontlicense.org/">SIL OFL 1.1</a>
+                      </li>
+                    </ul>
+                  </dd>
+                  <dt>Icônes</dt>
+                  <dd>
+                    <a href="https://fontawesome.com/">Font Awesome Free</a> (CC BY 4.0) ; les
+                    boutons viennent du jeu
+                  </dd>
+                  <dt>Croquis</dt>
+                  <dd>dessinés pour Hershel</dd>
+                </dl>
+              </section>
+
+              <p class="act__sep" aria-hidden="true">
+                ✦
+              </p>
+
+              <p class="programme__notice">
+                Site de fan, non officiel, sans but commercial, sans lien avec Level-5. Les marques
+                citées appartiennent à leurs propriétaires.
+              </p>
             </div>
           </div>
         </section>

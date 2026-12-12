@@ -694,6 +694,9 @@ a.game-card::after {
 /* --- Crédits : programme de théâtre ---------------------------------------------------- */
 .set--credits {
   justify-content: flex-start;
+  /* Écran bas ou téléphone : le programme défile dans son plan (rien ne déborde à côté). */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .world--instant {
@@ -701,13 +704,14 @@ a.game-card::after {
 }
 
 .programme {
-  width: min(88vw, 660px);
-  margin-top: clamp(1rem, 5vh, 3rem);
+  width: min(88vw, 760px);
+  margin-top: clamp(0.5rem, 2vh, 2rem);
+  margin-bottom: 1rem;
 }
 
 /* Une carte crème, un bord fin doublé d'un filet intérieur, comme un programme imprimé. */
 .programme__card {
-  padding: clamp(1.4rem, 3.5vw, 2.2rem) clamp(1.2rem, 4vw, 2.6rem) clamp(1.2rem, 3vw, 1.8rem);
+  padding: clamp(1.1rem, 2.5vw, 1.6rem) clamp(1.1rem, 3.5vw, 2.4rem) clamp(1rem, 2.2vw, 1.4rem);
   border: 1px solid #b89a62;
   outline: 1px solid #b89a62;
   outline-offset: -7px;
@@ -718,11 +722,113 @@ a.game-card::after {
 
 .programme__card h2 {
   margin: 0;
-  padding-bottom: 0.8rem;
-  border-bottom: 1px solid #c8ad78;
   font: 400 clamp(1.8rem, 4vw, 2.4rem) / 1.1 var(--font-title);
   text-align: center;
   color: var(--accent);
+}
+
+/* « ── Programme ── » au-dessus du titre, en petites capitales entre deux filets. */
+.programme__kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 0.3rem;
+  font-size: 0.8rem;
+  font-variant: small-caps;
+  letter-spacing: 0.16em;
+  color: #8a6420;
+}
+
+.programme__kicker::before,
+.programme__kicker::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #c8ad78;
+}
+
+/* Un acte : titre en capitales espacées, puis son texte, centré. */
+.act {
+  margin-top: 0.8rem;
+  text-align: center;
+  font-size: clamp(0.95rem, 1.5vw, 1.05rem);
+  line-height: 1.45;
+}
+
+.act h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #8a6420;
+}
+
+.act p {
+  margin: 0;
+}
+
+.act__lead {
+  font-size: 1.15em;
+}
+
+.act .act__small {
+  margin-top: 0.2rem;
+  font-size: 0.85em;
+  color: var(--ink-soft);
+}
+
+.act a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgb(138 47 31 / 0.3);
+}
+
+.act a:hover,
+.act a:focus-visible {
+  border-bottom-color: currentColor;
+}
+
+/* ✦ entre deux filets, entre les actes. */
+.act__sep {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 60%;
+  margin: 0.7rem auto 0;
+  font-size: 0.75rem;
+  color: #b89a62;
+}
+
+.act__sep::before,
+.act__sep::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #d8c391;
+}
+
+/* En coulisses : rubrique à gauche, contenu à droite (grille .credits), plus serré. */
+.act .credits {
+  gap: 0.45rem 1.4rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.92em;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.act .credits dt:not(:first-child),
+.act .credits dt:not(:first-child) + dd {
+  padding-top: 0.45rem;
+}
+
+.programme__notice {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  font-style: italic;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--ink-soft);
 }
 
 /* Crédits en programme de théâtre : rubrique à gauche, contenu à droite. */
@@ -784,6 +890,10 @@ a.game-card::after {
 
   .credits dd + dt {
     margin-top: 0.8rem;
+  }
+
+  .act .credits dd + dt {
+    margin-top: 0.45rem;
   }
 
   /* Une colonne : le filet au-dessus de la rubrique seulement. */
