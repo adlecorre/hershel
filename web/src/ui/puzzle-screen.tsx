@@ -512,7 +512,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
                         anim: retryEnabled ? 'retry' : 'retry_gray',
                         label: 'Recommencer l’énigme',
                       })}
-                  sound="back"
+                  sound="retry"
                   disabled={!retryEnabled}
                   onClick={undo}
                 />

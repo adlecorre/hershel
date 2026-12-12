@@ -78,8 +78,8 @@ par `qBaseObject::SetRetryButtonEnable`). Son image dépend de la mécanique :
   recommence l'énigme et garde l'image « Réessayer » du jeu (`nazo_command`, `retry` ;
   grisé : `retry_gray`), libellé « Recommencer l'énigme ».
 
-Son son n'est pas encore repéré : le portage lui donne SE_009, le son de Retour
-(**hypothèse**).
+Son son : SE_010, celui du bouton « Réessayer » du jeu, dont il occupe la place (octet
+son de ce bouton). Avant le 12/12/2026, le portage lui donnait SE_009 (Retour).
 
 Geste refusé (pièce ou allumette de trop, dame de trop, radeau vide, trait impossible,
 transvasement impossible) : le jeu ne joue aucun son dédié repéré (le SE_003 de
