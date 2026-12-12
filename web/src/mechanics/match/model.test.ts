@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { realGame, realPuzzle } from '../../test/real-data.ts';
-import { angleGap, checkMatch, movedCount, parseMatch, snap, solveMatch } from './model.ts';
+import {
+  angleGap,
+  checkMatch,
+  movedCount,
+  nearestMatch,
+  parseMatch,
+  snap,
+  solveMatch,
+} from './model.ts';
 
 describe('angleGap', () => {
   it('sans tenir compte du sens de l’allumette', () => {
@@ -64,5 +72,21 @@ describe.skipIf(!realGame)('Match sur de vraies énigmes', () => {
         expect(snap(def, def.start, 0, near)).toEqual(near);
       }
     }
+  });
+});
+
+describe('nearestMatch', () => {
+  // Une allumette horizontale en (100, 100), une verticale en (160, 100).
+  const poses = [
+    { x: 100, y: 100, angle: 0 },
+    { x: 160, y: 100, angle: 90 },
+  ];
+  it('prend l’allumette dont le tracé est le plus proche, pas le centre', () => {
+    // (150, 60) : à 40 px du segment horizontal (bout en 150), à 10 px du vertical.
+    expect(nearestMatch(poses, { x: 150, y: 60 }, 56)).toBe(1);
+    expect(nearestMatch(poses, { x: 90, y: 115 }, 56)).toBe(0);
+  });
+  it('rien à prendre : -1', () => {
+    expect(nearestMatch([], { x: 0, y: 0 }, 56)).toBe(-1);
   });
 });

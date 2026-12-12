@@ -152,3 +152,28 @@ export function solveMatch(def: MatchDef): Pose[] {
   });
   return poses;
 }
+
+/**
+ * Allumette la plus proche d'un point (distance au segment de demi-longueur `half`
+ * centré sur la pose). Sert au doigt, où les zones de prise élargies se chevauchent.
+ */
+export function nearestMatch(
+  poses: readonly Pose[],
+  p: { x: number; y: number },
+  half: number,
+): number {
+  let best = -1;
+  let bestD = Infinity;
+  poses.forEach((pose, i) => {
+    const a = (pose.angle * Math.PI) / 180;
+    const dx = p.x - pose.x;
+    const dy = p.y - pose.y;
+    const along = Math.max(-half, Math.min(half, dx * Math.cos(a) + dy * Math.sin(a)));
+    const d = Math.hypot(dx - along * Math.cos(a), dy - along * Math.sin(a));
+    if (d < bestD) {
+      best = i;
+      bestD = d;
+    }
+  });
+  return best;
+}

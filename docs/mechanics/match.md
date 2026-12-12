@@ -33,6 +33,12 @@ reçoit une allumette **distincte** dans sa tolérance (recherche de couplage).
   flèches rouges du jeu sont remplacés par une icône Font Awesome au centre de
   l'allumette tenue, flèches en croix (`arrows-up-down-left-right`) pour déplacer,
   flèches en cercle (`arrows-rotate`) pour tourner.
+- **Au doigt** (2026-12-12, testé sur téléphone et tablette) : sur un téléphone de 390 px,
+  une allumette fait 52 × 13 px à l'écran, trop fin pour un doigt (≈ 45 px). Sur écran
+  tactile (`pointer: coarse`), la zone de prise passe à 144 × 64 px de scène et, comme
+  les zones voisines se chevauchent, c'est l'allumette dont le tracé est le plus proche
+  du doigt qui est prise (`nearestMatch`). Centre = déplacer, bout = tourner, comme à
+  la souris (l'utilisateur ne veut pas de rotation en plusieurs temps).
 - **Rotation par pas de 15°** (poignées, molette, touche R / Maj+R ; plus de boutons « Tourner » depuis le 11/12/2026) : tous les
   angles attendus sont des multiples de 15°.
 - **Pas d'aimant vers la solution** (2026-12-10, demande de l'utilisateur) : la première

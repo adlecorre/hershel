@@ -10,6 +10,7 @@ import {
   ROTATE_STEP,
   checkMatch,
   movedCount,
+  nearestMatch,
   parseMatch,
   samePose,
   snap,
@@ -24,6 +25,12 @@ const DIGITS = 'ani/matchnum.png';
 const FRAME = 160;
 /** Zone de prise autour d'une allumette (longueur, épaisseur), en px de scène. */
 const HIT = { length: 112, width: 28 };
+/**
+ * Au doigt (écran tactile) : zone élargie, l'allumette ne fait que 13 px d'épaisseur sur
+ * un téléphone de 390 px (64 px de scène ≈ 30 px à l'écran). Les zones voisines se
+ * chevauchent : on prend alors l'allumette la plus proche du doigt (`nearest`).
+ */
+const HIT_TOUCH = { length: 144, width: 64 };
 /**
  * Comme dans le jeu : prise au centre = déplacer, prise à une extrémité = tourner.
  * Part de la demi-longueur au-delà de laquelle on tient une extrémité.
@@ -59,6 +66,8 @@ function sprite(sheet: AssetRef | undefined, frame: Rect | undefined) {
 
 interface ViewProps {
   def: MatchDef;
+  /** Écran tactile : zones de prise élargies. */
+  coarse: boolean;
   poses: Pose[];
   selected: number | null;
   handle: Handle | null;
@@ -73,7 +82,8 @@ interface ViewProps {
 }
 
 function MatchView(props: ViewProps) {
-  const { def, poses, selected, match, sheet, digit, handle } = props;
+  const { def, poses, selected, match, sheet, digit, handle, coarse } = props;
+  const hit = coarse ? HIT_TOUCH : HIT;
   const held = handle ? poses[handle.match] : undefined;
   return (
     <>
@@ -123,10 +133,10 @@ function MatchView(props: ViewProps) {
               tabindex={0}
               aria-label={`Allumette ${i + 1}${moved ? ', déplacée' : ''}, ${p.angle}°`}
               aria-pressed={selected === i}
-              x={-HIT.length / 2}
-              y={-HIT.width / 2}
-              width={HIT.length}
-              height={HIT.width}
+              x={-hit.length / 2}
+              y={-hit.width / 2}
+              width={hit.length}
+              height={hit.width}
               transform={`translate(${p.x} ${p.y}) rotate(${p.angle})`}
               onPointerDown={(e) => {
                 const svg = e.currentTarget.ownerSVGElement;
@@ -181,6 +191,7 @@ export const mechanic: Mechanic = {
     const digits = ctx.sprite(DIGITS);
     const digitSheet = ctx.asset(DIGITS);
 
+    const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
     let poses: Pose[] = def.start.map((p) => ({ ...p }));
     let selected: number | null = null;
     let drag: Drag | null = null;
@@ -229,13 +240,17 @@ export const mechanic: Mechanic = {
       render(
         <MatchView
           def={def}
+          coarse={coarse}
           poses={poses}
           selected={selected}
           handle={handle}
           match={match}
           sheet={sheet}
           digit={digitSheet && digitFrame ? { sheet: digitSheet, frame: digitFrame } : null}
-          onDown={(i, e, svg) => {
+          onDown={(touched, e, svg) => {
+            const p = toStage(e, svg);
+            // Au doigt, les zones se chevauchent : l'allumette la plus proche l'emporte.
+            const i = e.pointerType === 'mouse' ? touched : nearestMatch(poses, p, HIT.length / 2);
             selected = i;
             if (!mayTouch(i)) {
               drag = null;
@@ -243,7 +258,6 @@ export const mechanic: Mechanic = {
             }
             message = '';
             beforeDrag = poses;
-            const p = toStage(e, svg);
             const pose = poses[i];
             if (pose) {
               // Position le long de l'allumette : au centre on déplace, au bout on tourne.
