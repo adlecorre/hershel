@@ -8,7 +8,7 @@ export const NOW_PLAYING_MS = 4000;
 const OUT_MS = 500;
 
 /**
- * Titre du morceau qui commence, dans l'angle bas gauche (demandé le 13/12/2026) : il
+ * Titre du morceau qui commence, dans l'angle haut gauche (demandé le 13/12/2026) : il
  * glisse, reste quelques secondes, puis repart. Rien en muet : on n'entend rien.
  */
 export function NowPlaying() {

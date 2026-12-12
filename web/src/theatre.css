@@ -829,22 +829,23 @@ a.game-card::after {
     0 3px 8px rgb(0 0 0 / 0.5);
 }
 
-/* Morceau qui commence (now-playing.tsx) : il glisse depuis la gauche, puis repart. */
+/*
+ * Morceau qui commence (now-playing.tsx), en haut à gauche, sans cadre (demandé le
+ * 13/12/2026) : la police du jeu, crème, une ombre nette pour se lire sur le lambrequin.
+ */
 .now-playing {
   position: fixed;
   z-index: 60;
-  bottom: 0.75rem;
-  left: calc(var(--curtain-w) * 0.5 + 0.5rem);
+  top: 0.35rem;
+  left: calc(var(--curtain-w) * 0.5 + 0.75rem);
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  max-width: calc(100vw - var(--curtain-w) - 1rem);
-  padding: 0.45rem 1rem 0.45rem 0.8rem;
-  border: 2px solid var(--gold);
-  border-radius: 999px;
-  background: linear-gradient(#3a1d0e, #1f0e06);
-  box-shadow: 0 3px 8px rgb(0 0 0 / 0.5);
-  color: #f3e3bd;
+  gap: 0.55rem;
+  max-width: calc(100vw - var(--curtain-w) - 5rem);
+  color: #f6e9c8;
+  text-shadow:
+    0 2px 0 #2a1308,
+    0 0 3px #2a1308;
   pointer-events: none;
   animation: now-playing-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -855,17 +856,18 @@ a.game-card::after {
 
 .now-playing__icon {
   flex: none;
-  width: 1rem;
-  height: 1rem;
-  color: var(--gold);
+  width: 1.1rem;
+  height: 1.1rem;
+  filter: drop-shadow(0 2px 0 #2a1308);
 }
 
 .now-playing__title {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
+  padding-top: 0.15em;
+  font: 400 clamp(1.15rem, 2.2vw, 1.5rem) / 1.6 var(--font-title, Georgia, serif);
+  letter-spacing: 0.03em;
 }
 
 @keyframes now-playing-in {

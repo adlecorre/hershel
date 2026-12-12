@@ -32,7 +32,7 @@ Le jeu a une salle de musique en bonus : 19 morceaux, titres traduits dans
 Recoupé avec l'écoute : 1 « Thème de Layton » = BGM_009 (menu), 5 « Énigmes » = BGM_003.
 
 Le pipeline ne garde que les titres (`musicTitles` de chaque langue, par fichier
-`bgm_0xx`) : chaque morceau qui commence s'annonce 4 s dans l'angle bas gauche
+`bgm_0xx`) : chaque morceau qui commence s'annonce 4 s dans l'angle haut gauche
 (`ui/now-playing.tsx`), sauf en muet. Un choix de la musique des menus parmi les 19
 (page Paramètres) a été fait puis retiré le 13/12/2026, à reprendre plus tard : il
 encodait les 19 morceaux (26 Mo d'Opus, chargés à l'écoute seulement).
