@@ -1,3 +1,4 @@
+import pkg from '../package.json' with { type: 'json' };
 import { curtainsUp, expect, passIntro, test } from './fixtures.ts';
 
 // Nécessite les données réelles (pipeline/build.py).
@@ -47,6 +48,11 @@ test('accueil : panneau de progression du jeu, et Continuer rouvre la dernière 
   const next = page.getByRole('link', { name: /Continuer/ });
   await expect(next).toBeVisible();
   await expect(next).not.toHaveAttribute('href', /\/16$/);
+});
+
+test('accueil : la version du site, discrète, en bas', async ({ page }) => {
+  await page.goto('/#/');
+  await expect(page.locator('.home__version')).toHaveText(`v${pkg.version}`);
 });
 
 test('bouton du son : le choix est retenu après rechargement', async ({ page }) => {

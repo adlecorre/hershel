@@ -161,6 +161,7 @@ export function Scene({
               </PuppetButton>
             </nav>
           </div>
+          <p class="home__version">v{__APP_VERSION__}</p>
         </section>
 
         <section {...set('games')} aria-label="Choix du jeu">
