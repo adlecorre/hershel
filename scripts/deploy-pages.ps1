@@ -19,6 +19,16 @@ if (-not (Test-Path "$root\generated\curious-village\puzzles.json")) {
   throw 'Données absentes : lancer d''abord « python pipeline/build.py ».'
 }
 
+# Le build prend tous les croquis du dossier, commités ou non : un fichier gardé en local
+# (droits d'un tiers, essai) partirait sur le site. On refuse de publier dans ce cas.
+$sketches = "web/src/assets/croquis"
+$tracked = @(git -C $root ls-files -- $sketches | ForEach-Object { Split-Path -Leaf $_ })
+$local = @(Get-ChildItem "$root\$sketches" -File | Where-Object { $tracked -notcontains $_.Name })
+if ($local.Count -gt 0) {
+  throw ("Croquis non commités dans $sketches (ils seraient publiés) : " +
+    (($local | ForEach-Object { $_.Name }) -join ', ') + '. Les déplacer hors du dossier avant de publier.')
+}
+
 Push-Location "$root\web"
 try {
   npm run build
