@@ -209,3 +209,28 @@ test('Annuler : grisé tant qu’il n’y a rien à annuler, comme dans le jeu',
   await undo.click();
   await expect(undo).toBeDisabled();
 });
+
+test('tablette : plateau en pleine largeur en portrait, énoncé plus étroit en paysage', async ({
+  page,
+}) => {
+  // iPad Pro en portrait (1024 × 1366) : énoncé au-dessus, plateau sur toute la largeur.
+  await page.setViewportSize({ width: 1024, height: 1366 });
+  await page.goto('/#/puzzle/6');
+  const stage = page.locator('.stage');
+  await expect(stage).toBeVisible();
+  const text = page.locator('.puzzle__text');
+  let s = await stage.boundingBox();
+  let t = await text.boundingBox();
+  if (!s || !t) throw new Error('plateau ou énoncé introuvable');
+  expect(s.width).toBeGreaterThan(950);
+  expect(t.y + t.height).toBeLessThanOrEqual(s.y);
+
+  // iPad mini en paysage (1024 × 768) : trois colonnes, l'énoncé cède de la place.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect.poll(async () => (await stage.boundingBox())?.width ?? 0).toBeGreaterThan(600);
+  s = await stage.boundingBox();
+  t = await text.boundingBox();
+  if (!s || !t) throw new Error('plateau ou énoncé introuvable');
+  expect(t.x + t.width).toBeLessThanOrEqual(s.x);
+  expect(t.width).toBeGreaterThanOrEqual(249);
+});

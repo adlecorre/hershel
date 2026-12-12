@@ -315,7 +315,7 @@
   padding-top: calc(24vh + min(50vw, 600px) * 0.12 + 1.5rem);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (orientation: landscape) {
   .puzzle--end:not(.puzzle--no-board) > .puzzle__layout {
     --end-board-w: min(860px, calc((100dvh - 9rem - var(--end-word-top) * 0.26) * 768 / 568));
     grid-template-columns: minmax(0, var(--end-board-w)) minmax(260px, 380px);
@@ -330,7 +330,7 @@
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .end-scene,
   .puzzle--end {
     --end-word-top: min(60cqw, 340px);

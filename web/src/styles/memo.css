@@ -43,12 +43,12 @@
 
 /* Notes ouvertes sur ordinateur : le plateau cède la hauteur de la barre, l'écran tient
    toujours sans défiler. Les traits suivent (coordonnées relatives au plateau). */
-@media (min-width: 900px) {
+@media (min-width: 900px) and (orientation: landscape) {
   .puzzle--memo {
     --board-w: min(
       1100px,
       calc((100dvh - 7.5rem - var(--memo-bar-h) - 0.6rem) * 768 / 568),
-      calc(100vw - var(--cmd-w) - 380px - 4rem)
+      calc(100vw - var(--cmd-w) - var(--text-w) - 4rem)
     );
   }
 }
@@ -172,7 +172,7 @@
 }
 
 /* Petit écran : une bulle un peu moins large, qui tient à gauche du 3e bouton. */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .memo-palette {
     --bubble-w: calc(var(--memo-btn) * 5);
   }
