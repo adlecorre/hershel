@@ -1091,7 +1091,8 @@ textarea {
   height: 100%;
 }
 
-.free-button__choice:hover .free-button__halo {
+/* Le survol n'atténue pas le choix fait : :hover l'emportait sur --selected (spécificité). */
+.free-button__choice:not(.free-button__choice--selected):hover .free-button__halo {
   opacity: 0.45;
 }
 
