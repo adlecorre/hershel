@@ -227,9 +227,11 @@ export const mechanic: Mechanic = {
         if (next.where[i] === 'raft') {
           const taken = new Set(seats.values());
           seats = new Map(seats).set(i, taken.has(0) ? 1 : 0);
+          ctx.play('river.board');
         } else {
           seats = new Map(seats);
           seats.delete(i);
+          ctx.play('river.unboard');
         }
         state = next;
         message = '';
@@ -251,6 +253,7 @@ export const mechanic: Mechanic = {
       state = cross(def, state);
       phase = 'crossing';
       message = '';
+      ctx.play('river.sail');
       draw();
       later(arrive, reduced ? 0 : CROSS_MS);
     };
@@ -260,6 +263,7 @@ export const mechanic: Mechanic = {
       if (eaten.length > 0) {
         phase = 'eaten';
         message = 'Oh, non… Il faut recommencer depuis le début.';
+        ctx.play('river.fail');
         ticker = setInterval(() => {
           tick += 1;
           draw();

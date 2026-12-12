@@ -135,6 +135,7 @@ export const mechanic: Mechanic = {
       if (next === placement) return;
       past.push(placement);
       placement = next;
+      ctx.play('tile.drop');
     };
 
     const toStage = (e: PointerEvent) => {
@@ -191,6 +192,7 @@ export const mechanic: Mechanic = {
             const p = toStage(e);
             const corner = cornerOf(tile) ?? { x: 0, y: 0 };
             drag = { tile, dx: p.x - corner.x, dy: p.y - corner.y, ...corner, moved: false };
+            ctx.play('tile.pick');
           }}
           onTileMove={(e) => {
             if (!drag) return;

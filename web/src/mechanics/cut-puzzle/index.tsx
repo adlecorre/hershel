@@ -200,6 +200,7 @@ export const mechanic: Mechanic = {
       const line = { a, b };
       if (canDraw(def, state.lines, line)) {
         update({ lines: [...state.lines, line], start: null, cursor: null, message: '' });
+        ctx.play('line.add');
       } else {
         ctx.refuse();
         const max = def.maxLines;

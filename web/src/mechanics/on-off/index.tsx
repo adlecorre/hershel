@@ -70,6 +70,10 @@ export const mechanic: Mechanic = {
           asset={ctx.asset}
           onToggle={(index) => {
             state = toggle(state, index);
+            // qOnOffObject : SE_206 en allumant, SE_205 en éteignant ; l'énigme 26 a ses
+            // propres sons (SE_226, SE_225).
+            const alt = ctx.puzzle.id === 26 ? '.alt' : '';
+            ctx.play(`switch${alt}.${state.has(index) ? 'on' : 'off'}`);
             draw();
           }}
         />,

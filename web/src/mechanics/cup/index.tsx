@@ -250,12 +250,14 @@ export const mechanic: Mechanic = {
             if (lifted === null || lifted === i) {
               // Toucher soulève ; retoucher le même repose.
               lifted = lifted === i ? null : i;
+              if (lifted !== null) ctx.play('cup.lift');
             } else {
               const next = pour(def, levels, { from: lifted, to: i });
               if (next !== levels) {
                 const from = lifted;
                 history = [...history, levels];
                 let wait = 0;
+                ctx.play('cup.pour');
                 if (!reducedMotion()) {
                   // Aller avec les anciens niveaux, versement, retour.
                   shown = levels;
@@ -263,10 +265,12 @@ export const mechanic: Mechanic = {
                   later(POUR.goMs, () => {
                     shown = null;
                     if (pouring) pouring = { ...pouring, phase: 'pour' };
+                    ctx.play('cup.flow');
                     draw();
                   });
                   later(POUR.goMs + POUR.pourMs, () => {
                     if (pouring) pouring = { ...pouring, phase: 'back' };
+                    ctx.play('cup.back');
                     draw();
                   });
                   later(POUR.goMs + POUR.pourMs + POUR.backMs, () => {

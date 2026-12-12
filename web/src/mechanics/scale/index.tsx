@@ -292,6 +292,7 @@ export const mechanic: Mechanic = {
       state = move(state, weight, to);
       selected = null;
       message = '';
+      ctx.play('scale.drop');
     };
 
     const draw = () => {
@@ -310,6 +311,7 @@ export const mechanic: Mechanic = {
             const p = toStage(e);
             const at = layout(def, state)[i] ?? { x: 0, y: 0 };
             drag = { weight: i, x: at.x, y: at.y, dx: p.x - at.x, dy: p.y - at.y, moved: false };
+            ctx.play('scale.pick');
           }}
           onWeightMove={(e) => {
             if (!drag) return;

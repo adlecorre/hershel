@@ -98,52 +98,29 @@ l'écran (**hypothèse**, choix du portage).
 | `oScaleObject` (balance) | SE_156 à SE_159 |
 | `oRiverCrosser*` (rivière) | SE_170 à SE_173 |
 | `oSlidePieceObject` (taquin) | boucle SE_180 pendant le glissement ; SE_181, SE_187 |
-| `oGridManagerObject` (tracé) | SE_190 (boucle), SE_200, SE_201, SE_227 |
-| `oTileObject` (tuiles) | SE_210 (pose), SE_211, rotation SE_177 |
-| `oConnectGridObject` | SE_162 |
-| `qDrawInput2Object` (saisie) | SE_011 |
-| `QuestionEndObject::Do` | SE_031 ; boucle SE_019 (`DoShowStatus`) |
 
-Quelle variante joue à quel moment (prise ou pose) n'est pas établi pour chaque objet :
-**hypothèse** à confirmer à l'écoute.
+Branchés le 12/12/2026 (rôles de `game.sounds`, `adapter.SOUNDS`). Le numéro vient de
+l'appel `PlaySound(n)` ; le **rôle** (prendre, poser…) est déduit des appels voisins dans
+la fonction : **hypothèses**, à valider à l'écoute.
 
-### Ouverture de l'énigme (`QuestionIntroObject`)
-- Le constructeur charge une voix : `SoundObject::LoadSP(1)` (nom `SP_%03d`, donc `SP_001`,
-  1,8 s), rangée dans le champ `+0x5c` de `SoundObject`.
-- `DoFadeInTitle` sort du noir (`SetBrightness(-16)` puis remontée) et appelle
-  `PlaySound(0)`. **0 n'est pas SE_000** (absent de `se.acb`) : `PlaySound` a une branche
-  pour 0, qui rejoue la voix chargée (champ `+0x5c`). L'écran joue donc `SP_001`
-  (rôle `intro` du site).
-- Énoncé (`qBaseObject::DoProblemIntro` → `DoWaitTouch`) : 2 caractères de plus par image
-  (`DrawTextSub(n, n + 2)`) ; le son d'écriture est `PlayTextSound`, qui joue le numéro
-  rangé dans `SoundObject+0x68` : 41, constante du constructeur, donc `SE_041` (80 ms,
-  rôle `type`). Le site le rejoue au plus toutes les 80 ms pendant l'écriture
-  (**hypothèse** : le rythme exact de `FontObject::StringQuestion` n'est pas lu).
-- Toucher : `DoWaitTouch(…, b)` joue `PlaySound(b ? 3 : 13)` ; `DoProblemIntro` passe
-  `b = 0` au premier appel, donc `SE_013` (0,83 s, rôle `touch`).
-- « TOUCHEZ! » : caché 30 images, puis opacité `20 + min(0, 15·sin t)` sur 20
-  (`t` += 0,05 par image) : pleine la moitié du temps, jamais sous le quart.
-- `DoShowStatus` : boucle `SE_019` pendant que la valeur défile (après un échec, la valeur
-  baisse). Le site affiche la valeur initiale, sans défilement.
-- `Do` finit par `FadeOutOnly`, puis `PlaySeq(3)`. **Hypothèse** : le départ de la
-  musique des énigmes (BGM_003) ; le site la baisse pendant l'écran et la rend au clic.
-
-### Voix du jugement (`QuestionEndObject`)
-- `LoadStartSPSound` (pendant la délibération) : `SP_%03d` avec le numéro pris dans
-  `[3, 4, 5, 6, 7, 8]`, à l'indice `rand() % 3 + (perso == 1 ? 3 : 0)`.
-- `LoadEndSPSound` (verdict) : même calcul dans `[9..14]` si l'octet d'état `+6` est non
-  nul, sinon dans `[15..20]`.
-- Identifié à l'écoute par l'utilisateur (09/12/2026), ce qui confirme les deux hypothèses
-  (`perso == 1` = Luke ; l'octet `+6` = réponse juste) :
-
-| Moment | Layton | Luke |
+| Rôle | Son | Indice dans le code du jeu |
 |---|---|---|
-| délibération | SP_003 à SP_005 | SP_006 à SP_008 |
-| verdict juste | SP_009 à SP_011 | SP_012 à SP_014 |
-| verdict faux | SP_015 à SP_017 | SP_018 à SP_020 |
+| `match.pick` / `match.drop` | SE_152 / SE_150 | après `TouchingMiddle/Left/Right` / quand le stylet est relevé |
+| `coin.pick` / `coin.drop` | SE_153 / SE_151 | pièce touchée (`InArea`), puis l'autre son |
+| `drag.pick` / `drag.drop` | SE_175 / SE_176 | glisser-déposer ; dames : retirée (`ClearBoardPosition`) / posée (`RepositionQueen`) |
+| `cup.lift` | SE_165 | après `CanFloat` |
+| `cup.pour` / `cup.flow` / `cup.back` | SE_003 / SE_166 / SE_167 | après `CanPour` / pendant le versement / retour du verre |
+| `scale.pick` / `scale.drop` | SE_156 / SE_157 | poids touché / `RePositionWeight` |
+| `river.board` / `river.unboard` | SE_170 / SE_171 | les deux branches de `oRiverCrosserObject::Process` (lequel est « monter » : hypothèse) |
+| `river.sail` / `river.fail` | SE_173 / SE_172 | `oRiverCrossObject::DrawAll` (radeau qui traverse) / après `KillChickens` |
+| `slide.move` | SE_180 | boucle du glissement ; ici une fois par glissement (au plus une fois par 0,7 s) |
+| `tile.pick` / `tile.drop` | SE_210 / SE_211 | `qTileObject::DrawAll` (tuile touchée) / `oTileObject::Process` |
+| `line.add` | SE_200 | Cut Puzzle : `oGridManagerObject::Process` après `AddLine` |
+| `connect.link` | SE_162 | `oConnectGridObject::CheckLetter` : ici, quand un chemin est achevé |
+| `switch.on` / `switch.off` | SE_206 / SE_205 | `qOnOffObject::Do` : selon l'état de l'élément ; énigme d'identifiant 26 : SE_226 / SE_225 (`switch.alt.*`). Le portage prend « basculé depuis le départ » pour « allumé » |
 
-### Langue des voix
-Une seule banque de voix dans l'APK : `data-EU/sound/sp.acb` (nom interne `sp_eu`), en
-anglais, chargée par `NNS_SndLoadFile` via `/sound/sp.acb` pour toutes les langues
-européennes. Les dossiers `data-fr`, `data-de`… n'ont pas de son, et les vidéos
-(`data-EU/video`) n'ont qu'une piste audio, étiquetée `eng`. Pas de voix française ici.
+Non branchés : boucle du crayon (`PenObject`, Trace, Trace Button), sons de réussite du
+taquin (SE_181, SE_186, SE_187 dans `oSlideGridObject::Check`, selon le type de pièce et
+d'énigme), SE_215 des dames (figure finie, avant `OnCorrect`), sons de Place Target (lus
+dans un champ de l'énigme). Le test `mechanics/sounds.test.ts` vérifie que chaque rôle
+joué existe dans les données.

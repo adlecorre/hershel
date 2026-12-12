@@ -97,6 +97,7 @@ export const mechanic: Mechanic = {
               past.push(placed);
               placed = placed.filter((p) => p[0] !== c || p[1] !== r);
               message = '';
+              ctx.play('drag.pick'); // dame retirée (oQueenObject : SE_175)
             } else if (placed.length >= def.count) {
               message = `Toutes les dames sont posées : retirez-en une d'abord.`;
               ctx.refuse();
@@ -104,6 +105,7 @@ export const mechanic: Mechanic = {
               past.push(placed);
               placed = [...placed, [c, r]];
               message = '';
+              ctx.play('drag.drop'); // dame posée (SE_176)
             }
             draw();
           }}

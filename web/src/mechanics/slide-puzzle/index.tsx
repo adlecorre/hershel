@@ -17,6 +17,8 @@ import {
 
 /** Délai avant la validation automatique, le temps de voir la dernière pièce arriver. */
 const AUTO_SUBMIT_MS = 450;
+/** Durée du son de glissement SE_180 (0,71 s) : pas de nouveau son avant. */
+const SLIDE_SOUND_MS = 700;
 /** Durée d'une case : la pièce suit son chemin case par case, sans couper les coins. */
 const STEP_MS = 70;
 
@@ -188,6 +190,19 @@ export const mechanic: Mechanic = {
       };
     };
 
+    /**
+     * Glissement : le jeu joue SE_180 en boucle tant qu'une pièce bouge
+     * (oSlidePieceObject::Move*). Ici, une fois par glissement, pas plus d'une fois
+     * par durée du son.
+     */
+    let lastSlideSound = -Infinity;
+    const slideSound = () => {
+      const now = performance.now();
+      if (now - lastSlideSound < SLIDE_SOUND_MS) return;
+      lastSlideSound = now;
+      ctx.play('slide.move');
+    };
+
     /** Enregistre un déplacement terminé ; valide tout seul si le but est atteint. */
     const commit = (move: Move) => {
       history = [...history, move];
@@ -246,7 +261,10 @@ export const mechanic: Mechanic = {
             const ty = drag.from[1] + Math.round((p.y - drag.startY) / def.cell);
             const before = pos;
             slideTowards(drag.piece, tx, ty);
-            if (pos !== before) draw();
+            if (pos !== before) {
+              slideSound();
+              draw();
+            }
           }}
           onUp={() => {
             if (!drag) return;
@@ -262,6 +280,7 @@ export const mechanic: Mechanic = {
             if (!canStep(def, pos, i, dx, dy)) return;
             const before = pos;
             advance(i, dx, dy);
+            slideSound();
             const at = pos[i];
             const from = before[i];
             if (at && from) commit({ before, piece: i, trail: [from, at] });

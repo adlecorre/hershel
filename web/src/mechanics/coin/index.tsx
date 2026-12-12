@@ -180,6 +180,7 @@ export const mechanic: Mechanic = {
             const p = toStage(e);
             const at = pos[i] ?? { x: 0, y: 0 };
             drag = { coin: i, x: at.x, y: at.y, dx: p.x - at.x, dy: p.y - at.y, moved: false };
+            ctx.play('coin.pick');
           }}
           onMove={(e) => {
             if (!drag) return;
@@ -202,6 +203,7 @@ export const mechanic: Mechanic = {
             else {
               setPos(d.coin, snap(def, d.coin, d));
               selected = null;
+              ctx.play('coin.drop');
             }
             draw();
           }}
@@ -210,6 +212,7 @@ export const mechanic: Mechanic = {
             const p = toStage(e);
             setPos(selected, snap(def, selected, clamp(p.x - SIZE / 2, p.y - SIZE / 2)));
             selected = null;
+            ctx.play('coin.drop');
             draw();
           }}
           onKey={(i, e) => {

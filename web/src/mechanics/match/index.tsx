@@ -270,6 +270,7 @@ export const mechanic: Mechanic = {
                 moved: false,
               };
               handle = { match: i, mode };
+              ctx.play('match.pick');
             }
             draw();
           }}
@@ -301,6 +302,7 @@ export const mechanic: Mechanic = {
             if (!drag) return draw();
             const { match: i, moved } = drag;
             drag = null;
+            ctx.play('match.drop');
             const pose = poses[i];
             if (moved && pose) {
               setPose(i, snap(def, poses, i, pose));

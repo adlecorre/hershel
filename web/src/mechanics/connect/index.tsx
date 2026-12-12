@@ -147,10 +147,14 @@ export const mechanic: Mechanic = {
       }
     };
 
+    let lastDone = 0;
     const draw = () => {
       ctx.setRetryEnabled(paths.size > 0);
       const total = def.ends.size;
       const done = [...def.ends.keys()].filter((l) => isDone(def, l, paths.get(l))).length;
+      // Chemin achevé : son de oConnectGridObject::CheckLetter (SE_162).
+      if (done > lastDone) ctx.play('connect.link');
+      lastDone = done;
       render(
         <ConnectView
           def={def}

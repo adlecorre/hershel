@@ -163,6 +163,34 @@ SOUNDS: dict[str, str] = {
     # Balance en équilibre : oScaleObject::DoFakeBalance joue PlaySound(0x9f) pendant
     # l'hésitation du fléau.
     "balance": "SE_159",
+    # Gestes des mécaniques : PlaySound(n) des fonctions Process de chaque objet du jeu.
+    # Le rôle (prendre / poser…) est déduit des appels voisins : **hypothèses**, voir
+    # docs/audio.md (« Mécaniques »).
+    "match.pick": "SE_152",  # oMatchManagerObject : après TouchingMiddle/Left/Right
+    "match.drop": "SE_150",  # oMatchObject : quand le stylet est relevé
+    "coin.pick": "SE_153",  # oCoinManagerObject : pièce touchée (InArea)
+    "coin.drop": "SE_151",
+    "drag.pick": "SE_175",  # oDragManagerObject, oQueenObject (dame retirée)
+    "drag.drop": "SE_176",  # oDragManagerObject, oQueenObject (avant RepositionQueen)
+    "cup.lift": "SE_165",  # oCupObject : après CanFloat
+    "cup.pour": "SE_003",  # oCupObject : après CanPour, avant PourInto
+    "cup.flow": "SE_166",  # oCupObject : pendant le versement
+    "cup.back": "SE_167",  # oCupObject : retour du verre
+    "scale.pick": "SE_156",  # oScaleObject::Process : poids touché
+    "scale.drop": "SE_157",  # oScaleObject::RePositionWeight
+    "river.board": "SE_170",  # oRiverCrosserObject : monter sur le radeau
+    "river.unboard": "SE_171",  # … en descendre
+    "river.fail": "SE_172",  # qRiverCrossObject : après KillChickens
+    "river.sail": "SE_173",  # oRiverCrossObject::DrawAll : le radeau traverse
+    "slide.move": "SE_180",  # oSlidePieceObject : boucle pendant le glissement
+    "tile.pick": "SE_210",  # qTileObject::DrawAll : tuile touchée
+    "tile.drop": "SE_211",  # oTileObject::Process : tuile posée
+    "line.add": "SE_200",  # oGridManagerObject (Cut Puzzle) : trait ajouté
+    "switch.on": "SE_206",  # qOnOffObject : interrupteur qui passe à « allumé »
+    "switch.off": "SE_205",
+    "switch.alt.on": "SE_226",  # même choix, énigme d'identifiant 26
+    "switch.alt.off": "SE_225",
+    "connect.link": "SE_162",  # oConnectGridObject::CheckLetter : chemin achevé
 }
 
 # Assets d'interface par rôle (écran titre du jeu) : boutons « Débuter » et « Continuer »

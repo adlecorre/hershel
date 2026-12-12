@@ -130,6 +130,7 @@ export const mechanic: Mechanic = {
             const p = toStage(e);
             const at = pos[i] ?? { x: 0, y: 0 };
             drag = { piece: i, dx: p.x - at.x, dy: p.y - at.y };
+            ctx.play('drag.pick');
             draw();
           }}
           onMove={(e) => {
@@ -139,6 +140,7 @@ export const mechanic: Mechanic = {
             draw();
           }}
           onUp={() => {
+            if (drag) ctx.play('drag.drop');
             drag = null;
             draw();
           }}
