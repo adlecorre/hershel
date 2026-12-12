@@ -21,3 +21,10 @@ Décidé avec l'utilisateur le 11/12/2026 (« Ok table correction »).
 ## Ajouter une correction
 Une coquille trouvée en jouant : l'ajouter à `WORDS` (mot entier, sans ambiguïté) ou
 écrire une règle ciblée, puis relancer les tests du pipeline.
+
+## Indices factices (toutes langues)
+Les indices 2 et 3 de neuf énigmes bonus (152, 153, 155, 156, 158 à 162)
+contiennent dans l'APK un texte de remplissage des développeurs,
+« This is a hint 157_2. », identique dans les cinq langues. Le pipeline les retire
+(`adapter.PLACEHOLDER_HINT`) : ces énigmes n'ont donc qu'un indice, comme la 163.
+Test : `test_indices_factices_retires`. Signalé par l'utilisateur le 12/12/2026.

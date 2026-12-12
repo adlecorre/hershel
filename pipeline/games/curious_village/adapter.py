@@ -583,6 +583,12 @@ def _sprite_sheet(sprite: spr.Sprite) -> dict[str, Any]:
     }
 
 
+# Indice factice laissé par les développeurs (« This is a hint 157_2. »), dans toutes les
+# langues, pour les indices 2 et 3 de neuf énigmes bonus (152 à 162, sauf 154 et 157) :
+# on le retire.
+PLACEHOLDER_HINT = re.compile(r"^This is a hint \d+_\d+\.?$")
+
+
 def correct_entry(entry: dict[str, Any]) -> dict[str, Any]:
     """Coquilles de la traduction française corrigées (voir corrections.py)."""
     out: dict[str, Any] = {}
@@ -622,7 +628,7 @@ def _lang_data(
         for key, prefix in (("question", "q"), ("correct", "c"), ("fail", "f")):
             entry[key] = apk.text(f"{q}{prefix}_{pid}.txt") or ""
         hints = [apk.text(f"{q}h_{pid}_{k}.txt") for k in (1, 2, 3)]
-        entry["hints"] = [h for h in hints if h]
+        entry["hints"] = [h for h in hints if h and not PLACEHOLDER_HINT.match(h)]
         if lang == "fr":
             entry = correct_entry(entry)
         texts[str(pid)] = entry

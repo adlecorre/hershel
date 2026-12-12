@@ -162,6 +162,15 @@ def test_correction_des_cibles_de_163(data: Extraction) -> None:
     assert targets == [[536, 171, 30.0, "true"], [266, 171, 30.0, "false"]]
 
 
+def test_indices_factices_retires(data: Extraction) -> None:
+    # « This is a hint 157_2. » : texte de remplissage de l'APK, jamais affiché.
+    for lang in data.langs.values():
+        hints = [h for t in lang["puzzles"].values() for h in t["hints"]]
+        assert not any(h.startswith("This is a hint") for h in hints)
+    # Énigme 160 (id 157) : un seul vrai indice.
+    assert len(data.langs["fr"]["puzzles"]["157"]["hints"]) == 1
+
+
 def test_enigmes_bonus(data: Extraction) -> None:
     # 28 énigmes hors de l'histoire (136 à 163 affichées) : marquées bonus, à 0 picarat.
     bonus = [p for p in data.game["puzzles"] if p.get("bonus")]
