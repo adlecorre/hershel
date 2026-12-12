@@ -1,0 +1,35 @@
+MIT License
+
+Copyright (c) 2026 Adrien Le Corre
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+This license covers the source code of this repository only. It grants no
+rights to the game "Professor Layton and the Curious Village HD" or to any of
+its content (text, images, sounds, music, fonts, characters), which belong to
+LEVEL-5 Inc. and their respective owners. This repository contains none of that
+content: it is extracted locally, from a copy of the game you own.
+
+Exception: the "Professor Layton" FontStruction font in
+web/src/assets/fonts/professor-layton/ is by innards333 (after ocheung) and is
+licensed under CC BY-SA 3.0; see the license.txt next to it.
+
+This is an unofficial fan project, not affiliated with or endorsed by LEVEL-5.
