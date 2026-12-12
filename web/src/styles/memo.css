@@ -16,43 +16,164 @@
   outline-offset: -6px;
 }
 
-.memo__tools {
-  position: absolute;
-  z-index: 6;
-  top: 0.5rem;
-  right: 0.5rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  padding: 0.35rem;
-  background: rgb(251 243 223 / 0.95);
-  border: 1px solid var(--paper-edge);
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+/* Gomme : le curseur est le cercle en pointillé (zone effacée), posé par memo.tsx. */
+.memo--eraser {
+  cursor: none;
 }
 
-.memo__tool {
-  padding: 0.25rem 0.6rem;
+.memo__ring {
+  position: absolute;
+  /* Le bord compris : le cercle a le diamètre exact de la gomme. */
+  box-sizing: border-box;
+  z-index: 6;
+  border: 2px dashed rgb(31 45 110 / 0.85);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.7),
+    inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  pointer-events: none;
+}
+
+/* --- Barre des notes (ui/memo-bar.tsx) : la planche du jeu, sous le plateau --------- */
+.puzzle {
+  /* Bouton de la barre : à la mesure du plateau, assez grand pour le doigt (44 px). */
+  --memo-btn: clamp(44px, 11vw, 64px);
+  --memo-bar-h: calc(var(--memo-btn) + 1.2rem);
+}
+
+/* Notes ouvertes sur ordinateur : le plateau cède la hauteur de la barre, l'écran tient
+   toujours sans défiler. Les traits suivent (coordonnées relatives au plateau). */
+@media (min-width: 900px) {
+  .puzzle--memo {
+    --board-w: min(
+      1100px,
+      calc((100dvh - 7.5rem - var(--memo-bar-h) - 0.6rem) * 768 / 568),
+      calc(100vw - var(--cmd-w) - 380px - 4rem)
+    );
+  }
+}
+
+.memo-bar {
+  position: relative;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.2rem, 1vw, 0.6rem);
+  height: var(--memo-bar-h);
+  margin-top: 0.6rem;
+  padding: 0 0.6rem;
+  background-repeat: no-repeat;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.45);
+}
+
+.memo-bar--plain {
+  background: var(--wood);
+}
+
+.memo-bar__button,
+.memo-bar__close {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--memo-btn);
+  aspect-ratio: 1;
+  padding: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  border: 0;
+  cursor: var(--cursor-hand);
+}
+
+/* memo_close : 94 × 82, un peu plus bas que les boutons carrés. */
+.memo-bar__close {
+  aspect-ratio: 94 / 82;
+  width: calc(var(--memo-btn) * 0.94);
+  margin-left: auto;
+}
+
+.memo-bar__button--text {
+  width: auto;
+  aspect-ratio: auto;
+  padding: 0.3rem 0.6rem;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--paper-edge);
   border-radius: 6px;
-  cursor: var(--cursor-hand);
 }
 
-.memo__tool[aria-pressed='true'] {
+.memo-bar__button--text[aria-pressed='true'] {
   color: var(--paper);
-  background: #1f2d6e;
-  border-color: #1f2d6e;
+  background: var(--ink);
 }
 
-.memo__tool:disabled {
-  opacity: 0.5;
+.memo-bar__button:disabled {
+  opacity: 0.45;
   cursor: var(--cursor-arrow);
 }
 
-.memo__tool--close {
-  font-weight: 700;
+.memo-bar__button:focus-visible,
+.memo-bar__close:focus-visible,
+.memo-palette__swatch:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 2px;
+}
+
+/* Couleur du crayon, en pastille au coin du bouton de la palette. */
+.memo-bar__current {
+  position: absolute;
+  right: 4%;
+  bottom: 4%;
+  width: 30%;
+  aspect-ratio: 1;
+  border: 2px solid #2d1e1e;
+  border-radius: 50%;
+}
+
+.memo-bar__palette {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+/* Bulle du jeu (540 × 250, pointe vers le bas à x = 317) : au-dessus du bouton. */
+.memo-palette {
+  position: absolute;
+  --bubble-w: calc(var(--memo-btn) * 5.4);
+  bottom: calc(100% + 0.3rem);
+  /* La pointe (x = 317 sur 540) sur le centre du bouton. */
+  left: calc(50% - var(--bubble-w) * 317 / 540);
+  display: grid;
+  grid-template-columns: repeat(4, 17.8%);
+  align-content: center;
+  justify-content: center;
+  gap: 4% 2.5%;
+  width: var(--bubble-w);
+  aspect-ratio: 540 / 250;
+  /* Le corps de la bulle s'arrête à y = 225 : la pointe reste vide. */
+  padding-bottom: calc(var(--bubble-w) * 25 / 540);
+  background-repeat: no-repeat;
+}
+
+.memo-palette--plain {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+
+.memo-palette__swatch {
+  aspect-ratio: 96 / 60;
+  padding: 0;
+  background-repeat: no-repeat;
+  border: 0;
+  border-radius: 8px;
+  cursor: var(--cursor-hand);
+}
+
+/* Petit écran : une bulle un peu moins large, qui tient à gauche du 3e bouton. */
+@media (max-width: 899px) {
+  .memo-palette {
+    --bubble-w: calc(var(--memo-btn) * 5);
+  }
 }

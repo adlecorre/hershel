@@ -22,7 +22,8 @@ import { Hints } from './hints.tsx';
 import { EndScene } from './judgement/end-scene.tsx';
 import { JudgementPlayer } from './judgement/player.tsx';
 import { JUDGEMENT_SPEED } from './judgement/timeline.ts';
-import { Memo } from './memo.tsx';
+import { Memo, clearMemo, type Pen } from './memo.tsx';
+import { MemoBar, lastPen } from './memo-bar.tsx';
 import { PicaratGain } from './picarats.tsx';
 import { PuzzleIntro, TouchPrompt, TypedText } from './puzzle-intro.tsx';
 import { usePlayTime, usePreloads } from './use-puzzle-effects.ts';
@@ -105,6 +106,10 @@ export function PuzzleScreen({ catalog, id }: Props) {
   // Notes (mémo) : ouvertes, elles recouvrent le plateau ; valider les referme.
   const [memoOpen, setMemoOpen] = useState(false);
   const closeMemo = useCallback(() => setMemoOpen(false), []);
+  const [pen, setPen] = useState<Pen>(lastPen);
+  const [memoCount, setMemoCount] = useState(0);
+  /** Compteur de « Tout effacer » : le calque se vide à chaque changement. */
+  const [memoCleared, setMemoCleared] = useState(0);
   // Indices : écran du jeu par-dessus le plateau.
   const [hintsOpen, setHintsOpen] = useState(false);
   const closeHints = useCallback(() => setHintsOpen(false), []);
@@ -292,7 +297,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
     : '';
 
   return (
-    <article class={`puzzle${endClass}`}>
+    <article class={`puzzle${endClass}${memoOpen && phase === 'play' ? ' puzzle--memo' : ''}`}>
       {/* Réessayer : fondu au noir, d'où sort l'écran d'ouverture. */}
       {leaving && <div class="puzzle-fade" aria-hidden="true" />}
       {endSeq && (
@@ -355,7 +360,16 @@ export function PuzzleScreen({ catalog, id }: Props) {
             {opening === 'reading' && (
               <TouchPrompt src={assetRef(catalog, catalog.game.ui?.touchPrompt)?.src} />
             )}
-            {phase === 'play' && <Memo id={puzzle.id} open={memoOpen} onClose={closeMemo} />}
+            {phase === 'play' && (
+              <Memo
+                id={puzzle.id}
+                open={memoOpen}
+                pen={pen}
+                cleared={memoCleared}
+                onCount={setMemoCount}
+                onClose={closeMemo}
+              />
+            )}
             {phase === 'play' && hintsOpen && (
               <Hints
                 catalog={catalog}
@@ -366,6 +380,22 @@ export function PuzzleScreen({ catalog, id }: Props) {
               />
             )}
           </div>
+
+          {/* Outils des notes : sous le plateau, hors de l'énigme. */}
+          {phase === 'play' && memoOpen && (
+            <MemoBar
+              catalog={catalog}
+              pen={pen}
+              onPen={setPen}
+              canClear={memoCount > 0}
+              onClear={() => {
+                clearMemo(puzzle.id);
+                setMemoCount(0);
+                setMemoCleared((n) => n + 1);
+              }}
+              onClose={closeMemo}
+            />
+          )}
 
           <div class="puzzle__panel" ref={panelRef} hidden={phase !== 'play'} />
 

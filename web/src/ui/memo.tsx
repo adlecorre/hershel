@@ -1,27 +1,44 @@
-import { music } from '../core/music.ts';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 
 /**
  * Notes (le « mémo » du jeu) : on dessine par-dessus l'énigme, au crayon ou à la gomme.
+ * Les outils sont dans la barre sous le plateau (memo-bar.tsx).
  *
  * Les traits sont gardés par énigme le temps de la visite (on les retrouve en revenant),
  * en coordonnées relatives au plateau : ils suivent un changement de taille de fenêtre.
  * Rien ne tourne en continu : on dessine au fil du pointeur, on redessine tout seulement
  * quand la taille change.
  */
-type Tool = 'pen' | 'eraser';
+export type Tool = 'pen' | 'eraser';
+/** Taille de l'outil, comme les deux crayons et les deux gommes du jeu. */
+export type Size = 'fine' | 'thick';
+
+export interface Pen {
+  tool: Tool;
+  size: Size;
+  color: string;
+}
+
 export interface Stroke {
   tool: Tool;
+  /** Épaisseur, en fraction de la largeur du plateau. */
+  width: number;
+  color: string;
   /** x0, y0, x1, y1… entre 0 et 1 (fraction de la largeur et de la hauteur). */
   points: number[];
 }
 
-const PEN = { color: '#1f2d6e', width: 0.006 };
-const ERASER_WIDTH = 0.04;
+/** Épaisseurs (fraction de la largeur du plateau) : crayons fin et gros, gommes petite et grande. */
+export const WIDTHS: Record<Tool, Record<Size, number>> = {
+  pen: { fine: 0.006, thick: 0.015 },
+  eraser: { fine: 0.035, thick: 0.08 },
+};
+
 const store = new Map<number, Stroke[]>();
 
 /** Notes d'une énigme (pour les tests). */
 export const memoOf = (id: number): readonly Stroke[] => store.get(id) ?? [];
+export const clearMemo = (id: number) => store.delete(id);
 
 function paint(g: CanvasRenderingContext2D, s: Stroke, w: number, h: number, from = 0) {
   const p = s.points;
@@ -29,8 +46,8 @@ function paint(g: CanvasRenderingContext2D, s: Stroke, w: number, h: number, fro
   const x = (i: number) => (p[i] ?? 0) * w;
   const y = (i: number) => (p[i + 1] ?? 0) * h;
   g.globalCompositeOperation = s.tool === 'eraser' ? 'destination-out' : 'source-over';
-  g.strokeStyle = PEN.color;
-  g.lineWidth = (s.tool === 'eraser' ? ERASER_WIDTH : PEN.width) * w;
+  g.strokeStyle = s.color;
+  g.lineWidth = s.width * w;
   g.lineCap = 'round';
   g.lineJoin = 'round';
   g.beginPath();
@@ -43,12 +60,23 @@ function paint(g: CanvasRenderingContext2D, s: Stroke, w: number, h: number, fro
   g.stroke();
 }
 
-export function Memo({ id, open, onClose }: { id: number; open: boolean; onClose: () => void }) {
+interface Props {
+  id: number;
+  open: boolean;
+  pen: Pen;
+  /** Change quand la barre efface tout : le calque se vide. */
+  cleared: number;
+  onCount: (n: number) => void;
+  onClose: () => void;
+}
+
+export function Memo({ id, open, pen, cleared, onCount, onClose }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [tool, setTool] = useState<Tool>('pen');
-  const [count, setCount] = useState(() => memoOf(id).length);
-  const toolRef = useRef(tool);
-  toolRef.current = tool;
+  const ring = useRef<HTMLDivElement>(null);
+  const penRef = useRef(pen);
+  penRef.current = pen;
+
+  useEffect(() => onCount(memoOf(id).length), [id, onCount]);
 
   // Taille du canvas = taille affichée × densité de l'écran ; tout redessiner.
   useEffect(() => {
@@ -69,6 +97,12 @@ export function Memo({ id, open, onClose }: { id: number; open: boolean; onClose
     return () => observer.disconnect();
   }, [id]);
 
+  // Tout effacer (bouton de la barre).
+  useEffect(() => {
+    const c = canvas.current;
+    if (cleared) c?.getContext('2d')?.clearRect(0, 0, c.width, c.height);
+  }, [cleared]);
+
   // Tracé au pointeur (souris, doigt, stylet).
   useEffect(() => {
     const c = canvas.current;
@@ -79,26 +113,53 @@ export function Memo({ id, open, onClose }: { id: number; open: boolean; onClose
       const r = c.getBoundingClientRect();
       return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height] as const;
     };
+    /**
+     * Gomme : un cercle en pointillé montre la zone effacée, sous le pointeur (au survol
+     * de la souris, ou sous le doigt pendant qu'on gomme). Posé à la main, sans rendu.
+     */
+    const showRing = (e: PointerEvent | null) => {
+      const el = ring.current;
+      if (!el) return;
+      const { tool, size } = penRef.current;
+      if (!e || tool !== 'eraser') {
+        el.hidden = true;
+        return;
+      }
+      const r = c.getBoundingClientRect();
+      const d = WIDTHS.eraser[size] * r.width;
+      el.hidden = false;
+      el.style.width = el.style.height = `${d}px`;
+      el.style.left = `${e.clientX - r.left - d / 2}px`;
+      el.style.top = `${e.clientY - r.top - d / 2}px`;
+    };
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
       c.setPointerCapture(e.pointerId);
-      current = { tool: toolRef.current, points: [...at(e)] };
+      const { tool, size, color } = penRef.current;
+      current = { tool, width: WIDTHS[tool][size], color, points: [...at(e)] };
       const list = store.get(id) ?? [];
       list.push(current);
       store.set(id, list);
       const r = c.getBoundingClientRect();
       paint(g, current, r.width, r.height);
-      setCount(list.length);
+      onCount(list.length);
+      showRing(e);
     };
     const onMove = (e: PointerEvent) => {
+      // Au doigt, le cercle ne suit que pendant le tracé (pas de survol).
+      showRing(current || e.pointerType === 'mouse' ? e : null);
       if (!current) return;
       const from = current.points.length;
       for (const ev of e.getCoalescedEvents?.() ?? [e]) current.points.push(...at(ev));
       const r = c.getBoundingClientRect();
       paint(g, current, r.width, r.height, from);
     };
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
       current = null;
+      if (e.pointerType !== 'mouse') showRing(null);
+    };
+    const onLeave = () => {
+      if (!current) showRing(null);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -112,66 +173,35 @@ export function Memo({ id, open, onClose }: { id: number; open: boolean; onClose
     c.addEventListener('pointermove', onMove);
     c.addEventListener('pointerup', onUp);
     c.addEventListener('pointercancel', onUp);
+    c.addEventListener('pointerleave', onLeave);
     addEventListener('keydown', onKey);
     return () => {
+      showRing(null);
       c.removeEventListener('touchstart', onTouch);
       c.removeEventListener('pointerdown', onDown);
       c.removeEventListener('pointermove', onMove);
       c.removeEventListener('pointerup', onUp);
       c.removeEventListener('pointercancel', onUp);
+      c.removeEventListener('pointerleave', onLeave);
       removeEventListener('keydown', onKey);
     };
-  }, [open, id, onClose]);
+  }, [open, id, onClose, onCount]);
 
-  const clear = () => {
-    store.delete(id);
-    const c = canvas.current;
-    c?.getContext('2d')?.clearRect(0, 0, c.width, c.height);
-    setCount(0);
-  };
+  // Outil changé : le cercle de la gomme disparaît jusqu'au prochain mouvement.
+  useEffect(() => {
+    if (ring.current && pen.tool !== 'eraser') ring.current.hidden = true;
+  }, [pen.tool]);
 
   return (
     <>
       <canvas
         ref={canvas}
-        class={`memo${open ? ' memo--open' : ''}`}
+        class={`memo${open ? ' memo--open' : ''}${pen.tool === 'eraser' ? ' memo--eraser' : ''}`}
         hidden={!open}
         aria-label={open ? 'Notes : dessinez sur l’énigme' : undefined}
         aria-hidden={!open}
       />
-      {open && (
-        <div class="memo__tools" role="toolbar" aria-label="Outils des notes">
-          <button
-            type="button"
-            class="memo__tool"
-            aria-pressed={tool === 'pen'}
-            onClick={() => setTool('pen')}
-          >
-            Crayon
-          </button>
-          <button
-            type="button"
-            class="memo__tool"
-            aria-pressed={tool === 'eraser'}
-            onClick={() => setTool('eraser')}
-          >
-            Gomme
-          </button>
-          <button type="button" class="memo__tool" onClick={clear} disabled={count === 0}>
-            Tout effacer
-          </button>
-          <button
-            type="button"
-            class="memo__tool memo__tool--close"
-            onClick={() => {
-              music.play('close');
-              onClose();
-            }}
-          >
-            Fermer
-          </button>
-        </div>
-      )}
+      <div ref={ring} class="memo__ring" aria-hidden="true" hidden />
     </>
   );
 }

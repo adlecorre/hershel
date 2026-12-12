@@ -50,6 +50,72 @@ test('notes : on dessine par-dessus l’énigme sans la toucher, et on les retro
   await expect(memo).toBeHidden();
 });
 
+test('notes : barre sous le plateau, crayons, couleurs du jeu, gomme en pointillé', async ({
+  page,
+}) => {
+  await page.goto('/#/puzzle/1');
+  await page.getByRole('button', { name: 'Notes' }).click();
+  const memo = page.locator('canvas.memo');
+  const bar = page.getByRole('toolbar', { name: 'Outils des notes' });
+  // Hors de l'énigme : la barre commence sous le plateau.
+  const stage = await page.locator('.stage').boundingBox();
+  const barBox = await bar.boundingBox();
+  if (!stage || !barBox) throw new Error('plateau ou barre introuvable');
+  expect(barBox.y).toBeGreaterThanOrEqual(stage.y + stage.height);
+
+  const box = await memo.boundingBox();
+  if (!box) throw new Error('notes introuvables');
+  const line = async (y: number) => {
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * y, { steps: 6 });
+    await page.mouse.up();
+  };
+  /** Couleur et épaisseur du dernier trait, lues sur le calque au milieu du trait. */
+  const pixel = (y: number) =>
+    memo.evaluate((c: HTMLCanvasElement, y) => {
+      const d = c.getContext('2d')?.getImageData(c.width / 2, c.height * y, 1, 1).data;
+      return d ? [d[0], d[1], d[2], d[3]] : [];
+    }, y);
+
+  // Gros crayon, prune : la bulle se referme au choix.
+  await bar.getByRole('button', { name: 'Gros crayon' }).click();
+  await expect(bar.getByRole('button', { name: 'Gros crayon' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await bar.getByRole('button', { name: /^Couleur/ }).click();
+  await page
+    .getByRole('group', { name: 'Couleurs' })
+    .getByRole('button', { name: 'prune' })
+    .click();
+  await expect(page.getByRole('group', { name: 'Couleurs' })).toHaveCount(0);
+  await expect(bar.getByRole('button', { name: 'Couleur : prune' })).toBeVisible();
+  await line(0.5);
+  // #6e2844, la prune de la palette du jeu.
+  expect(await pixel(0.5)).toEqual([0x6e, 0x28, 0x44, 255]);
+
+  // Échap ferme d'abord la bulle, puis les notes.
+  await bar.getByRole('button', { name: /^Couleur/ }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('group', { name: 'Couleurs' })).toHaveCount(0);
+  await expect(memo).toBeVisible();
+
+  // Gomme : le cercle en pointillé suit la souris, à la taille de la gomme.
+  await bar.getByRole('button', { name: 'Grande gomme' }).click();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const ring = page.locator('.memo__ring');
+  await expect(ring).toBeVisible();
+  const r = await ring.boundingBox();
+  expect(r?.width).toBeCloseTo(box.width * 0.08, 0);
+  await line(0.5);
+  expect((await pixel(0.5))[3]).toBe(0);
+
+  await page.keyboard.press('Escape');
+  await expect(memo).toBeHidden();
+  await expect(bar).toHaveCount(0);
+});
+
 test('indices : écran du jeu, déverrouillés dans l’ordre, gratuits', async ({ page }) => {
   await page.goto('/#/puzzle/1');
   await page.getByRole('button', { name: /^Indices \(0 sur 3/ }).click();
