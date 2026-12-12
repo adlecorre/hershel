@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { assetRef, type AssetRef, type Catalog } from '../../core/data.ts';
 import { hrefFor, type Route } from '../../core/router.ts';
@@ -69,6 +70,31 @@ const GAMES = [
   { id: 'diabolical-box', title: 'Professeur Layton et la Boîte de Pandore', playable: false },
   { id: 'unwound-future', title: 'Professeur Layton et le Destin perdu', playable: false },
 ] as const;
+
+/**
+ * Logo d'un jeu fourni à la main (extras/logos, hors APK, jamais commité) ; s'il manque,
+ * `fallback` (logo de l'APK ou titre en texte).
+ */
+function ExtraLogo({
+  game,
+  title,
+  fallback,
+}: {
+  game: string;
+  title: string;
+  fallback: ComponentChildren;
+}) {
+  const [missing, setMissing] = useState(false);
+  if (missing) return <>{fallback}</>;
+  return (
+    <img
+      class="game-card__extra-logo"
+      src={`${import.meta.env.BASE_URL}extras/logos/${game}.webp`}
+      alt={title}
+      onError={() => setMissing(true)}
+    />
+  );
+}
 
 export function Scene({
   catalog,
@@ -143,14 +169,20 @@ export function Scene({
                   {poster && (
                     <img class="game-card__poster" src={poster.src} alt="" loading="lazy" />
                   )}
-                  {logo ? (
-                    // Recadré au-dessus du badge « HD pour mobile » (lignes 197 et suivantes).
-                    <span class="game-card__logo">
-                      <img src={logo.src} alt={g.title} />
-                    </span>
-                  ) : (
-                    <span class="game-card__name">{g.title}</span>
-                  )}
+                  <ExtraLogo
+                    game={g.id}
+                    title={g.title}
+                    fallback={
+                      logo ? (
+                        // Recadré au-dessus du badge « HD pour mobile » (lignes 197 et suivantes).
+                        <span class="game-card__logo">
+                          <img src={logo.src} alt={g.title} />
+                        </span>
+                      ) : (
+                        <span class="game-card__name">{g.title}</span>
+                      )
+                    }
+                  />
                   {catalog && (
                     <span class="game-card__meta">
                       {solved.size} / {catalog.game.puzzles.length} énigmes résolues
@@ -164,7 +196,11 @@ export function Scene({
                 <li key={g.id}>
                   <div class="game-card game-card--soon" aria-disabled="true">
                     <span class="game-card__soon">Bientôt</span>
-                    <span class="game-card__name">{g.title}</span>
+                    <ExtraLogo
+                      game={g.id}
+                      title={g.title}
+                      fallback={<span class="game-card__name">{g.title}</span>}
+                    />
                   </div>
                 </li>
               ))}
@@ -183,7 +219,7 @@ export function Scene({
                 <dt>Le jeu</dt>
                 <dd>
                   <cite>Professeur Layton et l’Étrange Village</cite> © Level-5 : énigmes, images,
-                  sons et musique (composée par Tomohito Nishiura).
+                  sons et musique (composée par Tomohito Nishiura). Logos des trois jeux © Level-5.
                 </dd>
                 <dt>Polices</dt>
                 <dd>

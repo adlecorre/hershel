@@ -24,6 +24,7 @@ from typing import Any
 
 import jsonschema
 
+from pipeline import extras
 from pipeline.apk import ROOT, find_apk
 from pipeline.common import audio, images
 from pipeline.games.curious_village import adapter
@@ -237,11 +238,13 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     only = {int(x) for x in args.only.split(",")} if args.only else None
     s = build(apk_path, Path(args.out), workers=os.cpu_count(), only=only)
+    logos = extras.build(Path(args.out))
     print(
         f"Images : {s.converted} converties, {s.cached} en cache. "
         f"Fichiers : {s.written} écrits, {s.unchanged} inchangés, {s.removed} supprimés.\n"
         f"Poids : {s.source_bytes / 1e6:.1f} Mo de sources -> {s.output_bytes / 1e6:.1f} Mo "
-        f"en sortie, en {s.ms / 1000:.1f} s."
+        f"en sortie, en {s.ms / 1000:.1f} s.\n"
+        f"Extras (hors APK) : {logos} logo(s)."
     )
     return 0
 

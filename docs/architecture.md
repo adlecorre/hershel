@@ -42,10 +42,13 @@ Analyse des données de l'APK : [`RAPPORT_analyse_apk.md`](../RAPPORT_analyse_ap
 pipeline/                    # Python : APK -> données normalisées + assets optimisés
 ├─ common/gds.py             # décodeur GDS
 ├─ games/curious_village/    # adaptateur propre à ce jeu
+├─ extras.py                 # images du jeu fournies à la main : extras/ -> generated/extras/
 └─ build.py                  # point d'entrée unique, idempotent, avec cache
+extras/                      # images du jeu hors APK (logos des jeux), ignorées par git
 schema/puzzle.schema.json    # schéma commun : validé par le pipeline, types TS générés
 generated/                   # SORTIE du pipeline, ignorée par git
-└─ curious-village/{puzzles.json, text.<lang>.json, assets/...}
+├─ curious-village/{puzzles.json, text.<lang>.json, assets/...}
+└─ extras/logos/<jeu>.webp   # logos des jeux (extras/), fond noir détouré
 web/                         # Vite + TypeScript + Preact
 ├─ src/core/                 # schéma, chargement, progression, i18n
 ├─ src/mechanics/            # un module par mécanique (registre)

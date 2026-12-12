@@ -1,6 +1,8 @@
 *.apk
 *.obb
 generated/
+# Images du jeu fournies à la main (hors APK) : lues par le pipeline, jamais commitées
+extras/
 node_modules/
 dist/
 __pycache__/
