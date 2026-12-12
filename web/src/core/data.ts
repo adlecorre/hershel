@@ -80,11 +80,6 @@ export function spriteSheet(
   return catalog.lang.sprites?.[logical] ?? catalog.game.sprites?.[logical];
 }
 
-/** URL lisible par tous les navigateurs (WebP pour les images). */
-export function assetUrl(catalog: Catalog, logical: string | undefined): string | undefined {
-  return assetRef(catalog, logical)?.src;
-}
-
 export function findPuzzle(catalog: Catalog, id: number): Puzzle | undefined {
   return catalog.game.puzzles.find((p) => p.id === id);
 }

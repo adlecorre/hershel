@@ -212,12 +212,6 @@
   text-shadow: 0 2px 0 #3a1d0c;
 }
 
-/* Plume du jeu (ui/theatre/quill.tsx), gardée pour plus tard. */
-.quill {
-  display: block;
-  image-rendering: pixelated;
-}
-
 /* --- Voile CRT : lignes de balayage, masque RVB, vignettage ------------------------- */
 .crt {
   position: fixed;

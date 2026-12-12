@@ -31,10 +31,4 @@ describe('parseHash', () => {
     expect(stageOf({ name: 'list' })).toBe('page');
     expect(stageOf({ name: 'puzzle', id: 3 })).toBe('bare');
   });
-
-  it('page de test du jugement, hors de la scène', () => {
-    expect(parseHash(hrefFor.judgementLab())).toEqual({ name: 'judgement-lab' });
-    expect(isScene({ name: 'judgement-lab' })).toBe(false);
-    expect(parseHash(hrefFor.soundLab())).toEqual({ name: 'sound-lab' });
-  });
 });

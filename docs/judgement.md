@@ -132,6 +132,5 @@ plein écran par trame), ce qui donnerait un facteur proche de 0,4 à 0,5.
 - Images décodées et sons chargés à l'avance sur l'écran d'énigme.
 
 ## Page de test
-
-`#/test/jugement` (non liée depuis le site) : choix du personnage, de la réponse,
-vitesse de 0,25 à 2, bouton « Rejouer ». Même lecteur que les énigmes, avec le son.
+Le rythme de la séquence a été réglé sur une page de test (`#/test/jugement` : personnage,
+réponse, vitesse, rejouer), retirée pour la 1.0 ; elle reste dans l'historique git.
