@@ -55,13 +55,14 @@ test('accueil : la version du site, discrète, en bas', async ({ page }) => {
   await expect(page.locator('.home__version')).toHaveText(`v${pkg.version}`);
 });
 
-test('crédits : le programme nomme l’auteur, la version et précise que le site n’est pas officiel', async ({
+test('crédits : le programme nomme la pièce, l’auteur, la version et précise que le site n’est pas officiel', async ({
   page,
 }) => {
   await page.goto('/#/credits');
   const card = page.locator('.programme__card');
   await expect(card.getByRole('heading', { name: 'Crédits' })).toBeVisible();
-  await expect(card).toContainText('Hershel, par Adrien Le Corre');
+  await expect(card).toContainText('Hershel, par adlecorre');
+  await expect(card).toContainText('Les énigmes du Professeur, en trois actes');
   await expect(card).toContainText(`version ${pkg.version}`);
   await expect(card).toContainText('non officiel');
   for (const act of ['La pièce', 'La mise en scène', 'En coulisses']) {

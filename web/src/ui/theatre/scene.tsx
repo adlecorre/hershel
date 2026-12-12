@@ -237,12 +237,26 @@ export function Scene({
 
               <section class="act" aria-labelledby="act-play">
                 <h3 id="act-play">La pièce</h3>
-                <p class="act__lead">
-                  <cite>Professeur Layton et l’Étrange Village</cite>
-                </p>
-                <p>Level-5 · musique de Tomohito Nishiura</p>
+                <p class="act__lead">Les énigmes du Professeur, en trois actes</p>
+                <ol class="act__acts">
+                  <li>
+                    <span class="act__number">Acte I</span>{' '}
+                    <cite>Professeur Layton et l’Étrange Village</cite>
+                  </li>
+                  <li>
+                    <span class="act__number">Acte II</span>{' '}
+                    <cite>Professeur Layton et la Boîte de Pandore</cite>{' '}
+                    <span class="act__soon">(à venir)</span>
+                  </li>
+                  <li>
+                    <span class="act__number">Acte III</span>{' '}
+                    <cite>Professeur Layton et le Destin perdu</cite>{' '}
+                    <span class="act__soon">(à venir)</span>
+                  </li>
+                </ol>
                 <p class="act__small">
-                  Énigmes, images, sons et musique © Level-5. Logos des trois jeux © Level-5.
+                  Jeux de Level-5, musique de Tomohito Nishiura. Énigmes, images, sons, musique et
+                  logos © Level-5.
                 </p>
               </section>
 
@@ -252,7 +266,9 @@ export function Scene({
 
               <section class="act" aria-labelledby="act-staging">
                 <h3 id="act-staging">La mise en scène</h3>
-                <p class="act__lead">Hershel, par Adrien Le Corre</p>
+                <p class="act__lead">
+                  Hershel, par <a href="https://github.com/adlecorre">adlecorre</a>
+                </p>
                 <p>
                   <a href="https://github.com/adlecorre/hershel">Code source</a> (licence MIT) ·
                   version {__APP_VERSION__}

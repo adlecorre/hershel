@@ -772,6 +772,29 @@ a.game-card::after {
   font-size: 1.15em;
 }
 
+/* Les trois actes (les trois jeux) : numéro en petites capitales, titre en italique. */
+.act__acts {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.act__acts li + li {
+  margin-top: 0.1rem;
+}
+
+.act__number {
+  font-size: 0.8em;
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
+  color: #8a6420;
+}
+
+.act__soon {
+  font-size: 0.85em;
+  color: var(--ink-soft);
+}
+
 .act .act__small {
   margin-top: 0.2rem;
   font-size: 0.85em;
