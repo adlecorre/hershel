@@ -438,9 +438,13 @@ export function PuzzleScreen({ catalog, id }: Props) {
             <CommandButton
               catalog={catalog}
               sheet="puzzleCommands"
-              anim={`hint_${Math.min(hintsShown, 3)}`}
+              anim={hintCount < 3 ? 'hint_4' : `hint_${Math.min(hintsShown, 3)}`}
               sound="hints"
-              label={`Indices (${hintsShown} sur ${hintCount} vus)`}
+              label={
+                hintCount === 1
+                  ? `Indice (${hintsShown ? 'vu' : 'pas encore vu'})`
+                  : `Indices (${hintsShown} sur ${hintCount} vus)`
+              }
               pressed={hintsOpen}
               onClick={() => {
                 setMemoOpen(false);

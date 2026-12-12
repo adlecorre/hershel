@@ -43,6 +43,15 @@ export function Hints({
 }) {
   // À l'ouverture : le dernier indice vu, ou le premier.
   const [tab, setTab] = useState(Math.max(0, unlocked - 1));
+  /**
+   * Un seul indice (énigmes bonus 152 à 163) : rien à déverrouiller dans l'ordre, il
+   * s'affiche dès l'ouverture. L'onglet reste : l'encoche du tableau est à sa place.
+   */
+  const single = hints.length === 1;
+  useEffect(() => {
+    if (single && unlocked === 0) onUnlock(1);
+  }, [single, unlocked, onUnlock]);
+  const seen = single ? 1 : unlocked;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -57,7 +66,7 @@ export function Hints({
     if (i === unlocked) onUnlock(i + 1);
     setTab(i);
   };
-  const shown = tab < unlocked ? hints[tab] : undefined;
+  const shown = tab < seen ? hints[tab] : undefined;
   const board = assetRef(catalog, catalog.game.ui?.[`hintBoard${tab + 1}`]);
 
   return (
@@ -78,7 +87,7 @@ export function Hints({
       )}
       <div class="hints-sheet__tabs" role="tablist">
         {hints.map((_, i) => {
-          const isOpen = i < unlocked;
+          const isOpen = i < seen;
           return (
             <div
               key={i}
@@ -117,7 +126,7 @@ export function Hints({
       >
         {shown ? (
           <>
-            <h3 class="hints-sheet__title">Indice {tab + 1}</h3>
+            <h3 class="hints-sheet__title">{single ? 'Indice' : `Indice ${tab + 1}`}</h3>
             <RichText text={shown} />
           </>
         ) : (

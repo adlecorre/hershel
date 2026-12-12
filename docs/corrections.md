@@ -28,3 +28,8 @@ contiennent dans l'APK un texte de remplissage des développeurs,
 « This is a hint 157_2. », identique dans les cinq langues. Le pipeline les retire
 (`adapter.PLACEHOLDER_HINT`) : ces énigmes n'ont donc qu'un indice, comme la 163.
 Test : `test_indices_factices_retires`. Signalé par l'utilisateur le 12/12/2026.
+
+Affichage (12/12/2026, demande de l'utilisateur) : pour ces énigmes à un seul indice, le
+bouton prend l'image `hint_4` de `nazo_command` (« Indices » sans les cases 1-2-3 ; son
+usage dans le jeu n'est pas repéré, **hypothèse** : choix du portage), et l'écran des
+indices montre l'indice dès l'ouverture, titré « Indice », sans étape « Verrouillé ».

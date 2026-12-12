@@ -67,14 +67,18 @@ test('indices : écran du jeu, déverrouillés dans l’ordre, gratuits', async 
   await expect(page.getByRole('button', { name: /^Indices \(2 sur 3/ })).toBeVisible();
 });
 
-test('énigme bonus 160 : un seul indice, sans texte factice de l’APK', async ({ page }) => {
+test('énigme bonus 160 : un seul indice, montré dès l’ouverture, sans texte factice', async ({
+  page,
+}) => {
   await page.goto('/#/puzzle/157');
-  await page.getByRole('button', { name: /^Indices \(0 sur 1/ }).click();
+  await page.getByRole('button', { name: 'Indice (pas encore vu)' }).click();
   const sheet = page.getByRole('dialog', { name: 'Indices' });
   await expect(sheet.getByRole('button', { name: /^Indice 2/ })).toHaveCount(0);
-  await sheet.getByRole('button', { name: 'Indice 1 (verrouillé)' }).click();
+  await expect(sheet.getByRole('heading', { name: 'Indice', exact: true })).toBeVisible();
   await expect(sheet.getByText(/éliminer/)).toBeVisible();
   await expect(sheet.getByText(/This is a hint/)).toHaveCount(0);
+  await sheet.getByRole('button', { name: /Retour/ }).click();
+  await expect(page.getByRole('button', { name: 'Indice (vu)' })).toBeVisible();
 });
 
 test('Annuler : absent quand la réponse se remplace d’elle-même (QCM), présent ailleurs', async ({
