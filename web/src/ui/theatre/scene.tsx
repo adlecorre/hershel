@@ -44,25 +44,6 @@ function GameIcon({ catalog, icon }: { catalog: Catalog; icon: keyof typeof ICON
   );
 }
 
-/** Élément suspendu par deux fils (logo, affiches) : il tangue doucement. */
-function Hanging({
-  children,
-  class: className,
-  sway = 0,
-}: {
-  children: ComponentChildren;
-  class?: string;
-  sway?: number;
-}) {
-  return (
-    <div class={`hang${className ? ` ${className}` : ''}`} style={{ '--sway-seed': sway }}>
-      <span class="hang__string hang__string--left" aria-hidden="true" />
-      <span class="hang__string hang__string--right" aria-hidden="true" />
-      {children}
-    </div>
-  );
-}
-
 /** Planche de bois qui flotte doucement, comme le logo. */
 function PuppetButton({
   href,
@@ -210,41 +191,47 @@ export function Scene({
         </section>
 
         <section {...set('credits')} aria-label="Crédits">
-          <Hanging class="hang--scroll" sway={7}>
+          <div class="hang--scroll float" style={{ '--sway-seed': 7 }}>
             <div class="scroll-panel">
               <h2>Crédits</h2>
-              <p>
-                <strong>Hershel</strong> : projet personnel et éducatif, sans but commercial.
-              </p>
-              <p>
-                Énigmes, images et musique : <em>Professeur Layton et l’Étrange Village</em> ©
-                Level-5. Musique composée par Tomohito Nishiura.
-              </p>
-              <p>
-                Police « Professor Layton » par innards333, d’après « Prof. Layton » d’ocheung, sous
-                licence <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> (
-                <a href={licenseUrl}>licence</a>, <a href={readmeUrl}>notice</a>).
-              </p>
-              <p>
-                Logo : <a href="https://github.com/googlefonts/pinyon-script">Pinyon Script</a> de
-                Nicole Fally, sous licence{' '}
-                <a href="https://openfontlicense.org/">SIL Open Font License 1.1</a> ; chapeau
-                repris du jeu.
-              </p>
-              <p>
-                Texte courant : <a href="https://github.com/huertatipografica/Alegreya">Alegreya</a>{' '}
-                de Juan Pablo del Peral (Huerta Tipográfica), sous licence{' '}
-                <a href="https://openfontlicense.org/">SIL Open Font License 1.1</a>.
-              </p>
-              <p>
-                Icônes : <a href="https://fontawesome.com/">Font Awesome Free</a> (CC BY 4.0).
-              </p>
-              <p>
-                Code :{' '}
-                <a href="https://github.com/adlecorre/hershel">github.com/adlecorre/hershel</a>
-              </p>
+              <dl class="credits">
+                <dt>Le jeu</dt>
+                <dd>
+                  <cite>Professeur Layton et l’Étrange Village</cite> © Level-5 : énigmes, images,
+                  sons et musique (composée par Tomohito Nishiura).
+                </dd>
+                <dt>Polices</dt>
+                <dd>
+                  <ul>
+                    <li>
+                      « Professor Layton », titres : innards333, d’après « Prof. Layton » d’ocheung,{' '}
+                      <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> (
+                      <a href={licenseUrl}>licence</a>, <a href={readmeUrl}>notice</a>).
+                    </li>
+                    <li>
+                      <a href="https://github.com/googlefonts/pinyon-script">Pinyon Script</a>, logo
+                      : Nicole Fally, <a href="https://openfontlicense.org/">SIL OFL 1.1</a>.
+                    </li>
+                    <li>
+                      <a href="https://github.com/huertatipografica/Alegreya">Alegreya</a>, texte :
+                      Juan Pablo del Peral (Huerta Tipográfica),{' '}
+                      <a href="https://openfontlicense.org/">SIL OFL 1.1</a>.
+                    </li>
+                  </ul>
+                </dd>
+                <dt>Icônes</dt>
+                <dd>
+                  <a href="https://fontawesome.com/">Font Awesome Free</a>, CC BY 4.0 ; le chapeau
+                  et les boutons viennent du jeu.
+                </dd>
+                <dt>Hershel</dt>
+                <dd>
+                  Projet personnel et éducatif, sans but commercial.{' '}
+                  <a href="https://github.com/adlecorre/hershel">Code source</a>
+                </dd>
+              </dl>
             </div>
-          </Hanging>
+          </div>
           <div class="set__back">
             <PuppetButton href={hrefFor.home()} sway={8}>
               ← Retour

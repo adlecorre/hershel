@@ -305,39 +305,6 @@
   bottom: calc(var(--stage-bottom) * 0.35);
 }
 
-/* --- Éléments suspendus ------------------------------------------------------------ */
-.hang {
-  position: relative;
-  transform-origin: 50% -40vh;
-  animation: sway calc(5.2s + var(--sway-seed, 0) * 0.37s) ease-in-out infinite alternate;
-  animation-delay: calc(var(--sway-seed, 0) * -1.3s);
-}
-
-.hang__string {
-  position: absolute;
-  bottom: 100%;
-  width: 2px;
-  height: 120vh;
-  background: linear-gradient(to bottom, rgb(240 220 180 / 0), rgb(240 220 180 / 0.75));
-}
-
-.hang__string--left {
-  left: 18%;
-}
-
-.hang__string--right {
-  right: 18%;
-}
-
-@keyframes sway {
-  from {
-    transform: rotate(-0.9deg) translateY(-2px);
-  }
-  to {
-    transform: rotate(0.9deg) translateY(2px);
-  }
-}
-
 /* --- Logo -------------------------------------------------------------------------- */
 .home__title {
   width: min(78vw, 640px);
@@ -760,13 +727,13 @@ a.game-card::after {
 }
 
 .hang--scroll {
-  width: min(86vw, 600px);
+  width: min(86vw, 640px);
   margin-top: clamp(1rem, 5vh, 3rem);
 }
 
 .scroll-panel {
   position: relative;
-  padding: 1.4rem 1.6rem;
+  padding: 1.6rem clamp(1.2rem, 4vw, 2.6rem) 1.4rem;
   color: var(--ink);
   background: linear-gradient(90deg, #ead6a6, #f8ecd0 12%, #f8ecd0 88%, #ead6a6);
   box-shadow: 0 16px 30px rgb(0 0 0 / 0.55);
@@ -800,8 +767,58 @@ a.game-card::after {
   color: var(--accent);
 }
 
-.scroll-panel p {
-  margin: 0.5rem 0;
+/* Crédits en programme de théâtre : rubrique à gauche, contenu à droite. */
+.credits {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.9rem 1.4rem;
+  margin: 1.2rem 0 0.4rem;
+  font-size: clamp(0.95rem, 1.5vw, 1.08rem);
+  line-height: 1.5;
+}
+
+.credits dt {
+  padding-top: 0.1em;
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  color: #9a6a1c;
+}
+
+.credits dd {
+  margin: 0;
+}
+
+.credits ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits li + li {
+  margin-top: 0.35rem;
+}
+
+.credits a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgb(138 47 31 / 0.3);
+}
+
+.credits a:hover,
+.credits a:focus-visible {
+  border-bottom-color: currentColor;
+}
+
+@media (max-width: 640px) {
+  .credits {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .credits dd + dt {
+    margin-top: 0.8rem;
+  }
 }
 
 /* --- Pages d'énigmes, rideau ouvert ------------------------------------------------- */
@@ -939,7 +956,6 @@ a.game-card::after {
   .home__title .logo,
   .progress-board,
   .float,
-  .hang,
   .puppet-button {
     animation: none;
   }
