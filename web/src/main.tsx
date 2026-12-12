@@ -8,7 +8,9 @@ import '@fontsource/limelight/400.css';
 import './index.css';
 import './theatre.css';
 import { App } from './app.tsx';
+import { installTouchGuard } from './core/touch-guard.ts';
 
 const root = document.getElementById('app');
 if (!root) throw new Error('Élément #app introuvable');
+installTouchGuard();
 render(<App />, root);
