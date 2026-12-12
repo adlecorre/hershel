@@ -1,6 +1,6 @@
 import { assetRef, numberLabel, puzzleText, type Catalog } from '../core/data.ts';
 import { Picture } from '../core/picture.tsx';
-import { useSolved } from '../core/progress.ts';
+import { totalScore, useSolved } from '../core/progress.ts';
 import { hrefFor } from '../core/router.ts';
 import { KINDS, OTHER_KIND, findKind, kindOf } from '../mechanics/kinds.ts';
 import { hasMechanic } from '../mechanics/registry.ts';
@@ -31,6 +31,10 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
       : puzzles;
   const solved = useSolved(catalog.game.game.id);
   const solvedCount = puzzles.filter((p) => solved.has(p.id)).length;
+  // Picarats gagnés (valeur au moment de la résolution, baissée par les échecs) sur le
+  // total possible : même calcul que le tableau de l'accueil.
+  const score = totalScore(catalog.game.game.id, puzzles);
+  const maxScore = puzzles.reduce((sum, p) => sum + (p.picarats?.[0] ?? 0), 0);
   // Énigme au hasard : parmi les jouables de la liste affichée, tirée au moment du clic.
   const playable = shown.filter((p) => hasMechanic(p.mechanic)).map((p) => p.id);
   const openRandom = () => {
@@ -72,6 +76,12 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
             <span>
               <strong>{solvedCount}</strong>
               <span class="index__of"> / {puzzles.length} résolues</span>
+            </span>
+          </p>
+          <p class="index__score" aria-label={`${score} picarats sur ${maxScore}`}>
+            <span>
+              <strong>{score}</strong>
+              <span class="index__of"> / {maxScore} picarats</span>
             </span>
           </p>
         </div>

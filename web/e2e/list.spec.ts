@@ -44,9 +44,12 @@ test('liste : filtrer par façon de jouer, puis revenir à toutes', async ({ pag
 test('liste : compteur et marque des énigmes résolues', async ({ page }) => {
   await page.goto('/#/enigmes');
   await expect(page.locator('.index__solved strong')).toHaveText('0');
+  await expect(page.locator('.index__score')).toHaveText('0 / 5302 picarats');
   await page.evaluate(() => localStorage.setItem('hershel:curious-village:solved', '[2,9]'));
   await page.reload();
   await expect(page.locator('.index__solved strong')).toHaveText('2');
+  // Picarats : 20 (énigme 2) + 25 (énigme 9), à leur pleine valeur, sans échec.
+  await expect(page.locator('.index__score strong')).toHaveText('45');
   await expect(page.locator('.card--solved')).toHaveCount(2);
   await expect(page.locator('.card[href="#/puzzle/9"]')).toContainText('Résolue');
 });

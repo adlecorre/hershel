@@ -402,8 +402,14 @@ textarea {
    celle du titre, plus haute, décalait le nombre). */
 .index__tools {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
+  gap: 0.6rem 1.25rem;
+}
+
+/* Chaque outil reste sur une ligne ; sur téléphone, ce sont eux qui passent à la ligne. */
+.index__tools > * {
+  white-space: nowrap;
 }
 
 /* Énigme au hasard : discrète, dans le ton des filtres. */
@@ -444,7 +450,8 @@ textarea {
   transform: rotate(-20deg);
 }
 
-.index__solved {
+.index__solved,
+.index__score {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -454,7 +461,8 @@ textarea {
   text-shadow: 0 1px 2px #000;
 }
 
-.index__solved strong {
+.index__solved strong,
+.index__score strong {
   font-size: 1.45rem;
   font-weight: 700;
   color: var(--gold, #d9a441);
