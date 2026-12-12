@@ -14,7 +14,9 @@
 
 :root {
   --curtain-w: clamp(26px, 8.5vw, 140px);
-  --valance-h: clamp(40px, 12vh, 120px);
+  /* Plafonné par la largeur : sur un téléphone en portrait, 12vh ferait un lambrequin
+     démesuré et un grand vide au-dessus du contenu. */
+  --valance-h: clamp(40px, min(12vh, 18vw), 120px);
   /* Marge du bas de la scène (le plancher a été retiré). */
   --stage-bottom: clamp(24px, 8vh, 72px);
   --velvet-dark: #4d0812;

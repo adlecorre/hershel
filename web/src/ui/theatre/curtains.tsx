@@ -58,6 +58,12 @@ interface Layout {
   valance: number;
   /** Hauteur de l'embrasse qui retient le rideau ouvert. */
   tie: number;
+  /**
+   * Hauteur de référence des détails (ondulations, gland, pincement) : la hauteur, plafonnée
+   * à 1,4 fois la largeur. Sur un téléphone en portrait, les détails gardent ainsi les
+   * proportions d'un écran large au lieu de s'étirer sur toute la hauteur.
+   */
+  ref: number;
 }
 
 export function layoutFor(width: number, height: number): Layout {
@@ -67,8 +73,8 @@ export function layoutFor(width: number, height: number): Layout {
   const h = Math.ceil(height / px);
   // Mêmes bornes que --curtain-w et --valance-h (styles/theatre.css).
   const open = clamp(width * 0.085, 26, 140) / px;
-  const valance = clamp(height * 0.12, 40, 120) / px;
-  return { px, w, h, open, valance, tie: h * 0.6 };
+  const valance = clamp(Math.min(height * 0.12, width * 0.18), 40, 120) / px;
+  return { px, w, h, open, valance, tie: h * 0.6, ref: Math.min(h, w * 1.4) };
 }
 
 /**
@@ -95,7 +101,7 @@ export function drapeWidth(L: Layout, y: number, openness: number): number {
  * (rideaux sortis par les côtés, lambrequin remonté).
  */
 export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, away = 0) {
-  const { w, h, tie } = L;
+  const { w, h, tie, ref } = L;
   buf.fill(0);
   if (away >= 1) return;
   // Décalages du retrait : les rideaux sortent par les côtés, le lambrequin remonte.
@@ -105,8 +111,11 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, a
   const inside = (x: number) => x >= 0 && x < w;
   const gust = 0.65 + 0.35 * Math.sin(t * 0.23) * Math.sin(t * 0.071 + 1);
   const top = Math.floor(L.valance * 0.4);
-  // Nombre de plis d'un rideau : peu et larges une fois noué, plus nombreux déplié.
-  const folds = 4 + 5 * (1 - openness);
+  // Nombre de plis d'un rideau : peu et larges une fois noué, plus nombreux déplié. Noué,
+  // un pli fait au moins ~14 pixels de canvas : un rideau étroit (téléphone) en a moins,
+  // plutôt que des plis si fins qu'ils deviennent des rayures.
+  const tiedFolds = clamp((L.open * 1.5) / 14, 2.5, 4);
+  const folds = tiedFolds + (9 - tiedFolds) * (1 - openness);
   // L'embrasse ne se noue qu'une fois le rideau presque ouvert.
   const tied = clamp((openness - 0.88) / 0.12, 0, 1);
 
@@ -127,23 +136,25 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, a
   // ils se resserrent au nœud et s'ouvrent en éventail dessous.
   for (let y = top; y < h; y++) {
     const v = y / h;
+    // Coordonnée des ondulations : en hauteurs de référence, pour ne pas étirer les vagues.
+    const vr = y / ref;
     const below = clamp((y - tie) / (h - tie), 0, 1);
     // Le bas flotte ; noué, seul ce qui pend sous l'embrasse bouge vraiment.
     const free = openness * (0.15 + below) + (1 - openness) * v ** 1.4;
     // Pincement : ombre autour du nœud.
-    const pinch = 1 - 0.4 * tied * Math.exp(-(((y - tie) / (h * 0.05)) ** 2));
-    const under = 1 - 0.4 * Math.max(0, 1 - (y - L.valance) / (h * 0.12));
+    const pinch = 1 - 0.4 * tied * Math.exp(-(((y - tie) / (ref * 0.05)) ** 2));
+    const under = 1 - 0.4 * Math.max(0, 1 - (y - L.valance) / (ref * 0.12));
     const shade = pinch * under * (1 - 0.25 * v * v);
     for (const side of [0, 1] as const) {
       const ph = side * 2.1;
       const wave =
         gust *
         (0.6 + 3 * free) *
-        (Math.sin(2 * Math.PI * (t * 0.31 + v * 1.25) + ph) +
-          0.45 * Math.sin(2 * Math.PI * (t * 0.17 - v * 2.6) + ph * 1.7));
+        (Math.sin(2 * Math.PI * (t * 0.31 + vr * 1.25) + ph) +
+          0.45 * Math.sin(2 * Math.PI * (t * 0.17 - vr * 2.6) + ph * 1.7));
       const width = drapeWidth(L, y, openness) + wave;
       const edge = Math.round(width);
-      const sway = free * 0.25 * Math.sin(2 * Math.PI * (t * 0.27 + v * 1.1) + ph);
+      const sway = free * 0.25 * Math.sin(2 * Math.PI * (t * 0.27 + vr * 1.1) + ph);
       for (let i = 0; i < edge && i < w; i++) {
         const u = i / width;
         const fold = 0.5 + 0.5 * Math.cos(2 * Math.PI * (u * folds + sway));
@@ -171,8 +182,8 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, a
   // pèse : accroché haut contre le mur, il descend vers le bord du rideau en se creusant au
   // milieu, et le gland pend à son point le plus bas.
   if (tied > 0) {
-    const tassel = Math.max(9, Math.round(h * 0.075));
-    const sag = Math.max(3, Math.round(h * 0.03));
+    const tassel = Math.max(9, Math.round(ref * 0.075));
+    const sag = Math.max(3, Math.round(ref * 0.03));
     for (const side of [0, 1] as const) {
       const span = Math.round(drapeWidth(L, tie, openness));
       const sway = Math.round(0.8 * Math.sin(t * 1.3 + side));
