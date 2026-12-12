@@ -5,7 +5,8 @@ import { hrefFor } from '../core/router.ts';
 import { KINDS, OTHER_KIND, findKind, kindOf } from '../mechanics/kinds.ts';
 import { hasMechanic } from '../mechanics/registry.ts';
 import { buttonArt } from './command-button.tsx';
-import { faDice, faStar } from '@fortawesome/free-solid-svg-icons';
+import { faDice, faFilter, faStar } from '@fortawesome/free-solid-svg-icons';
+import { useState } from 'preact/hooks';
 import { music } from '../core/music.ts';
 import { Icon } from './icon.tsx';
 import { pickRandom } from './random-puzzle.ts';
@@ -23,6 +24,8 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
   }
   const kinds = [...KINDS, OTHER_KIND].filter((k) => counts.has(k.id));
   const bonusOnly = kind === BONUS_FILTER;
+  // Filtres repliés par défaut : surtout utiles pour tester. Ouverts si l'un est actif.
+  const [filtersOpen, setFiltersOpen] = useState(Boolean(active) || bonusOnly);
   const bonusCount = puzzles.filter((p) => p.bonus).length;
   const shown = bonusOnly
     ? puzzles.filter((p) => p.bonus)
@@ -68,6 +71,16 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
               Au hasard
             </button>
           )}
+          <button
+            type="button"
+            class="index__random index__filter"
+            aria-expanded={filtersOpen}
+            aria-controls="filters"
+            onClick={() => setFiltersOpen((o) => !o)}
+          >
+            <Icon icon={faFilter} />
+            Filtrer
+          </button>
           <p
             class="index__solved"
             aria-label={`${solvedCount} énigmes résolues sur ${puzzles.length}`}
@@ -87,7 +100,12 @@ export function PuzzleList({ catalog, kind }: { catalog: Catalog; kind?: string 
         </div>
       </header>
       {/* Filtres discrets : du texte, une ligne qui défile sur téléphone. */}
-      <nav class="filters" aria-label="Filtrer par façon de jouer">
+      <nav
+        id="filters"
+        class="filters"
+        aria-label="Filtrer par façon de jouer"
+        hidden={!filtersOpen}
+      >
         <a
           class="filter"
           href={hrefFor.list()}

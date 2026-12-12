@@ -22,6 +22,11 @@ test('liste : filtrer par façon de jouer, puis revenir à toutes', async ({ pag
   const cards = page.locator('.list .card');
   await expect(cards).toHaveCount(163);
 
+  // Filtres repliés par défaut, derrière « Filtrer ».
+  const toggle = page.getByRole('button', { name: 'Filtrer' });
+  await expect(page.getByRole('link', { name: /^Faire glisser/ })).toBeHidden();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
   await page.getByRole('link', { name: /^Faire glisser/ }).click();
   await expect(page).toHaveURL(/#\/enigmes\?type=glisser$/);
   await expect(cards).toHaveCount(13);
@@ -112,6 +117,7 @@ test('liste : une énigme cachée sous les rideaux ne s’ouvre pas', async ({ p
 test('liste : les 28 énigmes bonus, marquées et filtrables', async ({ page }) => {
   await page.goto('/#/enigmes');
   await expect(page.locator('.card__badge--bonus')).toHaveCount(28);
+  await page.getByRole('button', { name: 'Filtrer' }).click();
   await page.getByRole('link', { name: /^Bonus 28$/ }).click();
   await expect(page).toHaveURL(/#\/enigmes\?type=bonus$/);
   await expect(page.locator('.card')).toHaveCount(28);

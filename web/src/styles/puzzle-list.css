@@ -48,7 +48,7 @@
 }
 
 /* Filtres : du texte en petites capitales, sans cadre ; le filtre choisi est souligné d'or. */
-.filters {
+.filters:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.1rem 1.1rem;
@@ -314,8 +314,14 @@
   border-bottom-color: var(--gold, #d9a441);
 }
 
-.index__random:hover .icon {
+.index__random:not(.index__filter):hover .icon {
   transform: rotate(-20deg);
+}
+
+/* « Filtrer » ouvert : souligné d'or, comme un filtre choisi. */
+.index__filter[aria-expanded='true'] {
+  opacity: 1;
+  border-bottom-color: var(--gold, #d9a441);
 }
 
 .index__solved,
