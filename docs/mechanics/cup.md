@@ -30,9 +30,15 @@
   bande de consigne (182, 432)–(587, 471) ; « ℓ » à x = 194, 384, 554 (y 394–423). Le
   deuxième est 10 px plus près de son verre que les autres : le portage place chaque
   quantité d'après ces positions mesurées, pas d'après un écart fixe.
-- Consigne : le texte occupe 52 px de haut (lignes 3 à 55 de son image), plus que la bande
-  jaune (39 px), dont il débordait par le haut. Le portage le réduit à 82 % et le centre
-  sur sa partie dessinée (choix du portage, 12/12/2026).
+- **Bande jaune retirée** (choix du portage, à la demande de l'utilisateur) : le pipeline
+  dérive `bg/cup_bg.counter.png` (`counter.py`), où la bande est recouverte par le bois
+  du comptoir lui-même : chaque ligne reprend le bois 44 px plus bas, teinte corrigée
+  d'après le bois voisin à la même hauteur. Rien n'est dessiné.
+- Consigne : posée sur le bois nu, à sa taille, centrée dans la planche du bas (de
+  l'arête du comptoir, y = 431, au bas de la scène) sur sa partie dessinée (lignes 3 à 55
+  de son image).
+- Quantités : « contenu/capacité » (ex. 3/5) devant le « ℓ » du fond, la capacité en plus
+  petit. Le jeu n'affiche que le contenu (choix du portage).
 
 ## Choix du portage
 - Toucher un verre le soulève, toucher un autre verse, retoucher le même le repose
@@ -44,9 +50,11 @@
   des fonctions du jeu `oCupObject::MoveToTarget`, `DoFill`, `MoveBack` (**hypothèse** :
   leur code n'est pas lu, ni l'angle ni les durées). Le liquide monte et descend en
   0,5 s. Tout est coupé avec `prefers-reduced-motion`.
-- Le but atteint valide tout seul. Le jeu n'a pas d'« annuler le dernier coup » : son bouton Annuler (`SetRetryButtonEnable`) remet tout à zéro, grisé tant qu'aucun coup n'est joué (`qCupObject::Do`). `oCupObject::MoveBack` existe mais
-  n'est appelé par aucun code repéré. **Choix de l'appli** : Annuler défait le dernier coup (`undo`), jugé indispensable ;
-  Réessayer après un échec repart de zéro.
+- Le but atteint valide tout seul. Comme dans le jeu, le bouton remet tout à zéro
+  (« Recommencer »), grisé tant qu'aucun coup n'est joué (`SetRetryButtonEnable`,
+  `qCupObject::Do`). Un « annuler le dernier coup » avait été ajouté, puis retiré à la
+  demande de l'utilisateur : la mécanique n'a plus d'`undo`. `oCupObject::MoveBack`
+  existe mais n'est appelé par aucun code repéré.
 - Mode débug : la plus courte solution est rejouée dans l'historique (compteur juste).
 
 ## Pas de bouton « Valider »

@@ -17,6 +17,7 @@ from pipeline.common.gds import Command, parse
 from pipeline.games.curious_village import board as board_parts
 from pipeline.games.curious_village import card as card_parts
 from pipeline.games.curious_village import corrections, emblem, numbering
+from pipeline.games.curious_village import counter as counter_parts
 from pipeline.games.curious_village import judgement as judge
 from pipeline.games.curious_village import thumbnail as thumb_parts
 
@@ -344,6 +345,9 @@ def logical_files(apk: Apk, pid: int, commands: list[Command]) -> list[str]:
     return sorted(f for f in found if exists(f))
 
 
+CUP_BACKGROUND = "bg/cup_bg.png"
+
+
 def background_of(pid: int, commands: list[Command], files: list[str]) -> str | None:
     for c in commands:
         if c.opcode == OP_BACKGROUND and c.args and isinstance(c.args[0], str):
@@ -362,6 +366,7 @@ DERIVED = {
     ".emblem.png": emblem.emblem,
     ".thumb.png": thumb_parts.thumbnail,
     ".board.png": board_parts.board,
+    ".counter.png": counter_parts.counter,
 }
 
 
@@ -382,6 +387,7 @@ def transform_of(logical: str):  # noqa: ANN201
 
 TRANSFORM_VERSION = (
     f"{card_parts.VERSION}+{emblem.VERSION}+{thumb_parts.VERSION}+{board_parts.VERSION}"
+    f"+{counter_parts.VERSION}"
 )
 
 
@@ -435,6 +441,12 @@ def extract(z: zipfile.ZipFile, only: set[int] | None = None) -> Extraction:
         all_files.update(files)
         assets: dict[str, Any] = {"files": files}
         background = background_of(pid, commands, files) or engine_background(mechanic, commands)
+        # Récipients : le fond sans la bande jaune de la consigne (counter.py).
+        if background == CUP_BACKGROUND:
+            background = CUP_BACKGROUND.replace(".png", ".counter.png")
+            files[files.index(CUP_BACKGROUND)] = background
+            all_files.discard(CUP_BACKGROUND)
+            all_files.add(background)
         if background:
             assets["background"] = background
         widgets = _widgets(apk, pid)
