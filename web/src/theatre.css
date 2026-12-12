@@ -303,30 +303,6 @@
   width: min(78vw, 640px);
   margin: clamp(1rem, 6vh, 3.5rem) 0 0;
   filter: drop-shadow(0 14px 10px rgb(0 0 0 / 0.45));
-  /* Le logo flotte : il monte, descend et pivote à peine, sur deux rythmes décalés. */
-  animation: float 6.4s ease-in-out infinite alternate;
-}
-
-.home__title .logo {
-  animation: drift 9.7s ease-in-out infinite alternate;
-}
-
-@keyframes float {
-  from {
-    transform: translateY(-9px);
-  }
-  to {
-    transform: translateY(9px);
-  }
-}
-
-@keyframes drift {
-  from {
-    transform: rotate(-1.6deg) translateX(-4px);
-  }
-  to {
-    transform: rotate(1.4deg) translateX(5px);
-  }
 }
 
 .logo {
@@ -426,7 +402,6 @@
   /* Tailles des valeurs en largeur du panneau. */
   container-type: inline-size;
   filter: drop-shadow(0 12px 14px rgb(0 0 0 / 0.5));
-  animation: bob 4.3s ease-in-out infinite alternate;
 }
 
 .progress-board__value {
@@ -474,8 +449,6 @@
   flex-direction: column;
   align-items: center;
   text-decoration: none;
-  animation: bob calc(3.1s + var(--sway-seed, 0) * 0.29s) ease-in-out infinite alternate;
-  animation-delay: calc(var(--sway-seed, 0) * -0.9s);
 }
 
 .puppet-button__plank {
@@ -558,15 +531,6 @@
   outline-offset: 4px;
 }
 
-@keyframes bob {
-  from {
-    transform: translateY(-3px) rotate(-0.8deg);
-  }
-  to {
-    transform: translateY(3px) rotate(0.8deg);
-  }
-}
-
 /* --- Choix du jeu : affiches suspendues -------------------------------------------- */
 .set--games {
   overflow-y: auto;
@@ -580,12 +544,6 @@
   align-items: center;
   gap: clamp(1.2rem, 4vw, 3.5rem);
   margin: clamp(1rem, 4vh, 2.5rem) 0 calc(var(--stage-bottom) + 5rem);
-}
-
-/* Flotte doucement sur place, comme les boutons (sans fil). */
-.float {
-  animation: bob calc(3.6s + var(--sway-seed, 0) * 0.31s) ease-in-out infinite alternate;
-  animation-delay: calc(var(--sway-seed, 0) * -0.8s);
 }
 
 .games__main {
@@ -1022,14 +980,6 @@ a.game-card::after {
   .world,
   .backdrop__layer {
     transition: none;
-  }
-
-  .home__title,
-  .home__title .logo,
-  .progress-board,
-  .float,
-  .puppet-button {
-    animation: none;
   }
 }
 

@@ -44,28 +44,21 @@ function GameIcon({ catalog, icon }: { catalog: Catalog; icon: keyof typeof ICON
   );
 }
 
-/** Planche de bois qui flotte doucement, comme le logo. */
+/** Planche de bois, immobile ; elle se soulève au survol. */
 function PuppetButton({
   href,
   children,
   onClick,
-  sway = 0,
   small = false,
 }: {
   href: string;
   children: ComponentChildren;
   onClick?: () => void;
-  sway?: number;
   /** Bouton secondaire, plus petit (Crédits). */
   small?: boolean;
 }) {
   return (
-    <a
-      class={`puppet-button${small ? ' puppet-button--small' : ''}`}
-      href={href}
-      onClick={onClick}
-      style={{ '--sway-seed': sway }}
-    >
+    <a class={`puppet-button${small ? ' puppet-button--small' : ''}`} href={href} onClick={onClick}>
       <span class="puppet-button__plank">{children}</span>
     </a>
   );
@@ -105,24 +98,19 @@ export function Scene({
     <div class="scene">
       <div class="world" style={{ transform: `translate(${-cx * 100}%, ${-cy * 100}%)` }}>
         <section {...set('home')} aria-label="Accueil">
-          {/* Le logo flotte, libre : ni fil ni tige. */}
           <h1 class="home__title">
             <Logo emblem={catalog && assetRef(catalog, catalog.game.ui?.emblem)?.src} />
           </h1>
           <div class="home__body">
             {catalog && <ProgressBoard catalog={catalog} />}
             <nav class="home__menu" aria-label="Menu principal">
-              <PuppetButton href={hrefFor.games()} onClick={() => music.unlock()} sway={1}>
+              <PuppetButton href={hrefFor.games()} onClick={() => music.unlock()}>
                 {catalog && <GameIcon catalog={catalog} icon="hat" />}
                 Jouer
               </PuppetButton>
               {/* Comme le bouton « Continuer » du jeu (son icône de parchemin). */}
               {last && (
-                <PuppetButton
-                  href={hrefFor.puzzle(last.id)}
-                  onClick={() => music.unlock()}
-                  sway={3}
-                >
+                <PuppetButton href={hrefFor.puzzle(last.id)} onClick={() => music.unlock()}>
                   {catalog && <GameIcon catalog={catalog} icon="scroll" />}
                   <span class="puppet-button__text">
                     Continuer
@@ -130,7 +118,7 @@ export function Scene({
                   </span>
                 </PuppetButton>
               )}
-              <PuppetButton href={hrefFor.credits()} onClick={() => music.unlock()} sway={2} small>
+              <PuppetButton href={hrefFor.credits()} onClick={() => music.unlock()} small>
                 Crédits
               </PuppetButton>
             </nav>
@@ -139,11 +127,11 @@ export function Scene({
 
         <section {...set('games')} aria-label="Choix du jeu">
           <h2 class="set__title set__title--logo">Choisissez une aventure</h2>
-          {/* Les affiches flottent, sans fil (comme le logo). Le jeu 1 en grand ; les deux
+          {/* Affiches immobiles, sans fil. Le jeu 1 en grand ; les deux
               autres, annoncés, à côté. */}
           <div class="games">
             {GAMES.filter((g) => g.playable).map((g) => (
-              <div key={g.id} class="games__main float" style={{ '--sway-seed': 3 }}>
+              <div key={g.id} class="games__main">
                 <a
                   class="game-card"
                   href={hrefFor.list()}
@@ -172,8 +160,8 @@ export function Scene({
               </div>
             ))}
             <ul class="games__soon">
-              {GAMES.filter((g) => !g.playable).map((g, i) => (
-                <li key={g.id} class="float" style={{ '--sway-seed': i + 4 }}>
+              {GAMES.filter((g) => !g.playable).map((g) => (
+                <li key={g.id}>
                   <div class="game-card game-card--soon" aria-disabled="true">
                     <span class="game-card__soon">Bientôt</span>
                     <span class="game-card__name">{g.title}</span>
@@ -183,14 +171,12 @@ export function Scene({
             </ul>
           </div>
           <div class="set__back">
-            <PuppetButton href={hrefFor.home()} sway={6}>
-              ← Retour
-            </PuppetButton>
+            <PuppetButton href={hrefFor.home()}>← Retour</PuppetButton>
           </div>
         </section>
 
         <section {...set('credits')} aria-label="Crédits">
-          <div class="hang--scroll float" style={{ '--sway-seed': 7 }}>
+          <div class="hang--scroll">
             <div class="scroll-panel">
               <h2>Crédits</h2>
               <dl class="credits">
@@ -232,9 +218,7 @@ export function Scene({
             </div>
           </div>
           <div class="set__back">
-            <PuppetButton href={hrefFor.home()} sway={8}>
-              ← Retour
-            </PuppetButton>
+            <PuppetButton href={hrefFor.home()}>← Retour</PuppetButton>
           </div>
         </section>
       </div>
