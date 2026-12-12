@@ -27,6 +27,30 @@ const LABEL = { gap: 2, w: 56, y: 394, h: 30 };
 const WALL = { side: 5, bottom: 5, top: 12 };
 const AUTO_SUBMIT_MS = 700;
 
+/**
+ * Versement animé, d'après les fonctions du jeu `oCupObject::MoveToTarget`, `DoFill`
+ * et `MoveBack` (**hypothèse** : seuls leurs noms sont lus, pas leur code) : le verre
+ * va au-dessus de la cible, s'incline et verse (filet de liquide, niveaux qui
+ * changent), puis revient. Coupé avec `prefers-reduced-motion`.
+ */
+const POUR = { goMs: 350, pourMs: 750, backMs: 350 };
+/** Inclinaison du verre qui verse (degrés). */
+const TILT = 55;
+/** Hauteur du bec au-dessus du bord de la cible (px de scène). */
+const LIP_GAP = 22;
+/** Le bec vise ce point de la largeur de la cible, depuis son bord le plus proche. */
+const LIP_INSET = 0.3;
+const STREAM_WIDTH = 6;
+
+const reducedMotion = () =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+interface Pouring {
+  from: number;
+  to: number;
+  phase: 'go' | 'pour' | 'back';
+}
+
 const liters = (tenths: number) => (tenths / 10).toLocaleString('fr-FR');
 
 interface ViewProps {
@@ -35,12 +59,14 @@ interface ViewProps {
   sprites: SpriteSheet | undefined;
   levels: Levels;
   lifted: number | null;
+  pouring: Pouring | null;
   moves: number;
   onCup: (i: number) => void;
   onEscape: () => void;
 }
 
-function CupView({ def, sheet, sprites, levels, lifted, moves, onCup, onEscape }: ViewProps) {
+function CupView(props: ViewProps) {
+  const { def, sheet, sprites, levels, lifted, pouring, moves, onCup, onEscape } = props;
   const names = Object.keys(sprites?.animations ?? {});
   const frameOf = (name: string | undefined): Rect | undefined =>
     name === undefined ? undefined : sprites?.frames[sprites.animations[name]?.[0] ?? -1];
@@ -49,6 +75,26 @@ function CupView({ def, sheet, sprites, levels, lifted, moves, onCup, onEscape }
       ? frameStyle(sheet.src, { width: sheet.width, height: sheet.height }, frame)
       : {};
   const hint = frameOf(lifted === null ? 'touch' : 'float');
+  const sizeOf = (i: number) => {
+    const cup = def.cups[i];
+    const frame = cup && frameOf(names[cup.animation - 1]);
+    return { w: frame?.width ?? 80, h: frame?.height ?? 100 };
+  };
+  /** Bec du verre qui verse et sens du versement (1 : vers la droite). */
+  const lip = (() => {
+    if (!pouring || pouring.phase === 'back') return null;
+    const from = def.cups[pouring.from];
+    const to = def.cups[pouring.to];
+    if (!from || !to) return null;
+    const side = to.x > from.x ? 1 : -1;
+    const t = sizeOf(pouring.to);
+    return {
+      side,
+      x: to.x - side * t.w * (0.5 - LIP_INSET),
+      y: to.y - t.h - LIP_GAP,
+      bottom: to.y - WALL.bottom,
+    };
+  })();
 
   return (
     <div
@@ -88,14 +134,31 @@ function CupView({ def, sheet, sprites, levels, lifted, moves, onCup, onEscape }
         const h = frame?.height ?? 100;
         const level = levels[i] ?? 0;
         const fill = cup.capacity ? level / cup.capacity : 0;
+        const moving = pouring?.from === i;
+        // Verre qui verse : son coin côté cible se pose sur le bec, et il pivote autour.
+        const box =
+          moving && lip
+            ? percentBox(lip.side === 1 ? lip.x - w : lip.x, lip.y, w, h)
+            : percentBox(cup.x - w / 2, cup.y - h, w, h);
+        const tilt =
+          moving && lip && pouring?.phase === 'pour'
+            ? { transform: `rotate(${lip.side * TILT}deg)` }
+            : {};
         return [
           <button
             key={`cup-${i}`}
             type="button"
-            class={`cup__glass${lifted === i ? ' cup__glass--lifted' : ''}`}
+            class={`cup__glass${lifted === i ? ' cup__glass--lifted' : ''}${moving ? ' cup__glass--pouring' : ''}`}
             aria-pressed={lifted === i}
             aria-label={`Récipient de ${liters(cup.capacity)} litres, contient ${liters(level)} litre${level > 10 ? 's' : ''}${lifted === i ? ', soulevé' : ''}`}
-            style={{ ...percentBox(cup.x - w / 2, cup.y - h, w, h), ...style(frame) }}
+            style={{
+              ...box,
+              ...style(frame),
+              ...tilt,
+              ...(moving && lip
+                ? { transformOrigin: lip.side === 1 ? 'top right' : 'top left' }
+                : {}),
+            }}
             onClick={() => onCup(i)}
           >
             <span
@@ -125,6 +188,16 @@ function CupView({ def, sheet, sprites, levels, lifted, moves, onCup, onEscape }
           </span>,
         ];
       })}
+      {lip && pouring?.phase === 'pour' && (
+        <span
+          class="cup__stream"
+          aria-hidden="true"
+          style={{
+            ...percentBox(lip.x - STREAM_WIDTH / 2, lip.y, STREAM_WIDTH, lip.bottom - lip.y),
+            background: def.color,
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -137,7 +210,18 @@ export const mechanic: Mechanic = {
     let levels = startLevels(def);
     let history: Levels[] = [];
     let lifted: number | null = null;
+    let pouring: Pouring | null = null;
+    /** Niveaux montrés pendant le trajet aller (avant le versement). */
+    let shown: Levels | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let steps: ReturnType<typeof setTimeout>[] = [];
+    const stopPouring = () => {
+      steps.forEach(clearTimeout);
+      steps = [];
+      pouring = null;
+      shown = null;
+    };
+    const later = (ms: number, fn: () => void) => steps.push(setTimeout(fn, ms));
 
     const draw = () => {
       ctx.setRetryEnabled(history.length > 0);
@@ -146,21 +230,44 @@ export const mechanic: Mechanic = {
           def={def}
           sheet={sheet}
           sprites={sprites}
-          levels={levels}
+          levels={shown ?? levels}
           lifted={lifted}
+          pouring={pouring}
           moves={history.length}
           onCup={(i) => {
+            if (pouring) return; // un versement à la fois
             if (lifted === null || lifted === i) {
               // Toucher soulève ; retoucher le même repose.
               lifted = lifted === i ? null : i;
             } else {
               const next = pour(def, levels, { from: lifted, to: i });
               if (next !== levels) {
+                const from = lifted;
                 history = [...history, levels];
+                let wait = 0;
+                if (!reducedMotion()) {
+                  // Aller avec les anciens niveaux, versement, retour.
+                  shown = levels;
+                  pouring = { from, to: i, phase: 'go' };
+                  later(POUR.goMs, () => {
+                    shown = null;
+                    if (pouring) pouring = { ...pouring, phase: 'pour' };
+                    draw();
+                  });
+                  later(POUR.goMs + POUR.pourMs, () => {
+                    if (pouring) pouring = { ...pouring, phase: 'back' };
+                    draw();
+                  });
+                  later(POUR.goMs + POUR.pourMs + POUR.backMs, () => {
+                    stopPouring();
+                    draw();
+                  });
+                  wait = POUR.goMs + POUR.pourMs + POUR.backMs;
+                }
                 levels = next;
                 if (isSolved(def, levels)) {
                   clearTimeout(timer);
-                  timer = setTimeout(ctx.submit, AUTO_SUBMIT_MS);
+                  timer = setTimeout(ctx.submit, wait + AUTO_SUBMIT_MS);
                 }
               } else ctx.refuse(); // verre plein, ou rien à verser
               lifted = null;
@@ -180,6 +287,7 @@ export const mechanic: Mechanic = {
     return {
       reset() {
         clearTimeout(timer);
+        stopPouring();
         levels = startLevels(def);
         history = [];
         lifted = null;
@@ -189,6 +297,7 @@ export const mechanic: Mechanic = {
         const last = history[history.length - 1];
         if (!last) return;
         clearTimeout(timer);
+        stopPouring();
         levels = last;
         history = history.slice(0, -1);
         lifted = null;
@@ -198,6 +307,7 @@ export const mechanic: Mechanic = {
       validate: () => checkCup(def, levels),
       solve() {
         clearTimeout(timer);
+        stopPouring();
         levels = startLevels(def);
         history = [];
         for (const m of solveCup(def) ?? []) {
@@ -209,6 +319,7 @@ export const mechanic: Mechanic = {
       },
       destroy() {
         clearTimeout(timer);
+        stopPouring();
         render(null, stage);
       },
     };

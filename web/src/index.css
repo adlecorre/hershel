@@ -1476,6 +1476,32 @@ textarea {
   transform: translateY(-22%);
 }
 
+/* Verre qui verse : il glisse jusqu'au-dessus de la cible, s'incline, puis revient. */
+.cup__glass--pouring {
+  z-index: 2;
+  transition:
+    left 0.35s ease-in-out,
+    top 0.35s ease-in-out,
+    transform 0.3s ease-in-out;
+}
+
+/* Filet de liquide du bec au fond de la cible, déroulé du haut vers le bas. */
+.cup__stream {
+  position: absolute;
+  z-index: 1;
+  opacity: 0.85;
+  border-radius: 3px;
+  transform-origin: top;
+  animation: cup-stream 0.25s ease-in 0.15s both;
+  pointer-events: none;
+}
+
+@keyframes cup-stream {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 .cup__glass:focus-visible {
   outline: 3px dashed var(--ink);
   outline-offset: 3px;

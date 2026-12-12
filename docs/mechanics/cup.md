@@ -34,7 +34,13 @@
 ## Choix du portage
 - Toucher un verre le soulève, toucher un autre verse, retoucher le même le repose
   (Échap aussi). Soulever et reposer ne compte pas comme une opération.
-- Le liquide monte et descend en 0,5 s (coupé avec `prefers-reduced-motion`).
+- **Versement animé** (12/12/2026, demande de l'utilisateur) : le verre glisse au-dessus
+  de la cible (0,35 s), s'incline de 55° autour de son coin côté cible et verse, avec un
+  filet de liquide du bec au fond de la cible pendant que les niveaux changent (0,75 s),
+  puis revient (0,35 s). Pendant ce temps, les touchers sont ignorés. D'après les noms
+  des fonctions du jeu `oCupObject::MoveToTarget`, `DoFill`, `MoveBack` (**hypothèse** :
+  leur code n'est pas lu, ni l'angle ni les durées). Le liquide monte et descend en
+  0,5 s. Tout est coupé avec `prefers-reduced-motion`.
 - Le but atteint valide tout seul. Le jeu n'a pas d'« annuler le dernier coup » : son bouton Annuler (`SetRetryButtonEnable`) remet tout à zéro, grisé tant qu'aucun coup n'est joué (`qCupObject::Do`). `oCupObject::MoveBack` existe mais
   n'est appelé par aucun code repéré. **Choix de l'appli** : Annuler défait le dernier coup (`undo`), jugé indispensable ;
   Réessayer après un échec repart de zéro.
