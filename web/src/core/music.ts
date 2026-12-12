@@ -56,6 +56,8 @@ type Listener = () => void;
 export interface NowPlaying {
   key: string;
   title: string;
+  /** Jeu d'où vient le morceau. */
+  source?: string | undefined;
   /** Change à chaque départ, même du même morceau. */
   serial: number;
 }
@@ -91,6 +93,7 @@ export class Music {
   private playing: Playing | null = null;
   private wanted: Role | null = null;
   private titles = new Map<string, string>();
+  private source: string | undefined;
   nowPlaying: NowPlaying | null = null;
   private listeners = new Set<Listener>();
   unlocked = false;
@@ -109,8 +112,14 @@ export class Music {
   }
 
   /** Titres des morceaux (salle de musique), pour les annoncer quand ils commencent. */
-  setTitles(titles: Record<string, string> | undefined) {
+  setTitles(titles: Record<string, string> | undefined, source?: string) {
     this.titles = new Map(Object.entries(titles ?? {}));
+    this.source = source;
+  }
+
+  /** Musique baissée (écran d'ouverture, jugement) : on ne l'annonce pas encore. */
+  get isDucked() {
+    return this.ducked;
   }
 
   /** Bruitages par rôle (« submit », « back »…). */
@@ -138,6 +147,7 @@ export class Music {
   duck(ms: number) {
     this.ducked = true;
     this.rampBus(0, ms);
+    this.emit();
   }
 
   /** Rend la musique, en fondu. */
@@ -145,6 +155,7 @@ export class Music {
     if (!this.ducked) return;
     this.ducked = false;
     this.rampBus(1, ms);
+    this.emit();
   }
 
   private rampBus(to: number, ms: number) {
@@ -314,7 +325,12 @@ export class Music {
     // Annonce du morceau : son titre dans la salle de musique du jeu (« bgm_003 »…).
     const title = this.titles.get(track.src.match(/bgm_\d+/)?.[0] ?? '');
     if (title) {
-      this.nowPlaying = { key: role, title, serial: (this.nowPlaying?.serial ?? 0) + 1 };
+      this.nowPlaying = {
+        key: role,
+        title,
+        source: this.source,
+        serial: (this.nowPlaying?.serial ?? 0) + 1,
+      };
       this.emit();
     }
   }

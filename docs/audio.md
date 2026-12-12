@@ -33,7 +33,8 @@ Recoupé avec l'écoute : 1 « Thème de Layton » = BGM_009 (menu), 5 « Énigm
 
 Le pipeline ne garde que les titres (`musicTitles` de chaque langue, par fichier
 `bgm_0xx`) : chaque morceau qui commence s'annonce 4 s dans l'angle haut gauche
-(`ui/now-playing.tsx`), sauf en muet. Un choix de la musique des menus parmi les 19
+(`ui/now-playing.tsx`), avec le jeu d'où il vient, sauf en muet ; pendant l'écran d'ouverture d'une
+énigme (musique baissée), l'annonce attend que la musique remonte. Un choix de la musique des menus parmi les 19
 (page Paramètres) a été fait puis retiré le 13/12/2026, à reprendre plus tard : il
 encodait les 19 morceaux (26 Mo d'Opus, chargés à l'écoute seulement).
 

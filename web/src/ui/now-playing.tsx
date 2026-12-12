@@ -21,6 +21,9 @@ export function NowPlaying() {
     const off = music.subscribe(() => {
       const now = music.nowPlaying;
       if (!now || now.serial === seen) return;
+      // Musique baissée (écran d'ouverture d'une énigme) : on l'annoncera quand elle
+      // remontera, au moment où on l'entend vraiment.
+      if (music.isDucked) return;
       seen = now.serial;
       if (music.muted || music.volume === 0) return;
       clearTimeout(hide);
@@ -42,11 +45,12 @@ export function NowPlaying() {
       key={shown.serial}
       class={`now-playing${leaving ? ' now-playing--out' : ''}`}
       role="status"
-      aria-label={`Musique : ${shown.title}`}
+      aria-label={`Musique : ${shown.title}${shown.source ? `, ${shown.source}` : ''}`}
     >
       <Icon icon={faMusic} class="now-playing__icon" />
-      <span class="now-playing__title" aria-hidden="true">
-        {shown.title}
+      <span class="now-playing__text" aria-hidden="true">
+        <span class="now-playing__title">{shown.title}</span>
+        {shown.source && <span class="now-playing__source">{shown.source}</span>}
       </span>
     </div>
   );

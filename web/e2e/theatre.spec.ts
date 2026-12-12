@@ -19,7 +19,7 @@ test('accueil : Jouer mène au choix du jeu, puis à la liste ; Crédits et reto
   await page.getByRole('link', { name: 'Crédits' }).click();
   await expect(page.getByRole('heading', { name: 'Crédits' })).toBeVisible();
   await expect(page.getByText(/CC BY-SA 3.0/)).toBeVisible();
-  await page.getByRole('link', { name: '← Retour' }).last().click();
+  await page.getByRole('link', { name: '← Accueil' }).click();
   await expect(page).toHaveURL(/#\/$/);
 });
 

@@ -291,11 +291,13 @@
     0 0 18px rgb(0 0 0 / 0.8);
 }
 
-.set__back {
+/* Retour à l'accueil depuis un plan de la scène : le lien « ← Accueil » des pages, à la
+   même place (en haut à gauche, sous le lambrequin). */
+.set__home {
   position: absolute;
   z-index: 4;
-  left: calc(var(--curtain-w) + 3vw);
-  bottom: calc(var(--stage-bottom) * 0.35);
+  top: calc(var(--valance-h) + 0.5rem);
+  left: calc(var(--curtain-w) + 1rem);
 }
 
 /* --- Logo -------------------------------------------------------------------------- */
@@ -841,7 +843,7 @@ a.game-card::after {
   top: 0.35rem;
   left: calc(var(--curtain-w) * 0.5 + 0.75rem);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.55rem;
   max-width: calc(100vw - var(--curtain-w) - 5rem);
   color: #f6e9c8;
@@ -860,7 +862,26 @@ a.game-card::after {
   flex: none;
   width: 1.1rem;
   height: 1.1rem;
+  margin-top: 0.45rem;
   filter: drop-shadow(0 2px 0 #2a1308);
+}
+
+.now-playing__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Le jeu d'où vient le morceau, en petit sous le titre. */
+.now-playing__source {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font:
+    italic 400 clamp(0.75rem, 1.2vw, 0.9rem) / 1.2 Alegreya,
+    Georgia,
+    serif;
+  opacity: 0.85;
 }
 
 .now-playing__title {
@@ -1025,13 +1046,14 @@ a.game-card::after {
     width: min(74vw, 320px);
   }
 
-  /* Sur mobile, les affiches s'empilent : « Retour » vient après elles, dans le flux. */
-  .set__back {
+  /* Sur mobile, le plan défile : « ← Accueil » en tête, dans le flux. */
+  .set__home {
     position: relative;
+    top: auto;
     left: auto;
-    bottom: auto;
     flex-shrink: 0;
-    margin: 1rem 0 var(--stage-bottom);
+    align-self: flex-start;
+    margin: calc(var(--valance-h) + 0.25rem) 0 0;
   }
 
   .games {

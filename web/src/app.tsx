@@ -90,7 +90,7 @@ export function App() {
   // Musique : thème des énigmes pendant une énigme, thème principal ailleurs.
   useEffect(() => {
     if (catalog) {
-      music.setTitles(catalog.lang.musicTitles);
+      music.setTitles(catalog.lang.musicTitles, catalog.game.game.title);
       music.setTracks(catalog.game.music, catalog.base);
       music.setSounds(catalog.game.sounds, catalog.base);
       // Les bruitages des boutons, tout de suite ; ceux du jugement, sur l'écran d'énigme.

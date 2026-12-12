@@ -164,6 +164,10 @@ export function Scene({
         </section>
 
         <section {...set('games')} aria-label="Choix du jeu">
+          {/* Comme sur les pages : un lien discret, pas un panneau (demandé le 13/12/2026). */}
+          <a class="app__home set__home" href={hrefFor.home()}>
+            ← Accueil
+          </a>
           <h2 class="set__title set__title--logo">Choisissez une aventure</h2>
           {/* Affiches immobiles, sans fil. Le jeu 1 en grand ; les deux
               autres, annoncés, à côté. */}
@@ -218,12 +222,13 @@ export function Scene({
               ))}
             </ul>
           </div>
-          <div class="set__back">
-            <PuppetButton href={hrefFor.home()}>← Retour</PuppetButton>
-          </div>
         </section>
 
         <section {...set('credits')} aria-label="Crédits">
+          {/* Comme sur les pages : un lien discret, pas un panneau (demandé le 13/12/2026). */}
+          <a class="app__home set__home" href={hrefFor.home()}>
+            ← Accueil
+          </a>
           <div class="programme">
             <div class="programme__card">
               <h2>Crédits</h2>
@@ -264,9 +269,6 @@ export function Scene({
                 </dd>
               </dl>
             </div>
-          </div>
-          <div class="set__back">
-            <PuppetButton href={hrefFor.home()}>← Retour</PuppetButton>
           </div>
         </section>
       </div>
