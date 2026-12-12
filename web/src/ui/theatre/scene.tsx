@@ -307,6 +307,13 @@ export function Scene({
                     <a href="https://fontawesome.com/">Font Awesome Free</a> (CC BY 4.0) ; les
                     boutons viennent du jeu
                   </dd>
+                  <dt>IA</dt>
+                  <dd>
+                    Claude (Anthropic) a servi d’assistant de programmation, y compris pour le code
+                    des rideaux et des croquis. Aucune image n’est générée par IA : les images et
+                    animations du jeu sont extraites, converties et découpées, sans agrandissement
+                    ni retouche par IA.
+                  </dd>
                 </dl>
               </section>
 
