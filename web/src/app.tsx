@@ -14,6 +14,7 @@ import { pickBackdrop } from './ui/theatre/backdrop-pick.ts';
 import { Scene } from './ui/theatre/scene.tsx';
 import { Thinking } from './ui/theatre/thinking.tsx';
 import { followPointer } from './ui/theatre/spotlight.ts';
+import { reducedMotion } from './core/motion.ts';
 
 type State = { status: 'loading' } | { status: 'error'; message: string } | Catalog;
 
@@ -23,9 +24,6 @@ const CURTAIN_HOLD_MS = 120;
 
 /** Rideau levé : noué sur la scène et les pages, retiré pour une énigme. */
 const raised = (r: Route): CurtainState => (stageOf(r) === 'bare' ? 'away' : 'open');
-
-const reducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function App() {
   const route = useRoute();

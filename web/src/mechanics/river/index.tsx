@@ -20,6 +20,7 @@ import {
   type RiverDef,
   type RiverState,
 } from './model.ts';
+import { reducedMotion } from '../../core/motion.ts';
 
 /** Repères choisis sur le fond q12_bg (voir docs/mechanics/river.md). */
 const RAFT = { w: 160, h: 80, y: 300, x: [212, 396] as const };
@@ -183,7 +184,7 @@ export const mechanic: Mechanic = {
   mount({ stage, panel }, ctx): MechanicInstance {
     const def = parseRiver(ctx.puzzle);
     const art: Art = { asset: ctx.asset, sprite: ctx.sprite };
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduced = reducedMotion();
     let state = startState(def);
     /** État de départ, pour griser Annuler tant que rien n'a bougé. */
     const START = JSON.stringify(state);

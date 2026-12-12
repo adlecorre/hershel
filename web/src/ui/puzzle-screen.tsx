@@ -35,6 +35,7 @@ import { Memo } from './memo.tsx';
 import { PicaratGain } from './picarats.tsx';
 import { PuzzleIntro, TouchPrompt, TypedText } from './puzzle-intro.tsx';
 import { Widgets } from './widgets.tsx';
+import { reducedMotion } from '../core/motion.ts';
 
 type MechanicState =
   { status: 'loading' } | { status: 'missing' } | { status: 'ready'; mechanic: Mechanic };
@@ -49,10 +50,6 @@ const RESULT_DELAY_MS = 3000;
 const LEAD_MS = 1400;
 /** Réessayer : fondu au noir avant l'écran d'ouverture (même durée en CSS). */
 const LEAVE_MS = 600;
-
-/** Animations réduites (réglage du système) : pas de séquence de jugement, qui clignote. */
-const reducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface Props {
   catalog: Catalog;

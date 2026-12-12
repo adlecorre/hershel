@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-
-const reducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { reducedMotion } from '../core/motion.ts';
 
 /**
  * Nombre qui passe de `from` à `to` (ralenti à l'arrivée), une fois `start` vrai, après

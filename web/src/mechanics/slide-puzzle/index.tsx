@@ -14,6 +14,7 @@ import {
   type Positions,
   type SlideDef,
 } from './model.ts';
+import { reducedMotion } from '../../core/motion.ts';
 
 /** Délai avant la validation automatique, le temps de voir la dernière pièce arriver. */
 const AUTO_SUBMIT_MS = 450;
@@ -137,7 +138,7 @@ export const mechanic: Mechanic = {
     let history: Move[] = [];
     /** Cases traversées depuis le dernier affichage, par pièce : chemin à animer. */
     let pending = new Map<number, Cell[]>();
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduced = reducedMotion();
 
     const cellBox = (i: number, c: Cell) => {
       const p = def.pieces[i];

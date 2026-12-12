@@ -13,6 +13,7 @@ import {
   type CupDef,
   type Levels,
 } from './model.ts';
+import { reducedMotion } from '../../core/motion.ts';
 
 /** Repères du fond cup_bg, mesurés sur l'image (voir docs/mechanics/cup.md). */
 const COUNTER = { x: 344, y: 48, w: 67, h: 40 };
@@ -48,9 +49,6 @@ const LIP_GAP = 22;
 /** Le bec vise ce point de la largeur de la cible, depuis son bord le plus proche. */
 const LIP_INSET = 0.3;
 const STREAM_WIDTH = 6;
-
-const reducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface Pouring {
   from: number;

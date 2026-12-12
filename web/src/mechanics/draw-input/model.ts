@@ -2,7 +2,7 @@ import { paramsOf, type Puzzle } from '../../core/data.ts';
 
 /**
  * Draw Input2 : le joueur écrit une réponse dans un ou plusieurs champs.
- * Opcodes (voir docs/mechanics/draw-input2.md) :
+ * Opcodes (voir docs/mechanics/draw-input.md) :
  * - 168 [mode, nbChamps] : mode 0 = chiffres, 1 = lettres ;
  * - 250 [index, x, y, longueur] : champ ; x < 0 = position prédéfinie (table du jeu) ;
  * - 251 [index, réponse] : réponse attendue du champ.
