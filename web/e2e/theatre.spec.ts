@@ -15,7 +15,7 @@ test('accueil : Jouer mène au choix du jeu, puis à la liste ; Crédits et reto
   await expect(page).toHaveURL(/#\/enigmes$/);
   await expect(page.getByRole('link', { name: /Paf le chien/ })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Hershel : accueil' }).click();
+  await page.getByRole('link', { name: '← Accueil' }).click();
   await page.getByRole('link', { name: 'Crédits' }).click();
   await expect(page.getByRole('heading', { name: 'Crédits' })).toBeVisible();
   await expect(page.getByText(/CC BY-SA 3.0/)).toBeVisible();

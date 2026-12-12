@@ -9,7 +9,6 @@ import { SoundToggle } from './ui/sound-toggle.tsx';
 import { TapEffect } from './ui/tap-effect.tsx';
 import { JudgementLab } from './ui/judgement/judgement-lab.tsx';
 import { Curtains, type CurtainState } from './ui/theatre/curtains.tsx';
-import { Logo } from './ui/theatre/logo.tsx';
 import { PixelBackdrop } from './ui/theatre/pixel-backdrop.tsx';
 import { Scene } from './ui/theatre/scene.tsx';
 import { Thinking } from './ui/theatre/thinking.tsx';
@@ -162,12 +161,9 @@ export function App() {
       ) : (
         <main class="app">
           <header class="app__header">
-            <a class="app__home" href={hrefFor.home()} aria-label="Hershel : accueil">
-              <Logo
-                class="logo--small"
-                subtitle={false}
-                hat={catalog && assetRef(catalog, catalog.game.ui?.hat)?.src}
-              />
+            {/* Retour discret à l'accueil (plus de logo au-dessus de la liste, 12/12/2026). */}
+            <a class="app__home" href={hrefFor.home()}>
+              ← Accueil
             </a>
           </header>
           {!catalog ? (
