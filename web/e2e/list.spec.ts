@@ -94,6 +94,9 @@ test('liste : une énigme cachée sous les rideaux ne s’ouvre pas', async ({ p
   await expect.poll(async () => (await card.boundingBox())?.y ?? 0).toBeLessThan(20);
   const under = await card.boundingBox();
   if (!under) throw new Error('carte absente');
+  // Ni survol ni clic au travers du tissu.
+  await page.mouse.move(under.x + under.width / 2, 15);
+  expect(await card.evaluate((el) => el.matches(':hover'))).toBe(false);
   await page.mouse.click(under.x + under.width / 2, 15);
   await expect(page).toHaveURL(/#\/enigmes$/);
   // Hors des rideaux, la même carte s'ouvre.

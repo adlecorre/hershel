@@ -357,11 +357,23 @@ export function Curtains({ state }: { state: CurtainState }) {
     };
     const BLOCKED = ['pointerdown', 'mousedown', 'click', 'dblclick', 'contextmenu'] as const;
     for (const type of BLOCKED) document.addEventListener(type, block, true);
+    // Survol : sur le tissu, la page coupe le pointeur du contenu (CSS, attribut
+    // data-curtain-hover) ; une énigme cachée ne s'allume plus au travers du rideau.
+    const root = document.documentElement;
+    const hover = (e: PointerEvent) => {
+      root.toggleAttribute('data-curtain-hover', e.pointerType === 'mouse' && onTissue(e));
+    };
+    const leave = () => root.removeAttribute('data-curtain-hover');
+    document.addEventListener('pointermove', hover, { capture: true, passive: true });
+    document.addEventListener('pointerleave', leave);
     addEventListener('resize', resize);
     document.addEventListener('visibilitychange', onVisibility);
     reduced.addEventListener('change', schedule);
     return () => {
       for (const type of BLOCKED) document.removeEventListener(type, block, true);
+      document.removeEventListener('pointermove', hover, { capture: true });
+      document.removeEventListener('pointerleave', leave);
+      leave();
       cancelAnimationFrame(raf);
       removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);

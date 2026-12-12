@@ -944,3 +944,10 @@ a.game-card::after {
   translate: -50% -50%;
   image-rendering: pixelated;
 }
+
+/* Souris sur le tissu des rideaux (ui/theatre/curtains.tsx) : le contenu dessous ne
+   réagit plus au survol. Le bouton du son, dessiné au-dessus, reste actif. */
+[data-curtain-hover] .app,
+[data-curtain-hover] .scene {
+  pointer-events: none;
+}
