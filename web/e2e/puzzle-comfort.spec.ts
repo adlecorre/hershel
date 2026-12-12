@@ -72,9 +72,19 @@ test('Annuler : absent quand la réponse se remplace d’elle-même (QCM), prés
 }) => {
   await page.goto('/#/puzzle/30');
   await expect(page.getByRole('button', { name: 'Valider' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Annuler/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^(Annuler|Recommencer)/ })).toHaveCount(0);
   await page.goto('/#/puzzle/1');
-  await expect(page.getByRole('button', { name: /^Annuler/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^(Annuler|Recommencer)/ })).toBeVisible();
+});
+
+test('Recommencer au lieu d’Annuler quand la mécanique ne sait pas défaire un coup (traversée)', async ({
+  page,
+}) => {
+  await page.goto('/#/puzzle/12');
+  await expect(page.getByRole('button', { name: 'Recommencer l’énigme' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Annuler le dernier coup' })).toHaveCount(0);
+  await page.goto('/#/puzzle/98');
+  await expect(page.getByRole('button', { name: 'Annuler le dernier coup' })).toBeVisible();
 });
 
 test('ni surlignage du texte, ni infobulle au survol des boutons', async ({ page }) => {

@@ -67,11 +67,18 @@ clic par `oButtonObject::Clicked`, 0 = aucun). **Le nombre est le numéro de la 
 | Notes : trait de crayon | SE_205 |
 | Tutoriel (`tuto_on`) | SE_020 |
 
-Le bouton Annuler tient la place du « Réessayer » du jeu (activé comme lui par
-`qBaseObject::SetRetryButtonEnable`), mais il défait un coup au lieu de tout recommencer :
-le libellé « Réessayer » prêtait à confusion (retour de l'utilisateur, 12/12/2026). Il
-prend donc l'image « Annuler » du jeu (`buttons`, `modosu` ; grisé : `erase`). Son son
-n'est pas encore repéré : le portage lui donne SE_009, le son de Retour (**hypothèse**).
+Le bouton Annuler / Recommencer tient la place du « Réessayer » du jeu (activé comme lui
+par `qBaseObject::SetRetryButtonEnable`). Son image dépend de la mécanique :
+- si elle sait défaire un coup (`undo` : pièces, verres, découpe, allumettes, dames,
+  taquin, tuiles), il défait le dernier coup et prend l'image « Annuler » du jeu
+  (`buttons`, `modosu` ; grisé : `erase`) : « Réessayer » prêtait à confusion (retour de
+  l'utilisateur, 12/12/2026) ;
+- sinon (traversée, tracé, liaisons, interrupteurs, balance, glisser-déposer), il
+  recommence l'énigme et garde l'image « Réessayer » du jeu (`nazo_command`, `retry` ;
+  grisé : `retry_gray`), libellé « Recommencer l'énigme ».
+
+Son son n'est pas encore repéré : le portage lui donne SE_009, le son de Retour
+(**hypothèse**).
 
 Geste refusé (pièce ou allumette de trop, dame de trop, radeau vide, trait impossible,
 transvasement impossible) : le jeu ne joue aucun son dédié repéré (le SE_003 de

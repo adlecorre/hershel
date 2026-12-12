@@ -296,7 +296,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
     instanceRef.current?.reset();
     setNeedAnswer(false);
   };
-  /** Annuler : le dernier coup si la mécanique sait le défaire, sinon tout. */
+  /** Annuler le dernier coup si la mécanique sait le défaire ; sinon Recommencer (tout). */
   const undo = () => {
     const instance = instanceRef.current;
     if (instance?.undo) instance.undo();
@@ -497,10 +497,18 @@ export function PuzzleScreen({ catalog, id }: Props) {
               {mech.status === 'ready' && mech.mechanic.resettable !== false && (
                 <CommandButton
                   catalog={catalog}
-                  sheet="buttons"
-                  anim={retryEnabled ? 'modosu' : 'erase'}
+                  {...(canUndo
+                    ? {
+                        sheet: 'buttons',
+                        anim: retryEnabled ? 'modosu' : 'erase',
+                        label: 'Annuler le dernier coup',
+                      }
+                    : {
+                        sheet: 'puzzleCommands',
+                        anim: retryEnabled ? 'retry' : 'retry_gray',
+                        label: 'Recommencer l’énigme',
+                      })}
                   sound="back"
-                  label={canUndo ? 'Annuler le dernier coup' : 'Annuler : recommencer l’énigme'}
                   disabled={!retryEnabled}
                   onClick={undo}
                 />
