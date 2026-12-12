@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { assetRef, type AssetRef, type Catalog } from '../../core/data.ts';
 import { hrefFor, type Route } from '../../core/router.ts';
@@ -107,6 +107,13 @@ export function Scene({
 }) {
   const shot: Shot = route.name === 'games' || route.name === 'credits' ? route.name : 'home';
   const [cx, cy] = SHOTS[shot];
+  // Crédits : pas de travelling de la caméra, ni à l'aller ni au retour (demandé le
+  // 13/12/2026) ; le programme est là d'emblée.
+  const prevShot = useRef(shot);
+  const instant = shot === 'credits' || prevShot.current === 'credits';
+  useEffect(() => {
+    prevShot.current = shot;
+  }, [shot]);
   const logo = catalog && assetRef(catalog, catalog.game.ui?.logo);
   const poster = catalog && assetRef(catalog, catalog.game.ui?.poster);
   // Abonné à la progression : Continuer reprend la dernière énigme ouverte, ou la suivante
@@ -124,7 +131,10 @@ export function Scene({
 
   return (
     <div class="scene">
-      <div class="world" style={{ transform: `translate(${-cx * 100}%, ${-cy * 100}%)` }}>
+      <div
+        class={`world${instant ? ' world--instant' : ''}`}
+        style={{ transform: `translate(${-cx * 100}%, ${-cy * 100}%)` }}
+      >
         <section {...set('home')} aria-label="Accueil">
           <h1 class="home__title">
             <Logo emblem={catalog && assetRef(catalog, catalog.game.ui?.emblem)?.src} />
@@ -214,8 +224,8 @@ export function Scene({
         </section>
 
         <section {...set('credits')} aria-label="Crédits">
-          <div class="hang--scroll">
-            <div class="scroll-panel">
+          <div class="programme">
+            <div class="programme__card">
               <h2>Crédits</h2>
               <dl class="credits">
                 <dt>Le jeu</dt>

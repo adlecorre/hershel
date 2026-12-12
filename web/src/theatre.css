@@ -679,48 +679,36 @@ a.game-card::after {
   color: var(--gold);
 }
 
-/* --- Crédits : parchemin ------------------------------------------------------------ */
+/* --- Crédits : programme de théâtre (demandé le 13/12/2026) ------------------------- */
 .set--credits {
   justify-content: flex-start;
 }
 
-.hang--scroll {
-  width: min(86vw, 640px);
+.world--instant {
+  transition: none;
+}
+
+.programme {
+  width: min(88vw, 660px);
   margin-top: clamp(1rem, 5vh, 3rem);
 }
 
-.scroll-panel {
-  position: relative;
-  padding: 1.6rem clamp(1.2rem, 4vw, 2.6rem) 1.4rem;
+/* Une carte crème, un bord fin doublé d'un filet intérieur, comme un programme imprimé. */
+.programme__card {
+  padding: clamp(1.4rem, 3.5vw, 2.2rem) clamp(1.2rem, 4vw, 2.6rem) clamp(1.2rem, 3vw, 1.8rem);
+  border: 1px solid #b89a62;
+  outline: 1px solid #b89a62;
+  outline-offset: -7px;
   color: var(--ink);
-  background: linear-gradient(90deg, #ead6a6, #f8ecd0 12%, #f8ecd0 88%, #ead6a6);
-  box-shadow: 0 16px 30px rgb(0 0 0 / 0.55);
-  font-size: clamp(0.85rem, 1.6vw, 1rem);
+  background: #f6ecd4;
+  box-shadow: 0 14px 28px rgb(0 0 0 / 0.5);
 }
 
-.scroll-panel::before,
-.scroll-panel::after {
-  content: '';
-  position: absolute;
-  left: -14px;
-  right: -14px;
-  height: 18px;
-  border-radius: 9px;
-  background: linear-gradient(#8a5a32, #d6a46c 45%, #6b4222);
-  box-shadow: 0 3px 6px rgb(0 0 0 / 0.4);
-}
-
-.scroll-panel::before {
-  top: -12px;
-}
-
-.scroll-panel::after {
-  bottom: -12px;
-}
-
-.scroll-panel h2 {
-  margin: 0 0 0.6rem;
-  font: 400 1.8rem var(--font-title);
+.programme__card h2 {
+  margin: 0;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid #c8ad78;
+  font: 400 clamp(1.8rem, 4vw, 2.4rem) / 1.1 var(--font-title);
   text-align: center;
   color: var(--accent);
 }
@@ -729,18 +717,26 @@ a.game-card::after {
 .credits {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 0.9rem 1.4rem;
-  margin: 1.2rem 0 0.4rem;
+  gap: 1rem 1.6rem;
+  margin: 1.3rem 0 0.2rem;
   font-size: clamp(0.95rem, 1.5vw, 1.08rem);
   line-height: 1.5;
 }
 
 .credits dt {
-  padding-top: 0.1em;
+  padding-top: 0.15em;
+  font-size: 0.85em;
   font-weight: 700;
-  font-variant: small-caps;
-  letter-spacing: 0.08em;
-  color: #9a6a1c;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #8a6420;
+}
+
+/* Un filet entre les rubriques, comme les lignes d'un programme. */
+.credits dt:not(:first-child),
+.credits dt:not(:first-child) + dd {
+  padding-top: 1rem;
+  border-top: 1px solid #e2d2ad;
 }
 
 .credits dd {
@@ -776,6 +772,12 @@ a.game-card::after {
 
   .credits dd + dt {
     margin-top: 0.8rem;
+  }
+
+  /* Une colonne : le filet au-dessus de la rubrique seulement. */
+  .credits dt:not(:first-child) + dd {
+    padding-top: 0;
+    border-top: 0;
   }
 }
 
