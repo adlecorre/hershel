@@ -8,6 +8,7 @@ import {
   failureCount,
   markFailed,
   markSolved,
+  continueId,
   resetProgressCache,
   solvedIds,
 } from './progress.ts';
@@ -77,6 +78,15 @@ describe('progression', () => {
     markSolved('g', 4);
     markFailed('g', 2);
     expect(totalScore('g', puzzles)).toBe(27);
+  });
+
+  it('Continuer : la dernière ouverte, ou la suivante non résolue', () => {
+    const puzzles = [{ id: 5 }, { id: 2 }, { id: 9 }, { id: 4 }];
+    expect(continueId(puzzles, undefined, new Set())).toBeUndefined();
+    expect(continueId(puzzles, 9, new Set([5]))).toBe(9);
+    expect(continueId(puzzles, 9, new Set([9, 4]))).toBe(5);
+    expect(continueId(puzzles, 2, new Set([2, 9]))).toBe(4);
+    expect(continueId(puzzles, 2, new Set([5, 2, 9, 4]))).toBeUndefined();
   });
 
   it('une énigme résolue ne rapporte plus rien, et ne perd plus rien', () => {

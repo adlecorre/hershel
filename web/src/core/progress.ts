@@ -153,6 +153,26 @@ export function addPlayTime(game: string, ms: number): void {
   saveJournal(game, j);
 }
 
+/**
+ * Énigme où reprendre (bouton Continuer) : la dernière ouverte si elle n'est pas résolue ;
+ * sinon la première non résolue après elle, dans l'ordre du jeu (en repartant du début).
+ * Tout est résolu, ou rien n'a été ouvert : aucune.
+ */
+export function continueId(
+  puzzles: readonly { id: number }[],
+  last: number | undefined,
+  solved: ReadonlySet<number>,
+): number | undefined {
+  if (last === undefined) return undefined;
+  if (!solved.has(last)) return last;
+  const from = puzzles.findIndex((p) => p.id === last);
+  for (let k = 1; k <= puzzles.length; k++) {
+    const p = puzzles[(from + k) % puzzles.length];
+    if (p && !solved.has(p.id)) return p.id;
+  }
+  return undefined;
+}
+
 /** Score total : la valeur de chaque énigme résolue au moment de sa résolution. */
 export function totalScore(
   game: string,

@@ -38,6 +38,14 @@ test('accueil : panneau de progression du jeu, et Continuer rouvre la dernière 
   await expect(board.getByText('Dames en folie (1)')).toBeVisible();
   await page.getByRole('link', { name: /Continuer/ }).click();
   await expect(page).toHaveURL(/#\/puzzle\/16$/);
+
+  // Résolue, elle n'est plus proposée : Continuer mène à une énigme suivante.
+  await page.evaluate(() => localStorage.setItem('hershel:curious-village:solved', '[16]'));
+  await page.goto('/#/');
+  await page.reload();
+  const next = page.getByRole('link', { name: /Continuer/ });
+  await expect(next).toBeVisible();
+  await expect(next).not.toHaveAttribute('href', /\/16$/);
 });
 
 test('bouton du son : le choix est retenu après rechargement', async ({ page }) => {
