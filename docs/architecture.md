@@ -7,7 +7,7 @@ D'autres épisodes seront ajoutés plus tard.
 Priorités : **le visuel** (fidèle, net, animé proprement) et **la performance**
 (chargement rapide, 60 fps, mémoire maîtrisée).
 
-Analyse des données de l'APK : [`RAPPORT_analyse_apk.md`](../RAPPORT_analyse_apk.md).
+Analyse des données de l'APK : [`docs/analyse-apk.md`](analyse-apk.md).
 
 ## Décisions
 

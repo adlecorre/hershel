@@ -22,3 +22,6 @@ puzzles_*.json
 .ruff_cache/
 .pytest_cache/
 *.egg-info/
+
+# Instructions de l'assistant de code, propres à ce poste
+CLAUDE.md
