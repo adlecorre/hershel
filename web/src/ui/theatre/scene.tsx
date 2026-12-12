@@ -309,10 +309,9 @@ export function Scene({
                   </dd>
                   <dt>IA</dt>
                   <dd>
-                    Claude (Anthropic) a servi d’assistant de programmation, y compris pour le code
-                    des rideaux et des croquis. Aucune image n’est générée par IA : les images et
-                    animations du jeu sont extraites, converties et découpées, sans agrandissement
-                    ni retouche par IA.
+                    Volontairement, rien n’est généré par IA : ni image, ni retouche des visuels du
+                    jeu. Claude (Anthropic) m’a assisté pour le code, y compris celui qui trace les
+                    rideaux et les croquis dessinés en fond des énigmes, d’après mes idées.
                   </dd>
                 </dl>
               </section>
