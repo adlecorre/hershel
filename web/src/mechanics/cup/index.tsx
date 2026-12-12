@@ -16,7 +16,14 @@ import {
 
 /** Repères du fond cup_bg, mesurés sur l'image (voir docs/mechanics/cup.md). */
 const COUNTER = { x: 344, y: 48, w: 67, h: 40 };
-const BAND = { cx: 384.5, cy: 451.5 };
+const BAND = { cx: 384.5, cy: 451.5, h: 39 };
+/**
+ * Consigne (`touch`, `float`) : le texte occupe les lignes 3 à 55 de son image (52 px),
+ * plus haut que la bande jaune du fond (39 px), dont il débordait. On le réduit pour
+ * qu'il tienne dans la bande, centré sur sa partie dessinée.
+ */
+const HINT_INK = { top: 3, bottom: 55 };
+const HINT_SCALE = 0.82;
 /**
  * Abscisse de gauche des « ℓ » dessinés sur le fond, par récipient (mesurée : le deuxième
  * est 10 px plus près de son verre que les autres). Le nombre se place juste avant.
@@ -33,7 +40,7 @@ const AUTO_SUBMIT_MS = 700;
  * va au-dessus de la cible, s'incline et verse (filet de liquide, niveaux qui
  * changent), puis revient. Coupé avec `prefers-reduced-motion`.
  */
-const POUR = { goMs: 350, pourMs: 750, backMs: 350 };
+const POUR = { goMs: 260, pourMs: 560, backMs: 300 };
 /** Inclinaison du verre qui verse (degrés). */
 const TILT = 55;
 /** Hauteur du bec au-dessus du bord de la cible (px de scène). */
@@ -82,7 +89,7 @@ function CupView(props: ViewProps) {
   };
   /** Bec du verre qui verse et sens du versement (1 : vers la droite). */
   const lip = (() => {
-    if (!pouring || pouring.phase === 'back') return null;
+    if (!pouring) return null;
     const from = def.cups[pouring.from];
     const to = def.cups[pouring.to];
     if (!from || !to) return null;
@@ -119,11 +126,13 @@ function CupView(props: ViewProps) {
           style={{
             ...percentBox(
               BAND.cx - hint.width / 2,
-              BAND.cy - hint.height / 2,
+              BAND.cy - (HINT_INK.top + HINT_INK.bottom) / 2,
               hint.width,
               hint.height,
             ),
             ...style(hint),
+            transform: `scale(${HINT_SCALE})`,
+            transformOrigin: `50% ${((HINT_INK.top + HINT_INK.bottom) / 2 / hint.height) * 100}%`,
           }}
         />
       )}
@@ -136,8 +145,10 @@ function CupView(props: ViewProps) {
         const fill = cup.capacity ? level / cup.capacity : 0;
         const moving = pouring?.from === i;
         // Verre qui verse : son coin côté cible se pose sur le bec, et il pivote autour.
+        // Au retour, le verre regagne sa place en se redressant : même pivot qu'à l'aller,
+        // sinon il saute (le pivot changeait d'un coup en pleine rotation).
         const box =
-          moving && lip
+          moving && lip && pouring?.phase !== 'back'
             ? percentBox(lip.side === 1 ? lip.x - w : lip.x, lip.y, w, h)
             : percentBox(cup.x - w / 2, cup.y - h, w, h);
         const tilt =

@@ -30,14 +30,17 @@
   bande de consigne (182, 432)–(587, 471) ; « ℓ » à x = 194, 384, 554 (y 394–423). Le
   deuxième est 10 px plus près de son verre que les autres : le portage place chaque
   quantité d'après ces positions mesurées, pas d'après un écart fixe.
+- Consigne : le texte occupe 52 px de haut (lignes 3 à 55 de son image), plus que la bande
+  jaune (39 px), dont il débordait par le haut. Le portage le réduit à 82 % et le centre
+  sur sa partie dessinée (choix du portage, 12/12/2026).
 
 ## Choix du portage
 - Toucher un verre le soulève, toucher un autre verse, retoucher le même le repose
   (Échap aussi). Soulever et reposer ne compte pas comme une opération.
 - **Versement animé** (12/12/2026, demande de l'utilisateur) : le verre glisse au-dessus
-  de la cible (0,35 s), s'incline de 55° autour de son coin côté cible et verse, avec un
-  filet de liquide du bec au fond de la cible pendant que les niveaux changent (0,75 s),
-  puis revient (0,35 s). Pendant ce temps, les touchers sont ignorés. D'après les noms
+  de la cible (0,26 s), s'incline de 55° autour de son coin côté cible et verse, avec un
+  filet de liquide du bec au fond de la cible pendant que les niveaux changent (0,56 s),
+  puis revient en se redressant autour du même pivot (0,3 s). Pendant ce temps, les touchers sont ignorés. D'après les noms
   des fonctions du jeu `oCupObject::MoveToTarget`, `DoFill`, `MoveBack` (**hypothèse** :
   leur code n'est pas lu, ni l'angle ni les durées). Le liquide monte et descend en
   0,5 s. Tout est coupé avec `prefers-reduced-motion`.

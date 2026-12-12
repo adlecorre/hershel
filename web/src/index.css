@@ -1480,9 +1480,9 @@ textarea {
 .cup__glass--pouring {
   z-index: 2;
   transition:
-    left 0.35s ease-in-out,
-    top 0.35s ease-in-out,
-    transform 0.3s ease-in-out;
+    left 0.26s ease-in-out,
+    top 0.26s ease-in-out,
+    transform 0.26s ease-in-out;
 }
 
 /* Filet de liquide du bec au fond de la cible, déroulé du haut vers le bas. */
@@ -1492,7 +1492,7 @@ textarea {
   opacity: 0.85;
   border-radius: 3px;
   transform-origin: top;
-  animation: cup-stream 0.25s ease-in 0.15s both;
+  animation: cup-stream 0.18s ease-in 0.12s both;
   pointer-events: none;
 }
 
