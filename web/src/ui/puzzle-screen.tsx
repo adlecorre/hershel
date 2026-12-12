@@ -26,6 +26,7 @@ import { Memo, clearMemo, type Pen } from './memo.tsx';
 import { MemoBar, lastPen } from './memo-bar.tsx';
 import { PicaratGain } from './picarats.tsx';
 import { PuzzleIntro, TouchPrompt, TypedText } from './puzzle-intro.tsx';
+import { useFold } from './use-fold.ts';
 import { usePlayTime, usePreloads } from './use-puzzle-effects.ts';
 import { Widgets } from './widgets.tsx';
 import { reducedMotion } from '../core/motion.ts';
@@ -113,7 +114,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
   // Indices : écran du jeu par-dessus le plateau.
   const [hintsOpen, setHintsOpen] = useState(false);
   // Énoncé replié (téléphone, tablette) : la place va au plateau. Ouvert à chaque énigme.
-  const [folded, setFolded] = useState(false);
+  const { folded, sheetRef, toggle: toggleFold } = useFold();
   const closeHints = useCallback(() => setHintsOpen(false), []);
 
   // Jugement du jeu : le personnage qui juge cette énigme (Layton ou Luke).
@@ -330,7 +331,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
                 aria-expanded={!folded}
                 aria-controls="puzzle-sheet"
                 aria-label={folded ? 'Déplier l’énoncé' : 'Replier l’énoncé'}
-                onClick={() => setFolded((f) => !f)}
+                onClick={toggleFold}
               >
                 <span class="puzzle__fold-label" aria-hidden="true">
                   {folded ? 'Énoncé ▾' : 'Replier ▴'}
@@ -339,7 +340,7 @@ export function PuzzleScreen({ catalog, id }: Props) {
             )}
           </header>
 
-          <div class="puzzle__sheet" id="puzzle-sheet">
+          <div class="puzzle__sheet" id="puzzle-sheet" ref={sheetRef}>
             {phase === 'play' && (
               <div class="puzzle__question">
                 <TypedText

@@ -272,8 +272,17 @@
     padding-block: 0.3rem 0.4rem;
   }
 
+  /* Bandeau : la plaque s'élargit (flex-grow s'anime, la base reste la même). */
   .puzzle.puzzle--folded > .puzzle__layout .puzzle__plaque {
-    flex: 1 1 auto;
+    flex-grow: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .puzzle:not(.puzzle--end) > .puzzle__layout .puzzle__plaque {
+    transition:
+      flex-grow 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+      padding 0.26s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 

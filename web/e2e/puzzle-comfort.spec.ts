@@ -276,3 +276,25 @@ test('ordinateur : pas de bouton pour replier l’énoncé (le plateau n’y gag
   await expect(page.locator('.puzzle__question')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Replier l’énoncé' })).toBeHidden();
 });
+
+test('replier l’énoncé avec les animations : la feuille se ferme puis se rouvre', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 1024 });
+  await page.goto('/#/puzzle/11');
+  const question = page.locator('.puzzle__question');
+  await expect(question).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const stage = page.locator('.stage');
+  const before = (await stage.boundingBox())?.width ?? 0;
+
+  await page.getByRole('button', { name: 'Replier l’énoncé' }).click();
+  await expect(question).toBeHidden();
+  await expect.poll(async () => (await stage.boundingBox())?.width ?? 0).toBeGreaterThan(before);
+
+  await page.getByRole('button', { name: 'Déplier l’énoncé' }).click();
+  await expect(question).toBeVisible();
+  await expect
+    .poll(async () => Math.round((await stage.boundingBox())?.width ?? 0))
+    .toBe(Math.round(before));
+});
