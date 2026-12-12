@@ -103,12 +103,18 @@ export function Memo({ id, open, onClose }: { id: number; open: boolean; onClose
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
+    // iOS : sans ceci, un appui long ou un double toucher pendant qu'on écrit lance ses
+    // gestes à lui (loupe, sélection, menu « Copier / Traduire », zoom). Les événements
+    // pointer, qui servent au tracé, arrivent quand même.
+    const onTouch = (e: TouchEvent) => e.preventDefault();
+    c.addEventListener('touchstart', onTouch, { passive: false });
     c.addEventListener('pointerdown', onDown);
     c.addEventListener('pointermove', onMove);
     c.addEventListener('pointerup', onUp);
     c.addEventListener('pointercancel', onUp);
     addEventListener('keydown', onKey);
     return () => {
+      c.removeEventListener('touchstart', onTouch);
       c.removeEventListener('pointerdown', onDown);
       c.removeEventListener('pointermove', onMove);
       c.removeEventListener('pointerup', onUp);

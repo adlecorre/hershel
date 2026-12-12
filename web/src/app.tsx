@@ -111,16 +111,21 @@ export function App() {
   useEffect(() => {
     music.want(shown.name === 'puzzle' ? 'puzzle' : 'menu');
   }, [shown]);
-  // Comme dans un jeu : pas de menu du clic droit (sauf dans les champs de saisie, pour
-  // coller une réponse).
+  // Comme dans un jeu : pas de menu du clic droit, ni de sélection de texte (sur iPad,
+  // un appui long ouvrait le menu « Copier / Traduire »), sauf dans les champs de saisie,
+  // pour coller une réponse. Le CSS (user-select: none) ne suffit pas toujours sur iOS.
   useEffect(() => {
-    const block = (e: MouseEvent) => {
+    const block = (e: Event) => {
       const t = e.target;
       if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement) return;
       e.preventDefault();
     };
     document.addEventListener('contextmenu', block);
-    return () => document.removeEventListener('contextmenu', block);
+    document.addEventListener('selectstart', block);
+    return () => {
+      document.removeEventListener('contextmenu', block);
+      document.removeEventListener('selectstart', block);
+    };
   }, []);
   // Le premier geste du visiteur, où qu'il soit, autorise le son.
   useEffect(() => {

@@ -120,6 +120,20 @@ test('pas de menu du clic droit, sauf dans un champ de saisie', async ({ page })
   expect(await prevented('.draw-input__field')).toBe(false);
 });
 
+test('pas de sélection de texte (menu « Copier » d’iOS), sauf dans un champ de saisie', async ({
+  page,
+}) => {
+  await page.goto('/#/puzzle/2');
+  const prevented = (selector: string) =>
+    page.locator(selector).evaluate((el) => {
+      const e = new Event('selectstart', { bubbles: true, cancelable: true });
+      el.dispatchEvent(e);
+      return e.defaultPrevented;
+    });
+  expect(await prevented('.puzzle__question')).toBe(true);
+  expect(await prevented('.draw-input__field')).toBe(false);
+});
+
 test('Annuler : grisé tant qu’il n’y a rien à annuler, comme dans le jeu', async ({ page }) => {
   await page.goto('/#/puzzle/16');
   const undo = page.getByRole('button', { name: /^Annuler/ });
