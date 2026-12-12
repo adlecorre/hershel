@@ -68,17 +68,17 @@ test('Match : comme dans le jeu, le centre déplace et le bout fait tourner', as
   const tail = page.getByRole('button', { name: /^Allumette 5,/ });
   await expect(tail).toHaveAccessibleName(/0°/);
 
-  // Prise au centre : le cercle « déplacer » apparaît le temps de la prise.
+  // Prise au centre : l'icône « déplacer » apparaît le temps de la prise.
   await page.mouse.move(...at(504, 249));
   await page.mouse.down();
-  await expect(page.locator('.match__handle')).toHaveCount(1);
+  await expect(page.locator('.match__handle--move')).toHaveCount(1);
   await page.mouse.up();
   await expect(page.locator('.match__handle')).toHaveCount(0);
 
-  // Prise au bout et glisser vers le bas : flèches « tourner », l'allumette pivote.
+  // Prise au bout et glisser vers le bas : icône « tourner », l'allumette pivote.
   await page.mouse.move(...at(548, 249));
   await page.mouse.down();
-  await expect(page.locator('.match__handle')).toHaveCount(2);
+  await expect(page.locator('.match__handle--rotate')).toHaveCount(1);
   await page.mouse.move(...at(540, 285), { steps: 5 });
   await page.mouse.move(...at(504, 300), { steps: 5 });
   await page.mouse.up();

@@ -1,4 +1,6 @@
+import { faArrowsRotate, faArrowsUpDownLeftRight } from '@fortawesome/free-solid-svg-icons';
 import { render } from 'preact';
+import { Icon } from '../../ui/icon.tsx';
 import type { AssetRef, Rect } from '../../core/data.ts';
 import { frameStyle } from '../../core/sprite.ts';
 import { STAGE_HEIGHT, STAGE_WIDTH, percentBox } from '../stage.ts';
@@ -23,13 +25,12 @@ const FRAME = 160;
 /** Zone de prise autour d'une allumette (longueur, épaisseur), en px de scène. */
 const HIT = { length: 112, width: 28 };
 /**
- * Comme dans le jeu : prise au centre = déplacer (cercle « move »), prise à une
- * extrémité = tourner (flèches « rotate »). Part de la demi-longueur au-delà de
- * laquelle on tient une extrémité.
+ * Comme dans le jeu : prise au centre = déplacer, prise à une extrémité = tourner.
+ * Part de la demi-longueur au-delà de laquelle on tient une extrémité.
  */
 const END_ZONE = 0.55;
-/** Écart des flèches de rotation au-delà du bout de l'allumette (px de scène). */
-const ARROW_GAP = 6;
+/** Côté de l'icône affichée au centre de l'allumette tenue (px de scène). */
+const ICON_SIZE = 44;
 /** Compteur à côté de l'icône « allumette : » commune aux fonds Match (repéré à l'œil). */
 const COUNTER = { x: 168, y: 420, size: 50 };
 const CLICK_SLOP = 5;
@@ -44,7 +45,7 @@ interface Drag {
   moved: boolean;
 }
 
-/** Poignée affichée le temps de la prise (sprites « move », « rotate », « rotate2 »). */
+/** Icône affichée le temps de la prise : flèches en croix (déplacer) ou en cercle (tourner). */
 interface Handle {
   match: number;
   mode: Drag['mode'];
@@ -61,7 +62,6 @@ interface ViewProps {
   poses: Pose[];
   selected: number | null;
   handle: Handle | null;
-  handles: { move: Rect | undefined; rotate: Rect | undefined; rotate2: Rect | undefined };
   match: Rect | undefined;
   sheet: AssetRef | undefined;
   digit: { sheet: AssetRef; frame: Rect } | null;
@@ -73,12 +73,8 @@ interface ViewProps {
 }
 
 function MatchView(props: ViewProps) {
-  const { def, poses, selected, match, sheet, digit, handle, handles } = props;
+  const { def, poses, selected, match, sheet, digit, handle } = props;
   const held = handle ? poses[handle.match] : undefined;
-  const handleBox = (f: Rect, x: number, y: number) => ({
-    ...percentBox(x - f.width / 2, y - f.height / 2, f.width, f.height),
-    ...sprite(sheet, f),
-  });
   return (
     <>
       {digit && (
@@ -102,30 +98,15 @@ function MatchView(props: ViewProps) {
           }}
         />
       ))}
-      {handle && held && handle.mode === 'move' && handles.move && (
+      {handle && held && (
         <div
-          class="match__handle"
+          class={`match__handle match__handle--${handle.mode}`}
           aria-hidden="true"
-          style={handleBox(handles.move, held.x, held.y)}
-        />
+          style={percentBox(held.x - ICON_SIZE / 2, held.y - ICON_SIZE / 2, ICON_SIZE, ICON_SIZE)}
+        >
+          <Icon icon={handle.mode === 'move' ? faArrowsUpDownLeftRight : faArrowsRotate} />
+        </div>
       )}
-      {handle &&
-        held &&
-        handle.mode === 'rotate' &&
-        ([1, -1] as const).map((side) => {
-          const f = side === 1 ? handles.rotate : handles.rotate2;
-          if (!f) return null;
-          const a = (held.angle * Math.PI) / 180;
-          const r = HIT.length / 2 + ARROW_GAP;
-          return (
-            <div
-              key={side}
-              class="match__handle"
-              aria-hidden="true"
-              style={handleBox(f, held.x + Math.cos(a) * r * side, held.y + Math.sin(a) * r * side)}
-            />
-          );
-        })}
       <svg
         class="match"
         viewBox={`0 0 ${STAGE_WIDTH} ${STAGE_HEIGHT}`}
@@ -197,11 +178,6 @@ export const mechanic: Mechanic = {
     const sheetData = ctx.sprite(SHEET);
     const frameOf = (name: string) => sheetData?.frames[sheetData.animations[name]?.[0] ?? -1];
     const match = frameOf('match');
-    const handles = {
-      move: frameOf('move'),
-      rotate: frameOf('rotate'),
-      rotate2: frameOf('rotate2'),
-    };
     const digits = ctx.sprite(DIGITS);
     const digitSheet = ctx.asset(DIGITS);
 
@@ -256,7 +232,6 @@ export const mechanic: Mechanic = {
           poses={poses}
           selected={selected}
           handle={handle}
-          handles={handles}
           match={match}
           sheet={sheet}
           digit={digitSheet && digitFrame ? { sheet: digitSheet, frame: digitFrame } : null}

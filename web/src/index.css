@@ -1424,12 +1424,28 @@ textarea {
   pointer-events: none;
 }
 
-/* Poignées du jeu, le temps de la prise : cercle « déplacer », flèches « tourner ». */
+/* Icône au centre de l'allumette tenue (Font Awesome) : flèches en croix pour déplacer,
+   en cercle pour tourner. Encre foncée cernée de crème : lisible sur l'allumette comme
+   sur tous les fonds, sans halo. */
 .match__handle {
   position: absolute;
+  display: grid;
+  place-items: center;
   pointer-events: none;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.4));
+  color: #2a1308;
+}
+
+.match__handle .icon {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.match__handle path {
+  stroke: #fff6e2;
+  stroke-width: 56px;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 
 .match__stick--selected {
