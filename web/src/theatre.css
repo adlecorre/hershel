@@ -273,19 +273,12 @@
   padding: var(--valance-h) calc(var(--curtain-w) + 1rem) 0;
 }
 
-.set__title.set__title--script {
-  padding: 0 0.3em 0.1em;
+.set__title.set__title--logo {
   font:
-    400 clamp(1.7rem, 6vw, 4.2rem) 'Pinyon Script',
+    400 clamp(1.5rem, 4.6vw, 3.2rem) Limelight,
     var(--font-title);
+  letter-spacing: 0.04em;
   white-space: nowrap;
-  background: linear-gradient(#fff0b8, #f0b44a 55%, #c0621f);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: none;
-  filter: drop-shadow(0 0 1px #2a1308) drop-shadow(0 0 1px #2a1308) drop-shadow(0 3px 0 #2a1308)
-    drop-shadow(0 6px 10px rgb(0 0 0 / 0.55));
 }
 
 .set__title {
@@ -346,54 +339,17 @@
   line-height: 1;
 }
 
-.logo__mark {
-  position: relative;
-  display: block;
-}
-
 .logo__word {
   display: block;
-  /* Les pleins et déliés débordent de la boîte de la police : marge pour ne rien rogner. */
-  padding: 0.08em 0.28em 0.18em;
-  font-family: 'Pinyon Script', var(--font-title);
-  font-size: 23cqi;
-  white-space: nowrap;
-  color: #f0b44a;
-  background: linear-gradient(#fff0b8, #f0b44a 55%, #c0621f);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  /* Contour sombre (trois ombres nettes), puis ombre portée sur le décor. */
-  filter: drop-shadow(0 0 1px #2a1308) drop-shadow(0 0 1px #2a1308) drop-shadow(0 3px 0 #2a1308)
-    drop-shadow(0 6px 10px rgb(0 0 0 / 0.55));
-}
-
-/* Le chapeau du jeu (masque) dans l'or du nom, posé de travers sur le haut du H. */
-.logo__hat {
-  position: absolute;
-  left: 12%;
-  top: -17%;
-  width: 11cqi;
-  aspect-ratio: 245 / 285;
-  background: linear-gradient(#fff0b8, #f0b44a 55%, #c0621f);
-  mask: var(--logo-hat) center / contain no-repeat;
-  -webkit-mask: var(--logo-hat) center / contain no-repeat;
-  rotate: -14deg;
-  filter: drop-shadow(0 0 1px #2a1308) drop-shadow(0 0 1px #2a1308) drop-shadow(0 3px 0 #2a1308)
-    drop-shadow(0 6px 10px rgb(0 0 0 / 0.55));
-  z-index: 1;
-}
-
-.logo__subtitle {
-  margin-top: -0.6em;
-  font-family: Alegreya, Georgia, serif;
-  font-style: italic;
-  font-size: 4.6cqi;
+  font-family: Limelight, var(--font-title);
+  font-size: 17cqi;
   letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--cream);
   text-shadow:
-    0 0 2px #2a1308,
-    0 2px 4px rgb(0 0 0 / 0.8);
+    0 0.025em 0 #2a1308,
+    0 0.05em 0.12em rgb(0 0 0 / 0.55);
 }
 
 /* --- Boutons sur tige -------------------------------------------------------------- */

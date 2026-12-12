@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@fontsource/alegreya": "^5.3.1",
-    "@fontsource/pinyon-script": "^5.3.1",
+    "@fontsource/limelight": "^5.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "preact": "^11.2.0"
   },

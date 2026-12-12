@@ -90,7 +90,6 @@ export function Scene({
   const [cx, cy] = SHOTS[shot];
   const logo = catalog && assetRef(catalog, catalog.game.ui?.logo);
   const poster = catalog && assetRef(catalog, catalog.game.ui?.poster);
-  const hat = catalog && assetRef(catalog, catalog.game.ui?.hat);
   // Abonné à la progression : le panneau et Continuer suivent la dernière énigme ouverte.
   const solved = useSolved(catalog?.game.game.id ?? '');
   const lastId = catalog && journal(catalog.game.game.id).last;
@@ -108,7 +107,7 @@ export function Scene({
         <section {...set('home')} aria-label="Accueil">
           {/* Le logo flotte, libre : ni fil ni tige. */}
           <h1 class="home__title">
-            <Logo hat={hat?.src} />
+            <Logo />
           </h1>
           <div class="home__body">
             {catalog && <ProgressBoard catalog={catalog} />}
@@ -139,7 +138,7 @@ export function Scene({
         </section>
 
         <section {...set('games')} aria-label="Choix du jeu">
-          <h2 class="set__title set__title--script">Choisissez une aventure</h2>
+          <h2 class="set__title set__title--logo">Choisissez une aventure</h2>
           {/* Les affiches flottent, sans fil (comme le logo). Le jeu 1 en grand ; les deux
               autres, annoncés, à côté. */}
           <div class="games">
@@ -209,8 +208,8 @@ export function Scene({
                       <a href={licenseUrl}>licence</a>, <a href={readmeUrl}>notice</a>).
                     </li>
                     <li>
-                      <a href="https://github.com/googlefonts/pinyon-script">Pinyon Script</a>, logo
-                      : Nicole Fally, <a href="https://openfontlicense.org/">SIL OFL 1.1</a>.
+                      <a href="https://github.com/SorkinType/Limelight">Limelight</a>, logo : Eben
+                      Sorkin (Sorkin Type), <a href="https://openfontlicense.org/">SIL OFL 1.1</a>.
                     </li>
                     <li>
                       <a href="https://github.com/huertatipografica/Alegreya">Alegreya</a>, texte :
@@ -221,8 +220,8 @@ export function Scene({
                 </dd>
                 <dt>Icônes</dt>
                 <dd>
-                  <a href="https://fontawesome.com/">Font Awesome Free</a>, CC BY 4.0 ; le chapeau
-                  et les boutons viennent du jeu.
+                  <a href="https://fontawesome.com/">Font Awesome Free</a>, CC BY 4.0 ; les boutons
+                  viennent du jeu.
                 </dd>
                 <dt>Hershel</dt>
                 <dd>

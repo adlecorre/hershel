@@ -4,7 +4,7 @@ import { render } from 'preact';
 import '@fontsource/alegreya/400.css';
 import '@fontsource/alegreya/400-italic.css';
 import '@fontsource/alegreya/700.css';
-import '@fontsource/pinyon-script/400.css';
+import '@fontsource/limelight/400.css';
 import './index.css';
 import './theatre.css';
 import { App } from './app.tsx';
