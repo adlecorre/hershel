@@ -4,7 +4,6 @@ import { Icon } from '../../ui/icon.tsx';
 import type { AssetRef, Rect } from '../../core/data.ts';
 import { frameStyle } from '../../core/sprite.ts';
 import { STAGE_HEIGHT, STAGE_WIDTH, percentBox } from '../stage.ts';
-import { history } from '../history.ts';
 import type { Mechanic, MechanicInstance } from '../types.ts';
 import {
   ROTATE_STEP,
@@ -197,9 +196,8 @@ export const mechanic: Mechanic = {
     let drag: Drag | null = null;
     let handle: Handle | null = null;
     let message = '';
-    const past = history<Pose[]>();
-    /** Allumettes avant le glisser en cours : un glisser est un seul coup. */
-    let beforeDrag: Pose[] | null = null;
+    /** Un coup a été joué : Recommencer s'active (comme Réessayer dans le jeu). */
+    let touched = false;
 
     const toStage = (e: PointerEvent, svg: SVGSVGElement) => {
       const rect = svg.getBoundingClientRect();
@@ -227,14 +225,14 @@ export const mechanic: Mechanic = {
     const rotate = (i: number, step: number) => {
       const p = poses[i];
       if (!p || !mayTouch(i)) return draw();
-      past.push(poses, `rot${i}`);
+      touched = true;
       setPose(i, snap(def, poses, i, { ...p, angle: (((p.angle + step) % 360) + 360) % 360 }));
       message = '';
       draw();
     };
 
     const draw = () => {
-      ctx.setRetryEnabled(past.size > 0);
+      ctx.setRetryEnabled(touched);
       const remaining = Math.max(0, def.moves - movedCount(def, poses));
       const digitFrame = digits?.frames[digits.animations[String(remaining)]?.[0] ?? -1];
       render(
@@ -257,7 +255,6 @@ export const mechanic: Mechanic = {
               return draw();
             }
             message = '';
-            beforeDrag = poses;
             const pose = poses[i];
             if (pose) {
               // Position le long de l'allumette : au centre on déplace, au bout on tourne.
@@ -307,9 +304,8 @@ export const mechanic: Mechanic = {
             const pose = poses[i];
             if (moved && pose) {
               setPose(i, snap(def, poses, i, pose));
-              if (beforeDrag) past.push(beforeDrag);
+              touched = true;
             }
-            beforeDrag = null;
             draw();
           }}
           onKey={(i, e) => {
@@ -333,18 +329,8 @@ export const mechanic: Mechanic = {
 
     return {
       reset() {
-        past.clear();
+        touched = false;
         poses = def.start.map((p) => ({ ...p }));
-        selected = null;
-        drag = null;
-        handle = null;
-        message = '';
-        draw();
-      },
-      undo() {
-        const before = past.pop();
-        if (!before) return;
-        poses = before;
         selected = null;
         drag = null;
         handle = null;
@@ -354,7 +340,7 @@ export const mechanic: Mechanic = {
       getState: () => poses,
       validate: () => checkMatch(def, poses),
       solve() {
-        past.clear();
+        touched = false;
         poses = solveMatch(def);
         selected = null;
         message = '';

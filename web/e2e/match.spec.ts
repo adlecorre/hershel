@@ -26,8 +26,9 @@ test('Match : énigme 114, ajouter une allumette au bon endroit', async ({ page 
   // lâchée à ~10 px : pas d'aimant, mais dans la tolérance minimale (15 px).
   await dragStick(page, { x: 155, y: 295 }, { x: 458, y: 230 });
   await expect(page.getByText('Allumettes déplacées : 1 / 1')).toBeVisible();
-  // Annuler remet l'allumette en réserve ; on rejoue le coup.
-  await page.getByRole('button', { name: 'Annuler le dernier coup' }).click();
+  // Recommencer remet tout en place (pas d'« Annuler » pour les allumettes) ; on rejoue.
+  await expect(page.getByRole('button', { name: 'Annuler le dernier coup' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Recommencer l’énigme' }).click();
   await expect(page.getByText('Allumettes déplacées : 0 / 1')).toBeVisible();
   await dragStick(page, { x: 155, y: 295 }, { x: 458, y: 230 });
   await expect(page.getByText('Allumettes déplacées : 1 / 1')).toBeVisible();

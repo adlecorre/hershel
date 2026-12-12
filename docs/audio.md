@@ -69,11 +69,12 @@ clic par `oButtonObject::Clicked`, 0 = aucun). **Le nombre est le numéro de la 
 
 Le bouton Annuler / Recommencer tient la place du « Réessayer » du jeu (activé comme lui
 par `qBaseObject::SetRetryButtonEnable`). Son image dépend de la mécanique :
-- si elle sait défaire un coup (`undo` : pièces, verres, découpe, allumettes, dames,
-  taquin, tuiles), il défait le dernier coup et prend l'image « Annuler » du jeu
+- si elle sait défaire un coup (`undo` : pièces, verres, découpe, dames, taquin,
+  tuiles), il défait le dernier coup et prend l'image « Annuler » du jeu
   (`buttons`, `modosu` ; grisé : `erase`) : « Réessayer » prêtait à confusion (retour de
   l'utilisateur, 12/12/2026) ;
-- sinon (traversée, tracé, liaisons, interrupteurs, balance, glisser-déposer), il
+- sinon (traversée, tracé, liaisons, interrupteurs, balance, glisser-déposer,
+  allumettes), il
   recommence l'énigme et garde l'image « Réessayer » du jeu (`nazo_command`, `retry` ;
   grisé : `retry_gray`), libellé « Recommencer l'énigme ».
 
