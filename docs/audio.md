@@ -81,8 +81,9 @@ par `qBaseObject::SetRetryButtonEnable`). Son image dépend de la mécanique :
 Son son : SE_010, celui du bouton « Réessayer » du jeu, dont il occupe la place (octet
 son de ce bouton). Avant le 12/12/2026, le portage lui donnait SE_009 (Retour).
 
-Geste refusé (pièce ou allumette de trop, dame de trop, radeau vide, trait impossible,
-transvasement impossible) : le jeu ne joue aucun son dédié repéré (le SE_003 de
+Geste refusé (pièce ou allumette de trop, radeau vide, trait impossible, transvasement
+impossible ; plus la dame de trop, silencieuse depuis le 13/12/2026 à la demande de
+l'utilisateur) : le jeu ne joue aucun son dédié repéré (le SE_003 de
 `oCupObject::Process` accompagne un transvasement **réussi**, après `CanPour`). Le
 portage joue SE_003 (rôle `refuse`, `MechanicContext.refuse`) ; rien n'est écrit à
 l'écran (**hypothèse**, choix du portage).
