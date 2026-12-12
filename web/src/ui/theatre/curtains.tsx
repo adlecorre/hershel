@@ -167,24 +167,34 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, a
     }
   }
 
-  // 3. Embrasses : cordon doré torsadé autour de la taille, gland qui pend.
+  // 3. Embrasses : cordon doré torsadé autour de la taille, gland qui pend. Le cordon
+  // pèse : accroché haut contre le mur, il descend vers le bord du rideau en se creusant au
+  // milieu, et le gland pend à son point le plus bas.
   if (tied > 0) {
     const tassel = Math.max(9, Math.round(h * 0.075));
+    const sag = Math.max(3, Math.round(h * 0.03));
     for (const side of [0, 1] as const) {
       const span = Math.round(drapeWidth(L, tie, openness));
       const sway = Math.round(0.8 * Math.sin(t * 1.3 + side));
-      for (let dy = -3; dy <= 1; dy++) {
-        const y = Math.round(tie) + dy;
-        for (let i = 0; i <= span + 1 && i < w; i++) {
-          const x = col(side, i);
-          if (!inside(x)) continue;
+      const drop = (i: number) => {
+        const u = clamp(i / Math.max(1, span), 0, 1);
+        return Math.round(sag * (0.55 * u + 0.45 * Math.sin(Math.PI * u)));
+      };
+      for (let i = 0; i <= span + 1 && i < w; i++) {
+        const x = col(side, i);
+        if (!inside(x)) continue;
+        const base = Math.round(tie) + drop(i);
+        for (let dy = -3; dy <= 1; dy++) {
+          const y = base + dy;
+          if (y < 0 || y >= h) continue;
           const twist = ((i + dy * 2 + 8) % 4) / 3;
           buf[y * w + x] =
             dy === -3 || dy === 1 ? OUTLINE_PX : pick(GOLD_PX, 0.35 + 0.6 * twist * tied, x, y);
         }
       }
+      const knot = Math.round(tie) + drop(span);
       for (let k = 0; k < tassel; k++) {
-        const y = Math.round(tie) + 2 + k;
+        const y = knot + 2 + k;
         // Gland : nœud rond puis franges qui s'élargissent.
         const half = k < 3 ? 1 + (k === 1 ? 1 : 0) : Math.min(4, 1 + Math.floor((k - 3) / 2));
         for (let d = -half - 1; d <= half + 1; d++) {
