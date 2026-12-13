@@ -64,7 +64,20 @@ interface Layout {
    * proportions d'un écran large au lieu de s'étirer sur toute la hauteur.
    */
   ref: number;
+  /**
+   * Silhouette d'un rideau ouvert (pixels du canvas) : largeur en haut, au nœud, en bas, et
+   * largeur du second rideau, dans l'ombre derrière.
+   */
+  spread: number;
+  waist: number;
+  hem: number;
+  back: number;
+  /** Draperie relevée (petit écran) : arc convexe jusqu'au nœud, rien dessous. */
+  swag?: boolean;
 }
+
+/** Largeur d'écran (px CSS) en dessous de laquelle les rideaux sont relevés haut. */
+export const SMALL_SCREEN = 640;
 
 export function layoutFor(width: number, height: number): Layout {
   // Même grain que la toile de fond (1 pixel pour 3), pour que le décor forme un tout.
@@ -74,24 +87,90 @@ export function layoutFor(width: number, height: number): Layout {
   // Mêmes bornes que --curtain-w et --valance-h (styles/theatre.css).
   const open = clamp(width * 0.085, 26, 140) / px;
   const valance = clamp(Math.min(height * 0.12, width * 0.18), 40, 120) / px;
-  return { px, w, h, open, valance, tie: h * 0.6, ref: Math.min(h, w * 1.4) };
+  const ref = Math.min(h, w * 1.4);
+  if (width <= SMALL_SCREEN) {
+    // Petit écran : une draperie relevée en arc. Le rideau part du creux du premier feston
+    // (un cinquième de la largeur), s'arrondit vers le bord et s'y noue juste sous le
+    // lambrequin ; dessous, plus rien : le contenu a toute la largeur.
+    return {
+      px,
+      w,
+      h,
+      open,
+      valance,
+      tie: Math.min(h * 0.5, valance * 2.8),
+      ref,
+      spread: w * 0.2,
+      // Nœud un peu décollé du bord : le gland y pend entier.
+      waist: 7,
+      hem: 0,
+      back: 0,
+      swag: true,
+    };
+  }
+  return {
+    px,
+    w,
+    h,
+    open,
+    valance,
+    tie: h * 0.6,
+    ref,
+    spread: open * 1.5,
+    waist: open * 0.42,
+    hem: open * 1.2,
+    back: open * 0.75,
+  };
 }
 
 /**
  * Largeur d'un rideau à la hauteur y. Ouvert, il est noué par l'embrasse : large en
  * haut, pincé au nœud, évasé vers le bas (silhouette en sablier). Fermé, il tombe droit.
  */
+/**
+ * Rideau à l'italienne (petit écran) : le point d'attache, tiré par une corde, monte du sol
+ * jusqu'au coin. Fermé, il est au sol et le rideau couvre tout ; ouvert, il est à `tie`,
+ * près du bord.
+ */
+export function swagShape(L: Layout, openness: number) {
+  const closed = L.w / 2 + 2;
+  // Le point d'attache part de bien sous l'écran : l'arc garde sa forme en montant.
+  const e = 1 - (1 - openness) ** 1.6;
+  return {
+    tie: L.h * 2.5 + (L.tie - L.h * 2.5) * e,
+    spread: closed + (L.spread - closed) * e,
+    waist: L.waist,
+    // Retombée plissée sous le point d'attache : le tissu ramassé pend un peu.
+    tail: L.ref * 0.14,
+  };
+}
+
 export function drapeWidth(L: Layout, y: number, openness: number): number {
   const closed = L.w / 2 + 2;
   const top = L.valance * 0.4;
-  const waist = L.open * 0.42;
+  const { waist } = L;
   let open: number;
-  if (y < L.tie) {
+  if (L.swag) {
+    const g = swagShape(L, openness);
+    let raw: number;
+    if (y < g.tie) {
+      const s = clamp((y - top) / (g.tie - top), 0, 1);
+      // Bord du bas : superellipse (exposant 1,3), entre la diagonale et le quart
+      // d'ellipse ; bombé, il rejoint le mur assez tôt pour laisser les titres dégagés.
+      raw = g.waist + (g.spread - g.waist) * (1 - s ** 1.3) ** (1 / 1.3);
+    } else {
+      const k = (y - g.tie) / g.tail;
+      // Retombée : plus large que le nœud, elle s'effile en pointe.
+      raw = k < 1 ? g.waist * (1.7 - 1.7 * k ** 0.9) : 0;
+    }
+    // Tout début de l'ouverture : le rideau couvre encore toute la scène.
+    return raw + (closed - raw) * clamp(1 - openness / 0.3, 0, 1) ** 2;
+  } else if (y < L.tie) {
     const s = clamp((y - top) / (L.tie - top), 0, 1);
-    open = waist + (L.open * 1.5 - waist) * (1 - s) ** 1.5;
+    open = waist + (L.spread - waist) * (1 - s) ** 1.5;
   } else {
     const s = clamp((y - L.tie) / (L.h - L.tie), 0, 1);
-    open = waist + (L.open * 1.2 - waist) * (1 - (1 - s) ** 2);
+    open = waist + (L.hem - waist) * (1 - (1 - s) ** 2);
   }
   return closed + (open - closed) * openness;
 }
@@ -105,7 +184,7 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, a
   buf.fill(0);
   if (away >= 1) return;
   // Décalages du retrait : les rideaux sortent par les côtés, le lambrequin remonte.
-  const sx = Math.round(away * (L.open * 1.6 + 8));
+  const sx = Math.round(away * (Math.max(L.open * 1.6, L.spread * 1.1) + 8));
   const sy = Math.round(away * (L.valance * 1.1 + 8));
   const col = (side: 0 | 1, i: number) => (side === 0 ? i - sx : w - 1 - i + sx);
   const inside = (x: number) => x >= 0 && x < w;
@@ -114,13 +193,16 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, a
   // Nombre de plis d'un rideau : peu et larges une fois noué, plus nombreux déplié. Noué,
   // un pli fait au moins ~14 pixels de canvas : un rideau étroit (téléphone) en a moins,
   // plutôt que des plis si fins qu'ils deviennent des rayures.
-  const tiedFolds = clamp((L.open * 1.5) / 14, 2.5, 4);
+  const tiedFolds = clamp(L.spread / 14, 2.5, 4);
   const folds = tiedFolds + (9 - tiedFolds) * (1 - openness);
   // L'embrasse ne se noue qu'une fois le rideau presque ouvert.
   const tied = clamp((openness - 0.88) / 0.12, 0, 1);
+  const swag = L.swag ? swagShape(L, openness) : null;
+  // Hauteur de l'embrasse : au point d'attache du rideau à l'italienne, sinon à `tie`.
+  const knotY = swag ? swag.tie : tie;
 
   // 1. Fond : second rideau, droit et dans l'ombre, visible sous la taille du rideau noué.
-  const back = L.open * 0.75 * openness;
+  const back = L.back * openness;
   for (let y = top; y < h; y++) {
     for (const side of [0, 1] as const) {
       for (let i = 0; i < back; i++) {
@@ -152,28 +234,83 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, a
         (0.6 + 3 * free) *
         (Math.sin(2 * Math.PI * (t * 0.31 + vr * 1.25) + ph) +
           0.45 * Math.sin(2 * Math.PI * (t * 0.17 - vr * 2.6) + ph * 1.7));
-      const width = drapeWidth(L, y, openness) + wave;
+      // Draperie relevée : le bord ne flotte pas (un liseré net), il suit l'arc.
+      // Rideau à l'italienne : l'ondulation s'éteint vite, sans quoi des fils de tissu
+      // traînent le long du bord pendant qu'il se relève.
+      const calm = swag ? (1 - openness) ** 3 : 1;
+      const width = drapeWidth(L, y, openness) + wave * calm;
       const edge = Math.round(width);
+      // Bord du dessous de l'arc : la largeur des rangées suivantes dit où le tissu finit.
+      const below1 = L.swag ? Math.round(drapeWidth(L, y + 1, openness) + wave * calm) : edge;
+      const below2 = L.swag ? Math.round(drapeWidth(L, y + 2, openness) + wave * calm) : edge;
       const sway = free * 0.25 * Math.sin(2 * Math.PI * (t * 0.27 + vr * 1.1) + ph);
       for (let i = 0; i < edge && i < w; i++) {
-        const u = i / width;
+        let u = i / width;
+        let gather = 1;
+        if (swag && y < swag.tie) {
+          // Plis en éventail depuis le point d'attache : chaque pli est un rayon qui part
+          // de la corde vers le haut du rideau, comme un tissu relevé sur le côté.
+          const dy = Math.max(0.5, swag.tie - y);
+          const fan = clamp(Math.atan2(i, dy) / Math.atan2(swag.spread, swag.tie - top), 0, 1);
+          u = u * (1 - openness) + fan * openness;
+          // Le tissu se fronce (plus sombre) près du point d'attache.
+          const r = Math.hypot(i, swag.tie - y) / (swag.tie - top);
+          gather = 1 - 0.45 * openness * clamp(1 - r * 1.6, 0, 1);
+        } else if (swag) {
+          // Retombée : deux plis droits, ombrés sous le nœud.
+          u = (i / Math.max(1, width)) * (2 / folds);
+          gather = 0.6 + 0.4 * clamp((y - swag.tie) / 6, 0, 1);
+        }
         const fold = 0.5 + 0.5 * Math.cos(2 * Math.PI * (u * folds + sway));
         // Arêtes plus franches que les creux : le velours accroche la lumière.
-        const light = (0.08 + 0.85 * fold ** 1.4) * shade;
+        const light = (0.08 + 0.85 * fold ** 1.4) * shade * gather;
         const rim = 1 - 0.3 * clamp(1 - (edge - i) / 3, 0, 1);
         const x = col(side, i);
         if (!inside(x)) continue;
         let c: number;
-        if (i === edge - 1) c = OUTLINE_PX;
-        else if (i === edge - 2) c = pick(GOLD_PX, 0.5 + 0.4 * fold, x, y);
+        if (i === edge - 1 || i >= below1) c = OUTLINE_PX;
+        else if (i === edge - 2 || i >= below2) c = pick(GOLD_PX, 0.5 + 0.4 * fold, x, y);
         else c = pick(VELVET_PX, light * rim + 0.06, x, y);
         buf[y * w + x] = c;
       }
-      for (let k = 0; k < 2; k++) {
+      for (let k = 0; k < 2 && edge > 0; k++) {
         const i = edge + k;
         if (i >= w / 2) break;
         const x = col(side, i);
         if (inside(x) && buf[y * w + x] === 0) buf[y * w + x] = SHADOW_PX;
+      }
+    }
+  }
+
+  // 2 bis. Rideau à l'italienne : bouffant de velours au point d'attache. Le tissu ramassé
+  // par la corde gonfle et cache la jonction entre l'arc et la retombée.
+  if (swag) {
+    const grow = clamp((openness - 0.6) / 0.4, 0, 1);
+    const rx = (swag.waist + 5) * grow;
+    const ry = Math.max(5, ref * 0.035) * grow;
+    const cy = swag.tie;
+    if (rx >= 1 && ry >= 1) {
+      for (const side of [0, 1] as const) {
+        for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+          if (y < 0 || y >= h) continue;
+          for (let i = 0; i <= Math.ceil(rx); i++) {
+            const dx = i / rx;
+            const dy = (y - cy) / ry;
+            const d = dx * dx + dy * dy;
+            if (d > 1) continue;
+            const x = col(side, i);
+            if (!inside(x)) continue;
+            if (d > 0.78) {
+              buf[y * w + x] = OUTLINE_PX;
+              continue;
+            }
+            // Dôme éclairé par le haut, froncé en rayons depuis le centre.
+            const dome = 1 - d;
+            const ruche = 0.5 + 0.5 * Math.cos(Math.atan2(dy, dx + 0.15) * 7);
+            const light = 0.12 + 0.55 * dome * (0.75 - 0.35 * dy) + 0.2 * ruche * dome;
+            buf[y * w + x] = pick(VELVET_PX, light, x, y);
+          }
+        }
       }
     }
   }
@@ -185,7 +322,7 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, a
     const tassel = Math.max(9, Math.round(ref * 0.075));
     const sag = Math.max(3, Math.round(ref * 0.03));
     for (const side of [0, 1] as const) {
-      const span = Math.round(drapeWidth(L, tie, openness));
+      const span = Math.round(swag ? swag.waist * 1.3 : drapeWidth(L, tie, openness));
       const sway = Math.round(0.8 * Math.sin(t * 1.3 + side));
       const drop = (i: number) => {
         const u = clamp(i / Math.max(1, span), 0, 1);
@@ -194,7 +331,7 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, a
       for (let i = 0; i <= span + 1 && i < w; i++) {
         const x = col(side, i);
         if (!inside(x)) continue;
-        const base = Math.round(tie) + drop(i);
+        const base = Math.round(knotY) + drop(i);
         for (let dy = -3; dy <= 1; dy++) {
           const y = base + dy;
           if (y < 0 || y >= h) continue;
@@ -203,7 +340,7 @@ export function draw(buf: Uint32Array, L: Layout, t: number, openness: number, a
             dy === -3 || dy === 1 ? OUTLINE_PX : pick(GOLD_PX, 0.35 + 0.6 * twist * tied, x, y);
         }
       }
-      const knot = Math.round(tie) + drop(span);
+      const knot = Math.round(knotY) + drop(span);
       for (let k = 0; k < tassel; k++) {
         const y = knot + 2 + k;
         // Gland : nœud rond puis franges qui s'élargissent.

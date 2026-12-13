@@ -30,6 +30,14 @@
   --font-title: 'Professor Layton', Georgia, serif;
 }
 
+/* Petit écran : rideaux relevés haut (SMALL_SCREEN, ui/theatre/curtains.tsx), il n'en reste
+   qu'un liseré sur les côtés ; le contenu prend presque toute la largeur. */
+@media (max-width: 640px) {
+  :root {
+    --curtain-w: 4px;
+  }
+}
+
 .theatre {
   position: relative;
   min-height: 100vh;
@@ -961,6 +969,13 @@ a.game-card::after {
     border-color 0.2s ease;
 }
 
+/* Petit écran : le rideau relevé est encore large à cette hauteur ; le lien s'en écarte. */
+@media (max-width: 640px) {
+  .app__home {
+    margin-left: 5rem;
+  }
+}
+
 .app__home:hover,
 .app__home:focus-visible {
   opacity: 1;
@@ -1213,7 +1228,7 @@ a.game-card::after {
     flex-shrink: 0;
     align-self: flex-start;
     /* Le plan a déjà le lambrequin en marge du haut : pas de seconde fois. */
-    margin: 0.5rem 0 0;
+    margin-top: 0.5rem;
   }
 
   .games {
