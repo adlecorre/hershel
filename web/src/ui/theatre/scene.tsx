@@ -311,8 +311,8 @@ export function Scene({
                   <dd>
                     Volontairement, rien n’est généré par IA : ni image, ni retouche des visuels du
                     jeu. Claude (Anthropic) m’a assisté pour le code, y compris celui qui trace les
-                    rideaux et les croquis dessinés en fond des énigmes, d’après mes idées. À terme,
-                    ces éléments tracés par l’IA seront remplacés.
+                    rideaux, les croquis dessinés en fond des énigmes et les curseurs, d’après mes
+                    idées. À terme, ces éléments tracés par l’IA seront remplacés.
                   </dd>
                 </dl>
               </section>
