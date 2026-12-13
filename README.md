@@ -17,7 +17,7 @@ Pour construire le site soi-même, il faut une copie du jeu (l'APK Android) : le
 - **Picarats** : la valeur d'une énigme baisse à chaque échec (deux fois au plus), et une énigme ne rapporte qu'une fois. Le carnet de l'accueil reprend le tableau du jeu : énigmes résolues et tentées, score, temps de jeu.
 - **Sur tous les écrans** : trois colonnes sur ordinateur ; sur tablette en paysage, l'énoncé passe en bandeau au-dessus du plateau ; sur téléphone et tablette, l'énoncé se replie pour agrandir l'énigme, le réglage du son se déplie au toucher, et les rideaux se relèvent dans les coins pour laisser toute la largeur au contenu.
 - **Sans compte ni serveur** : la progression reste dans le navigateur (`localStorage`).
-- **Pensé pour l'accessibilité** : boutons et choix nommés pour les lecteurs d'écran, écrans d'ouverture et de jugement passables au clavier, et le réglage « réduire les animations » du système respecté partout.
+- **Animations réduites** : le réglage « réduire les animations » du système est respecté partout.
 
 | Liste des énigmes                                                                                                                               | Ouverture d'une énigme                                                                                    |
 | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
@@ -204,12 +204,12 @@ Les adresses commencent par `#/` (par exemple `#/puzzle/12`) : GitHub Pages ne s
 
 ## Feuille de route
 
-Les énigmes du Professeur, en trois actes : un acte par jeu de la première trilogie.
+Les jeux de la première trilogie, un par un.
 
-1. **Acte I : *Professeur Layton et l'Étrange Village*** — fait (version 1.0).
+1. ***Professeur Layton et l'Étrange Village*** — fait (version 1.0).
 2. **Le site en anglais.** Le pipeline extrait déjà les textes du jeu en anglais, allemand, espagnol et italien ; reste à traduire l'interface du site et à choisir la langue.
-3. **Acte II : *Professeur Layton et la Boîte de Pandore*.** Un nouvel adaptateur dans le pipeline, et les mécaniques propres à ce jeu.
-4. **Acte III : *Professeur Layton et le Destin perdu*.** Même chemin.
+3. ***Professeur Layton et la Boîte de Pandore*.** Un nouvel adaptateur dans le pipeline, et les mécaniques propres à ce jeu.
+4. ***Professeur Layton et le Destin perdu*.** Même chemin.
 
 Plus tard, peut-être, sans rien de garanti, le reste des jeux : *Professeur Layton et l'Appel du Spectre*, *le Masque des Miracles*, *l'Héritage des Aslantes*.
 
