@@ -48,3 +48,29 @@ test('River Cross 2 : énigme 28, seul le passeur mène le radeau', async ({ pag
   // L'énigme se valide toute seule quand tout le monde a traversé : pas de Valider.
   await expect(page.getByRole('button', { name: 'Valider' })).toHaveCount(0);
 });
+
+test('River Cross : les indices et les notes passent devant les animaux', async ({ page }) => {
+  await page.goto('/#/puzzle/12');
+  const animals = page.getByRole('button', { name: /^(Loup|Poussin) \d, / });
+  await expect(animals).toHaveCount(6);
+  // Ce qui est réellement au premier plan au centre de chaque animal.
+  const onTop = (selector: string) =>
+    animals.evaluateAll(
+      (els, sel) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+          return Boolean(hit?.closest(sel));
+        }),
+      selector,
+    );
+
+  // Les animaux portent un z-index égal à leur hauteur : il ne doit pas sortir du plateau.
+  await page.getByRole('button', { name: /^Indices/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Indices' })).toBeVisible();
+  expect(await onTop('.hints-sheet')).toEqual(Array(6).fill(true));
+  await page.getByRole('button', { name: /Retour/ }).click();
+
+  await page.getByRole('button', { name: /^Notes/ }).click();
+  expect(await onTop('.memo')).toEqual(Array(6).fill(true));
+});

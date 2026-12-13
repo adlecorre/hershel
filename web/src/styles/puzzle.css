@@ -400,9 +400,13 @@
   height: 100%;
 }
 
+/* Calque des mécaniques. `isolation` en fait un contexte d'empilement : les z-index posés
+   par une mécanique (animaux de River Cross rangés par hauteur, pièce saisie…) ne valent
+   qu'entre ses propres pièces, et les notes, les indices et les commandes restent devant. */
 .stage__layer {
   position: absolute;
   inset: 0;
+  isolation: isolate;
 }
 
 /* Éléments du moteur (ex. manivelle de l'énigme 23), au-dessus de la mécanique. */
