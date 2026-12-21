@@ -1,0 +1,1 @@
+function e(){let e=[],t;return{push(n,r){(r===void 0||r!==t)&&(e.push(n),t=r)},pop(){return t=void 0,e.pop()},clear(){e=[],t=void 0},get size(){return e.length}}}export{e as t};
