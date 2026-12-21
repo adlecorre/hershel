@@ -988,7 +988,7 @@ a.game-card::after {
 .sound {
   position: fixed;
   z-index: 60;
-  top: 0.5rem;
+  top: calc(0.5rem + env(safe-area-inset-top));
   right: calc(var(--curtain-w) * 0.5 + 0.5rem);
   display: flex;
   align-items: center;
@@ -1006,7 +1006,7 @@ a.game-card::after {
 .now-playing {
   position: fixed;
   z-index: 60;
-  top: 0.35rem;
+  top: calc(0.35rem + env(safe-area-inset-top));
   left: calc(var(--curtain-w) * 0.5 + 0.75rem);
   display: flex;
   align-items: flex-start;

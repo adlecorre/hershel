@@ -2,7 +2,14 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover : la scène va jusque sous l'encoche ; les boutons du haut s'en
+         écartent avec env(safe-area-inset-top) (styles/theatre.css). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Couleur des barres du navigateur (Safari, Chrome Android) : le noir de la scène. -->
+    <meta name="theme-color" content="#120604" />
+    <!-- Ajouté à l'écran d'accueil (iOS) : plein écran, rideaux sous l'heure et l'encoche. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" type="image/png" sizes="32x32" href="curious-village/favicon-32.png" />
     <link rel="apple-touch-icon" href="curious-village/apple-touch-icon.png" />
     <title>Hershel</title>

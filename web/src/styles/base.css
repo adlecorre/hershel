@@ -16,7 +16,9 @@
   font-family: Alegreya, Georgia, 'Times New Roman', serif;
   line-height: 1.45;
   color: var(--ink);
-  background: var(--bg);
+  /* Fond de la page : le noir de la scène (.theatre). Safari le montre autour du site (barres,
+     encoche, rebond au défilement) : un fond clair y faisait un cadre jaune. */
+  background: #120604;
 }
 
 body {
